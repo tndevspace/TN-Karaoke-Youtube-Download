@@ -355,6 +355,31 @@
               <input id="supContactLabel" type="text" class="input" />
             </div>
           </div>
+
+          <!-- Social Media Links Manager -->
+          <div class="border-t border-slate-800 pt-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-sky-300">🌐 ช่องทางโซเชียลมีเดีย (Social Media)</h3>
+                <p class="text-xs text-slate-400">เพิ่ม/ลบ/แก้ไข/เรียงลำดับ และเปิดปิดการแสดงผลได้ (แสดงทั้งบนหน้าเว็บและในหน้าต่างติดต่อของโปรแกรม)</p>
+              </div>
+              <button
+                onclick="addSocial()"
+                class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold cursor-pointer transition"
+              >
+                + เพิ่มโซเชียล
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800">
+              <label class="flex items-center justify-between gap-4 cursor-pointer">
+                <span class="text-xs font-bold text-amber-300">✨ แสดงแถบช่องทางโซเชียลมีเดีย</span>
+                <input id="socialMasterEnabled" type="checkbox" checked class="w-5 h-5 accent-amber-500 cursor-pointer shrink-0" />
+              </label>
+            </div>
+
+            <div id="socialsList" class="space-y-2.5"></div>
+          </div>
         </div>
       </section>
 
@@ -731,6 +756,20 @@
       document.getElementById('telEnabled').checked = Boolean(tel.enabled);
       document.getElementById('telEndpointUrl').value = tel.endpointUrl || '';
       document.getElementById('telAdminKey').value = sessionStorage.getItem('tn_telemetry_admin_key') || '';
+
+      const soc = configData.socialLinks || {
+        enabled: true,
+        items: [
+          { id: 'soc_yt1', platform: 'youtube', label: 'YouTube: TN My Melody', url: 'https://www.youtube.com/@TNMyMelody', enabled: true },
+          { id: 'soc_yt2', platform: 'youtube', label: 'YouTube: TN Music Station', url: 'https://www.youtube.com/@TNMusicStation', enabled: true },
+        ],
+      };
+      configData.socialLinks = {
+        enabled: soc.enabled !== false,
+        items: Array.isArray(soc.items) ? soc.items : [],
+      };
+      document.getElementById('socialMasterEnabled').checked = configData.socialLinks.enabled;
+      renderSocials();
     }
 
     function esc(s) {
@@ -993,6 +1032,83 @@
       if (!configData.trendingSongs?.items) return;
       configData.trendingSongs.items.splice(idx, 1);
       renderTrending();
+    }
+
+    function renderSocials() {
+      const items = configData.socialLinks?.items || [];
+      const box = document.getElementById('socialsList');
+      if (!box) return;
+      if (!items.length) {
+        box.innerHTML = '<div class="text-center py-4 text-xs text-slate-500">ยังไม่มีช่องทางโซเชียล กด "+ เพิ่มโซเชียล" ด้านบนได้เลยครับ</div>';
+        return;
+      }
+      const platforms = [
+        ['facebook', '📘 Facebook'],
+        ['line', '💬 LINE'],
+        ['tiktok', '🎵 TikTok'],
+        ['youtube', '▶️ YouTube'],
+        ['instagram', '📸 Instagram'],
+        ['x', '✖️ X / Twitter'],
+        ['website', '🌐 Website'],
+      ];
+      box.innerHTML = items.map((s, idx) => `
+        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/40 text-xs font-extrabold text-sky-300">#${idx + 1}</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold ${s.enabled !== false ? 'text-emerald-300' : 'text-slate-500'} cursor-pointer">
+                <input type="checkbox" ${s.enabled !== false ? 'checked' : ''} onchange="updateSocial(${idx}, 'enabled', this.checked)" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+                <span>${s.enabled !== false ? 'แสดง' : 'ซ่อนอยู่'}</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="moveSocial(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▲</button>
+              <button onclick="moveSocial(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▼</button>
+              <button onclick="removeSocial(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-200 hover:text-white text-[11px] font-bold cursor-pointer">ลบ</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select class="input" onchange="updateSocial(${idx}, 'platform', this.value)">
+              ${platforms.map(([val, lbl]) => `<option value="${val}" ${s.platform === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+            </select>
+            <input class="input" value="${esc(s.label)}" placeholder="ชื่อที่แสดง (เช่น Facebook Page)" onchange="updateSocial(${idx}, 'label', this.value)" />
+            <input class="input" value="${esc(s.url)}" placeholder="ลิงก์ (https://...)" onchange="updateSocial(${idx}, 'url', this.value)" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateSocial(idx, field, val) {
+      if (!configData.socialLinks?.items?.[idx]) return;
+      configData.socialLinks.items[idx][field] = val;
+      if (field === 'enabled') renderSocials();
+    }
+
+    function moveSocial(idx, dir) {
+      const items = configData.socialLinks?.items || [];
+      const target = idx + dir;
+      if (target < 0 || target >= items.length) return;
+      const [moved] = items.splice(idx, 1);
+      items.splice(target, 0, moved);
+      renderSocials();
+    }
+
+    function addSocial() {
+      configData.socialLinks = configData.socialLinks || { enabled: true, items: [] };
+      configData.socialLinks.items.push({
+        id: 'soc_' + Date.now(),
+        platform: 'facebook',
+        label: 'Facebook Page',
+        url: 'https://facebook.com/',
+        enabled: true,
+      });
+      renderSocials();
+    }
+
+    function removeSocial(idx) {
+      if (!configData.socialLinks?.items) return;
+      configData.socialLinks.items.splice(idx, 1);
+      renderSocials();
     }
 
     async function pullTrendingFromStats() {
@@ -1265,6 +1381,26 @@
       configData.telemetry = {
         enabled: document.getElementById('telEnabled').checked,
         endpointUrl: telEp,
+      };
+
+      for (let i = 0; i < (configData.socialLinks?.items || []).length; i++) {
+        const s = configData.socialLinks.items[i];
+        if (safeHttpUrl(s.url) === null) {
+          showToast(`❌ ลิงก์โซเชียล #${i + 1} ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)`, true);
+          btn.disabled = false;
+          btn.textContent = '💾 บันทึกและอัปเดตทันที';
+          return;
+        }
+      }
+      configData.socialLinks = {
+        enabled: document.getElementById('socialMasterEnabled').checked,
+        items: (configData.socialLinks?.items || []).map((s, idx) => ({
+          id: s.id || 'soc_' + idx,
+          platform: s.platform || 'website',
+          label: String(s.label || '').trim() || 'Social',
+          url: String(s.url || '').trim(),
+          enabled: s.enabled !== false,
+        })),
       };
 
       configData.support = {

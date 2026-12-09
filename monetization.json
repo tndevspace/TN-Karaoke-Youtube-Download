@@ -156,5 +156,24 @@
   "telemetry": {
     "enabled": false,
     "endpointUrl": ""
+  },
+  "socialLinks": {
+    "enabled": true,
+    "items": [
+      {
+        "id": "soc_yt1",
+        "platform": "youtube",
+        "label": "TN My Melody",
+        "url": "https://www.youtube.com/@TNMyMelody",
+        "enabled": true
+      },
+      {
+        "id": "soc_yt2",
+        "platform": "youtube",
+        "label": "TN Music Station",
+        "url": "https://www.youtube.com/@TNMusicStation",
+        "enabled": true
+      }
+    ]
   }
 }

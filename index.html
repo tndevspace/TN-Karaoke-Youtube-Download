@@ -702,6 +702,7 @@
             ✉️ ส่งอีเมลติดต่อ →
           </a>
         </div>
+        <div id="socialLinksBar" class="hidden mt-6 pt-5 border-t border-amber-500/15 flex flex-wrap items-center justify-center gap-2"></div>
       </div>
     </div>
   </section>
@@ -911,6 +912,42 @@
               `;
             })
             .join('');
+        }
+      }
+
+      if (cfg.socialLinks) {
+        const sl = cfg.socialLinks;
+        const bar = document.getElementById('socialLinksBar');
+        const active = (sl.items || []).filter((x) => x && x.enabled !== false && safeUrl(x.url));
+        if (bar) {
+          if (sl.enabled === false || active.length === 0) {
+            bar.classList.add('hidden');
+          } else {
+            bar.classList.remove('hidden');
+            const iconMap = {
+              facebook: '📘',
+              line: '💬',
+              tiktok: '🎵',
+              youtube: '▶️',
+              instagram: '📸',
+              x: '✖️',
+              website: '🌐',
+            };
+            bar.innerHTML =
+              '<span class="text-xs font-bold text-slate-400 mr-1">ติดตามโซเชียล:</span>' +
+              active
+                .map(
+                  (x) =>
+                    '<a href="' +
+                    esc(safeUrl(x.url)) +
+                    '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-amber-400/20 border border-amber-400/25 hover:border-amber-400/60 text-xs font-bold text-slate-200 hover:text-amber-200 transition">' +
+                    (iconMap[x.platform] || '🌐') +
+                    ' ' +
+                    esc(x.label) +
+                    '</a>'
+                )
+                .join('');
+          }
         }
       }
 
