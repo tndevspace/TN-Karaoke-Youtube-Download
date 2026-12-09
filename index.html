@@ -426,9 +426,24 @@
             </div>
           </div>
 
-          <p class="text-[11px] text-slate-400 mt-5">
-            * ตอนเปิดบน Mac ครั้งแรก ให้<strong>คลิกขวาที่แอป → กด Open</strong> เพื่ออนุญาตการเปิดใช้งาน
-          </p>
+          <div class="mt-4 p-3 rounded-xl bg-slate-950/90 border border-amber-400/35 text-left space-y-2">
+            <p class="text-[11px] font-bold text-amber-300 leading-snug">
+              🍎 วิธีเปิดบน Mac ครั้งแรก (ลากแอปใส่ Applications แล้วเปิด Terminal วางคำสั่งนี้ 1 ครั้ง):
+            </p>
+            <div class="flex items-center gap-2 p-2 rounded-lg bg-black/70 border border-slate-700/80 font-mono text-[11px] text-emerald-300">
+              <code class="flex-1 overflow-x-auto whitespace-nowrap">xattr -cr &quot;/Applications/TN Karaoke Youtube.app&quot;</code>
+              <button
+                type="button"
+                onclick="navigator.clipboard.writeText('xattr -cr &quot;/Applications/TN Karaoke Youtube.app&quot;'); this.textContent='คัดลอกแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอก',1800);"
+                class="px-2.5 py-1 rounded-md ktv-gold-btn text-[10px] font-extrabold shrink-0 cursor-pointer"
+              >
+                คัดลอก
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400">
+              * รันแค่ครั้งแรกครั้งเดียว! เวอร์ชันถัดไปกดอัปเดต 1 คลิกในโปรแกรมได้เลยอัตโนมัติ
+            </p>
+          </div>
         </div>
       </div>
     </div>
