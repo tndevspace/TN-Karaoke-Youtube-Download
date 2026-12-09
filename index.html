@@ -619,6 +619,17 @@
     </div>
   </footer>
 
+  <!-- Floating Back to Top Button (VIP Gold) -->
+  <button
+    id="backToTopBtn"
+    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    title="ขึ้นด้านบนสุด"
+    class="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-full ktv-gold-btn font-extrabold text-xs sm:text-sm flex items-center gap-1.5 opacity-0 pointer-events-none translate-y-4 transition-all duration-300 cursor-pointer"
+  >
+    <span>↑</span>
+    <span data-i18n="backToTop">ขึ้นบนสุด</span>
+  </button>
+
   <script>
     const REPO = 'tndevspace/TN-Karaoke-Youtube-Download';
     const REMOTE_CONFIG_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/monetization.json';
@@ -859,6 +870,7 @@
         mTab3: '3. ตัดเสียงร้อง & EQ',
         mTab4: '4. ขอเพลงผ่านมือถือ (QR)',
         mTab5: '5. คำถามที่พบบ่อย',
+        backToTop: 'ขึ้นบนสุด',
       },
       en: {
         navFeatures: 'Features',
@@ -892,8 +904,23 @@
         mTab3: '3. Vocal Remover & EQ',
         mTab4: '4. Mobile QR Request',
         mTab5: '5. FAQ',
+        backToTop: 'Top',
       },
     };
+
+    // Show/Hide Floating Back to Top button on scroll
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!backToTopBtn) return;
+        const show = window.scrollY > 300;
+        backToTopBtn.classList.toggle('opacity-0', !show);
+        backToTopBtn.classList.toggle('pointer-events-none', !show);
+        backToTopBtn.classList.toggle('translate-y-4', !show);
+      },
+      { passive: true }
+    );
 
     let currentSiteLang = localStorage.getItem('tn_site_lang') || 'th';
     function applySiteLang(lang) {
