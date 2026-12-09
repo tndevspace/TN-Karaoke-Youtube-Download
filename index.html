@@ -406,21 +406,21 @@
             <div class="space-y-3 mt-5">
               <a
                 id="btnMacArm"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.0.1/TN-Karaoke-Youtube-1.0.1-arm64.dmg"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.0.1/TN-Karaoke-Youtube-1.0.1-mac-arm64.zip"
                 download
                 class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white font-extrabold text-sm flex items-center justify-between border border-fuchsia-300/30 shadow-lg shadow-fuchsia-600/25 transition"
               >
-                <span>⬇️ Mac ชิป M1 / M2 / M3 / M4 (.dmg)</span>
+                <span>⬇️ Mac ชิป M1 / M2 / M3 / M4 (.zip)</span>
                 <span class="text-[11px] opacity-85">Apple Silicon</span>
               </a>
 
               <a
                 id="btnMacIntel"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.0.1/TN-Karaoke-Youtube-1.0.1-x64.dmg"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.0.1/TN-Karaoke-Youtube-1.0.1-mac-x64.zip"
                 download
                 class="w-full py-3 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/20 text-slate-100 font-semibold text-xs flex items-center justify-between transition"
               >
-                <span>💻 Mac ชิป Intel (.dmg)</span>
+                <span>💻 Mac ชิป Intel (.zip)</span>
                 <span class="text-amber-300/70">x64</span>
               </a>
             </div>
@@ -677,7 +677,7 @@
             const count = asset.download_count || 0;
             totalDownloads += count;
             if (/\.exe$/i.test(asset.name)) winDownloads += count;
-            if (/\.dmg$/i.test(asset.name)) macDownloads += count;
+            if (/(\.dmg|mac.*\.zip)$/i.test(asset.name)) macDownloads += count;
           }
         }
 
@@ -691,8 +691,8 @@
           const assets = latest.assets || [];
           const winSetup = assets.find((a) => /Setup.*\.exe$/i.test(a.name));
           const winPortable = assets.find((a) => /Portable.*\.exe$/i.test(a.name));
-          const macArm = assets.find((a) => /arm64\.dmg$/i.test(a.name));
-          const macIntel = assets.find((a) => /x64\.dmg$/i.test(a.name));
+          const macArm = assets.find((a) => /arm64\.(dmg|zip)$/i.test(a.name));
+          const macIntel = assets.find((a) => /x64\.(dmg|zip)$/i.test(a.name));
 
           if (winSetup) document.getElementById('btnWinSetup').href = winSetup.browser_download_url;
           if (winPortable) document.getElementById('btnWinPortable').href = winPortable.browser_download_url;
