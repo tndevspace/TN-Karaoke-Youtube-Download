@@ -102,7 +102,7 @@
     "subtitle": "แอปนี้แจกฟรี 100% ไม่มีโฆษณาเด้งกวนใจ หากใช้งานแล้วถูกใจ สามารถช่วยสนับสนุนค่ากาแฟผู้พัฒนาได้ตามกำลังครับ",
     "promptPayId": "ระบุเบอร์ PromptPay ของคุณใน config/monetization.json",
     "promptPayName": "TN Dev Space",
-    "qrImageUrl": "",
+    "qrImageUrl": "https://raw.githubusercontent.com/tndevspace/TN-Karaoke-Youtube-Download/main/promptpay-qr.png?t=1796828057",
     "whiteLabelTitle": "รับทำเวอร์ชันติดโลโก้ร้าน / พูลวิลล่า / รีสอร์ต",
     "whiteLabelText": "ต้องการติดโลโก้แบรนด์ หน้าจอต้อนรับของรีสอร์ต หรือปรับฟีเจอร์เฉพาะทาง ติดต่อผู้พัฒนาได้เลยครับ",
     "contactUrl": "https://karaoke.melodae.com/",
