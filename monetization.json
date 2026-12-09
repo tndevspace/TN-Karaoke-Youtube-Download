@@ -133,5 +133,28 @@
         "enabled": true
       }
     ]
+  },
+  "trendingSongs": {
+    "enabled": true,
+    "items": [
+      {
+        "videoId": "OM5VknWEpcc",
+        "title": "EDM Nonstop Party 2026 🔥 145 BPM Bass Boosted Dance Remix | TN Music Station",
+        "author": "TN Music Station",
+        "duration": "",
+        "playCount": 0
+      },
+      {
+        "videoId": "jvWhPDXhH-w",
+        "title": "Live Concert Soft Rock 🎸 90s Best Classic Rock Hits | TN Music Station",
+        "author": "TN Music Station",
+        "duration": "",
+        "playCount": 0
+      }
+    ]
+  },
+  "telemetry": {
+    "enabled": false,
+    "endpointUrl": ""
   }
 }
