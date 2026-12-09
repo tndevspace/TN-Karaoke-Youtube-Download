@@ -108,5 +108,24 @@
     "contactUrl": "https://karaoke.melodae.com/",
     "contactLabel": "เว็บไซต์ TN Karaoke Youtube",
     "contactEmail": "tn.devspace@gmail.com"
+  },
+  "recommendedChannels": {
+    "enabled": true,
+    "items": [
+      {
+        "id": "tn-my-melody",
+        "name": "TN My Melody",
+        "url": "https://www.youtube.com/@TNMyMelody",
+        "description": "รวมเพลงเพราะ ฟังสบาย ปาร์ตี้แดนซ์มันส์ๆ",
+        "enabled": true
+      },
+      {
+        "id": "tn-music-station",
+        "name": "TN Music Station",
+        "url": "https://www.youtube.com/@TNMusicStation",
+        "description": "สถานีเพลง Nonstop, EDM, Rock & Instrumental",
+        "enabled": true
+      }
+    ]
   }
 }

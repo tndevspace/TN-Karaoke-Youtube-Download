@@ -459,7 +459,7 @@
       <p class="text-sm text-slate-400 mt-2">ฝากกดติดตามรับฟังเพลงเพราะๆ ปาร์ตี้แดนซ์มันส์ๆ และเพลงฟังสบายๆ ได้ทั้ง 2 ช่องเลยครับ</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div id="channelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <a
         href="https://www.youtube.com/@TNMyMelody?sub_confirmation=1"
         target="_blank"
@@ -866,6 +866,51 @@
           if (gridEl) {
             gridEl.classList.add('opacity-35', 'pointer-events-none', 'select-none');
           }
+        }
+      }
+
+      if (cfg.recommendedChannels) {
+        const rc = cfg.recommendedChannels;
+        const sec = document.getElementById('channels');
+        const grid = document.getElementById('channelsGrid');
+        const activeItems = (rc.items || []).filter((ch) => ch && ch.enabled !== false && safeUrl(ch.url));
+        if (rc.enabled === false || activeItems.length === 0) {
+          if (sec) sec.classList.add('hidden');
+        } else if (sec && grid) {
+          sec.classList.remove('hidden');
+          const icons = ['🎶', '🎸', '🎤', '🎧', '🎹', '🔥'];
+          grid.innerHTML = activeItems
+            .map((ch, idx) => {
+              const rawHref = safeUrl(ch.url);
+              const subHref = rawHref.includes('sub_confirmation=')
+                ? rawHref
+                : rawHref + (rawHref.includes('?') ? '&' : '?') + 'sub_confirmation=1';
+              const handleMatch = rawHref.match(/youtube\.com\/(@[A-Za-z0-9._-]+)/i);
+              const handleText = handleMatch ? handleMatch[1] : 'YouTube Channel';
+              return `
+                <a
+                  href="${esc(subHref)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ktv-card rounded-3xl p-6 flex items-center justify-between gap-4 hover:border-rose-500/60 transition group"
+                >
+                  <div class="flex items-center gap-4 min-w-0">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-600 to-fuchsia-600 flex items-center justify-center text-2xl shadow-lg shadow-rose-600/30 shrink-0">
+                      ${icons[idx % icons.length]}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-base font-extrabold text-white group-hover:text-amber-300 transition truncate">${esc(ch.name)}</div>
+                      <div class="text-xs text-rose-300 font-mono truncate">${esc(handleText)}</div>
+                      ${ch.description ? `<div class="text-xs text-slate-400 mt-1 line-clamp-1">${esc(ch.description)}</div>` : ''}
+                    </div>
+                  </div>
+                  <span class="px-3.5 py-2 rounded-xl bg-rose-600 group-hover:bg-rose-500 text-white text-xs font-extrabold shrink-0 shadow-md">
+                    ▶ ติดตามช่อง
+                  </span>
+                </a>
+              `;
+            })
+            .join('');
         }
       }
 

@@ -165,6 +165,9 @@
         <button data-tab="products" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
           🛒 สินค้า Affiliate (<span id="prodCount">0</span>)
         </button>
+        <button data-tab="channels" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+          🎵 ช่องเพลงแนะนำ (<span id="chanCount">0</span>)
+        </button>
       </div>
 
       <!-- TAB 1: Site Control & Maintenance -->
@@ -371,6 +374,39 @@
           <div id="productsList" class="space-y-4"></div>
         </div>
       </section>
+      <!-- TAB 5: Recommended YouTube Channels -->
+      <section id="panel-channels" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">🎵 จัดการช่องเพลงแนะนำ (YouTube Channels)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                เปิด/ปิดการแสดงผล, เพิ่ม/ลบช่อง, แก้ชื่อ/ลิงก์ และเรียงลำดับการแสดงผลได้ทันที (มีผลทั้งบนหน้าเว็บ, โปรแกรม และหน้าขอเพลงมือถือ QR)
+              </p>
+            </div>
+            <button
+              onclick="addChannel()"
+              class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer transition"
+            >
+              + เพิ่มช่องเพลงแนะนำ
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+            <label class="flex items-center justify-between gap-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-amber-300">✨ แสดงโซนช่องเพลงแนะนำ</div>
+                <div class="text-xs text-slate-400">
+                  หากปิดสวิตช์นี้ โซนช่องเพลงแนะนำจะถูกซ่อนทั้งหมดทั้งบนเว็บไซต์และในโปรแกรม
+                </div>
+              </div>
+              <input id="chanMasterEnabled" type="checkbox" checked class="w-5 h-5 accent-amber-500 cursor-pointer shrink-0" />
+            </label>
+          </div>
+
+          <div id="channelsList" class="space-y-3"></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -567,6 +603,31 @@
       document.getElementById('supContactLabel').value = sup.contactLabel || '';
 
       renderProducts();
+      const rc = configData.recommendedChannels || {
+        enabled: true,
+        items: [
+          {
+            id: 'tn-my-melody',
+            name: 'TN My Melody',
+            url: 'https://www.youtube.com/@TNMyMelody',
+            description: 'รวมเพลงเพราะ ฟังสบาย ปาร์ตี้แดนซ์มันส์ๆ',
+            enabled: true,
+          },
+          {
+            id: 'tn-music-station',
+            name: 'TN Music Station',
+            url: 'https://www.youtube.com/@TNMusicStation',
+            description: 'สถานีเพลง Nonstop, EDM, Rock & Instrumental',
+            enabled: true,
+          },
+        ],
+      };
+      configData.recommendedChannels = {
+        enabled: rc.enabled !== false,
+        items: Array.isArray(rc.items) ? rc.items : [],
+      };
+      document.getElementById('chanMasterEnabled').checked = configData.recommendedChannels.enabled;
+      renderChannels();
     }
 
     function esc(s) {
@@ -620,6 +681,74 @@
         lazadaUrl: '',
       });
       renderProducts();
+    }
+
+    function renderChannels() {
+      const items = configData.recommendedChannels?.items || [];
+      document.getElementById('chanCount').textContent = items.length;
+      const box = document.getElementById('channelsList');
+      if (items.length === 0) {
+        box.innerHTML = '<div class="text-center py-6 text-xs text-slate-500">ยังไม่มีช่องเพลงแนะนำ กด "+ เพิ่มช่องเพลงแนะนำ" ด้านบนได้เลยครับ</div>';
+        return;
+      }
+      box.innerHTML = items.map((ch, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 text-xs font-extrabold text-rose-300">#${idx + 1}</span>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold ${ch.enabled !== false ? 'text-emerald-300' : 'text-slate-500'} cursor-pointer">
+                <input type="checkbox" ${ch.enabled !== false ? 'checked' : ''} onchange="updateChan(${idx}, 'enabled', this.checked)" class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+                <span>${ch.enabled !== false ? 'แสดงช่องนี้' : 'ซ่อนอยู่'}</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="moveChannel(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="เลื่อนขึ้น" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▲</button>
+              <button onclick="moveChannel(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} title="เลื่อนลง" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▼</button>
+              <button onclick="removeChannel(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-200 hover:text-white text-[11px] font-bold cursor-pointer">ลบช่อง</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input class="input" value="${esc(ch.name)}" placeholder="ชื่อช่อง (เช่น TN My Melody)" onchange="updateChan(${idx}, 'name', this.value)" />
+            <input class="input" value="${esc(ch.url)}" placeholder="ลิงก์ช่อง YouTube (เช่น https://www.youtube.com/@TNMyMelody)" onchange="updateChan(${idx}, 'url', this.value)" />
+          </div>
+          <div>
+            <input class="input" value="${esc(ch.description || '')}" placeholder="คำอธิบายสั้นๆ (แสดงบนหน้าเว็บ เช่น รวมเพลงเพราะ ฟังสบาย ปาร์ตี้แดนซ์)" onchange="updateChan(${idx}, 'description', this.value)" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateChan(idx, field, val) {
+      if (!configData.recommendedChannels?.items?.[idx]) return;
+      configData.recommendedChannels.items[idx][field] = val;
+      if (field === 'enabled') renderChannels();
+    }
+
+    function moveChannel(idx, dir) {
+      const items = configData.recommendedChannels?.items || [];
+      const target = idx + dir;
+      if (target < 0 || target >= items.length) return;
+      const [moved] = items.splice(idx, 1);
+      items.splice(target, 0, moved);
+      renderChannels();
+    }
+
+    function addChannel() {
+      configData.recommendedChannels = configData.recommendedChannels || { enabled: true, items: [] };
+      configData.recommendedChannels.items.push({
+        id: 'ch_' + Date.now(),
+        name: 'ชื่อช่องเพลงใหม่',
+        url: 'https://www.youtube.com/@',
+        description: 'รวมเพลงเพราะ คาราโอเกะมันส์ๆ',
+        enabled: true,
+      });
+      renderChannels();
+    }
+
+    function removeChannel(idx) {
+      if (!configData.recommendedChannels?.items) return;
+      configData.recommendedChannels.items.splice(idx, 1);
+      renderChannels();
     }
 
     function removeProduct(idx) {
@@ -738,6 +867,13 @@
           return;
         }
       }
+      for (let i = 0; i < (configData.recommendedChannels?.items || []).length; i++) {
+        const ch = configData.recommendedChannels.items[i];
+        if (safeHttpUrl(ch.url) === null) {
+          showToast(`❌ ลิงก์ช่องแนะนำ #${i + 1} ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)`, true);
+          return;
+        }
+      }
 
       const btn = document.getElementById('saveBtn');
       btn.disabled = true;
@@ -766,6 +902,17 @@
         forceUpdate: document.getElementById('updForce').checked,
         winSetupUrl: document.getElementById('dlWinSetup').value.trim(),
         macDmgUrl: document.getElementById('dlMacArm').value.trim(),
+      };
+
+      configData.recommendedChannels = {
+        enabled: document.getElementById('chanMasterEnabled').checked,
+        items: (configData.recommendedChannels?.items || []).map((ch, idx) => ({
+          id: ch.id || 'ch_' + idx,
+          name: String(ch.name || '').trim() || `Channel ${idx + 1}`,
+          url: String(ch.url || '').trim(),
+          description: String(ch.description || '').trim(),
+          enabled: ch.enabled !== false,
+        })),
       };
 
       configData.support = {
