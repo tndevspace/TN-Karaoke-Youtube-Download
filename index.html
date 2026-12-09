@@ -933,16 +933,18 @@
       const products = cfg.products || [];
       if (products.length) {
         grid.innerHTML = products.map((p) => {
-          return '<div class="ktv-card rounded-2xl p-6 flex flex-col justify-between transition">' +
+          const imgSrc = safeUrl(p.imageUrl);
+          return '<div class="ktv-card rounded-2xl p-5 flex flex-col justify-between transition group overflow-hidden">' +
             '<div>' +
-              '<div class="flex items-center justify-between gap-2 mb-3">' +
+              (imgSrc ? '<div class="w-full h-44 rounded-xl overflow-hidden bg-slate-950 mb-4 border border-amber-400/20"><img src="' + esc(imgSrc) + '" alt="' + esc(p.name) + '" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" /></div>' : '') +
+              '<div class="flex items-center justify-between gap-2 mb-2.5">' +
                 '<span class="px-2.5 py-0.5 rounded-md bg-white/5 border border-amber-400/20 text-amber-200/80 text-[10px] font-semibold">' + esc(p.category) + '</span>' +
                 (p.badge ? '<span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[10px] font-bold">' + esc(p.badge) + '</span>' : '') +
               '</div>' +
               '<h3 class="text-sm font-bold text-white leading-snug">' + esc(p.name) + '</h3>' +
-              '<p class="text-xs text-slate-400 mt-2 leading-relaxed">' + esc(p.description) + '</p>' +
+              '<p class="text-xs text-slate-400 mt-1.5 leading-relaxed">' + esc(p.description) + '</p>' +
             '</div>' +
-            '<div class="mt-5 pt-3.5 border-t border-amber-500/15 flex items-center justify-between gap-2">' +
+            '<div class="mt-4 pt-3.5 border-t border-amber-500/15 flex items-center justify-between gap-2">' +
               '<span class="text-xs font-extrabold ktv-gold-text">' + esc(p.priceRange) + '</span>' +
               '<div class="flex items-center gap-1.5">' +
                 (safeUrl(p.shopeeUrl) ? '<a href="' + esc(safeUrl(p.shopeeUrl)) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#ee4d2d] hover:brightness-110 text-white text-xs font-bold transition">Shopee ↗</a>' : '') +

@@ -37,7 +37,8 @@
       "description": "ต่อคอม/ลำโพง/ทีวีได้ง่าย ระยะไกล 30-50 เมตร แบตอึดร้องยาวทั้งคืน",
       "priceRange": "฿690 - ฿1,890",
       "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C%E0%B8%A5%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B9%E0%B9%88%20UHF%20%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0",
-      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C%E0%B8%A5%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B9%E0%B9%88%20UHF%20%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0"
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C%E0%B8%A5%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B9%E0%B9%88%20UHF%20%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0",
+      "imageUrl": "https://karaoke.melodae.com/products/mic-wireless-dual.jpg"
     },
     {
       "id": "mixer-soundcard-v8",
@@ -47,7 +48,8 @@
       "description": "เพิ่มเอฟเฟกต์เสียงก้อง ปรับเบส-แหลมไมค์แยกอิสระ พร้อมเอฟเฟกต์เสียงปรบมือ",
       "priceRange": "฿450 - ฿1,590",
       "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%A1%E0%B8%B4%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20USB",
-      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%A1%E0%B8%B4%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20USB"
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%A1%E0%B8%B4%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20USB",
+      "imageUrl": "https://karaoke.melodae.com/products/mixer-soundcard-v8.jpg"
     },
     {
       "id": "party-speaker",
@@ -57,7 +59,8 @@
       "description": "เสียงดังกระหึ่ม เบสลึก ใช้งานคู่กับโหมด EQ JBL PartyBox ในแอปนี้ได้ลงตัว",
       "priceRange": "฿1,290 - ฿9,900",
       "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%A5%E0%B8%B3%E0%B9%82%E0%B8%9E%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89",
-      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%A5%E0%B8%B3%E0%B9%82%E0%B8%9E%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89"
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%A5%E0%B8%B3%E0%B9%82%E0%B8%9E%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89",
+      "imageUrl": "https://karaoke.melodae.com/products/party-speaker.jpg"
     },
     {
       "id": "disco-party-light",
@@ -67,7 +70,8 @@
       "description": "เปลี่ยนห้องนั่งเล่นให้กลายเป็นห้องคาราโอเกะสุดมันส์ เสียบ USB ใช้งานได้ทันที",
       "priceRange": "฿129 - ฿490",
       "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B9%84%E0%B8%9F%E0%B9%80%E0%B8%97%E0%B8%84%20%E0%B9%84%E0%B8%9F%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89%20LED",
-      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B9%84%E0%B8%9F%E0%B9%80%E0%B8%97%E0%B8%84%20%E0%B9%84%E0%B8%9F%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89%20LED"
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B9%84%E0%B8%9F%E0%B9%80%E0%B8%97%E0%B8%84%20%E0%B9%84%E0%B8%9F%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89%20LED",
+      "imageUrl": "https://karaoke.melodae.com/products/disco-party-light.jpg"
     },
     {
       "id": "hdmi-cable-4k",
@@ -77,7 +81,8 @@
       "description": "ส่งภาพเนื้อเพลงคาราโอเกะและเสียงขึ้นจอทีวีใหญ่ได้คมชัดไม่มีดีเลย์",
       "priceRange": "฿99 - ฿299",
       "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%AA%E0%B8%B2%E0%B8%A2%20HDMI%204K%203%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3",
-      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%AA%E0%B8%B2%E0%B8%A2%20HDMI%204K%203%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3"
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%AA%E0%B8%B2%E0%B8%A2%20HDMI%204K%203%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3",
+      "imageUrl": "https://karaoke.melodae.com/products/hdmi-cable-4k.jpg"
     },
     {
       "id": "mic-stand",
@@ -87,7 +92,8 @@
       "description": "แข็งแรง พับเก็บง่าย จะยืนร้องหรือนั่งร้องก็สะดวก",
       "priceRange": "฿199 - ฿490",
       "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%82%E0%B8%B2%E0%B8%95%E0%B8%B1%E0%B9%89%E0%B8%87%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C",
-      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%82%E0%B8%B2%E0%B8%95%E0%B8%B1%E0%B9%89%E0%B8%87%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C"
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%82%E0%B8%B2%E0%B8%95%E0%B8%B1%E0%B9%89%E0%B8%87%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C",
+      "imageUrl": "https://karaoke.melodae.com/products/mic-stand.jpg"
     }
   ],
   "contextualTips": {
