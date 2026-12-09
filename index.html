@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://api.github.com https://raw.githubusercontent.com https://api.counterapi.dev; object-src 'none'; base-uri 'self';"
+  />
+  <meta name="referrer" content="no-referrer" />
   <title>TN Karaoke Youtube — โปรแกรมคาราโอเกะ YouTube ฟรี สำหรับ Windows & macOS</title>
   <meta
     name="description"
@@ -564,7 +569,6 @@
       <div>© 2026 TN Karaoke Youtube by TN Dev Space • Open Source Desktop Karaoke App</div>
       <div class="flex items-center gap-4">
         <a href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases" target="_blank" rel="noopener" class="hover:text-white">Download Releases</a>
-        <a href="./admin.html" class="hover:text-amber-300 opacity-60 hover:opacity-100 transition">Admin</a>
       </div>
     </div>
   </footer>
@@ -659,6 +663,14 @@
       return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
+    function safeUrl(url) {
+      try {
+        const u = new URL(String(url || '').trim());
+        if (u.protocol === 'https:' || u.protocol === 'http:') return u.href;
+      } catch {}
+      return '';
+    }
+
     async function loadMonetization() {
       let cfg = null;
       try {
@@ -704,19 +716,19 @@
       if (cfg.downloadOverrides) {
         const ov = cfg.downloadOverrides;
         if (ov.version && ov.version.trim()) {
-          document.getElementById('statVersion').textContent = ov.version.trim();
+          document.getElementById('statVersion').textContent = ov.version.trim().slice(0, 20);
         }
-        if (ov.winSetupUrl && ov.winSetupUrl.trim()) {
-          document.getElementById('btnWinSetup').href = ov.winSetupUrl.trim();
+        if (safeUrl(ov.winSetupUrl)) {
+          document.getElementById('btnWinSetup').href = safeUrl(ov.winSetupUrl);
         }
-        if (ov.winPortableUrl && ov.winPortableUrl.trim()) {
-          document.getElementById('btnWinPortable').href = ov.winPortableUrl.trim();
+        if (safeUrl(ov.winPortableUrl)) {
+          document.getElementById('btnWinPortable').href = safeUrl(ov.winPortableUrl);
         }
-        if (ov.macArmUrl && ov.macArmUrl.trim()) {
-          document.getElementById('btnMacArm').href = ov.macArmUrl.trim();
+        if (safeUrl(ov.macArmUrl)) {
+          document.getElementById('btnMacArm').href = safeUrl(ov.macArmUrl);
         }
-        if (ov.macIntelUrl && ov.macIntelUrl.trim()) {
-          document.getElementById('btnMacIntel').href = ov.macIntelUrl.trim();
+        if (safeUrl(ov.macIntelUrl)) {
+          document.getElementById('btnMacIntel').href = safeUrl(ov.macIntelUrl);
         }
       }
 
@@ -740,8 +752,8 @@
             '<div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">' +
               '<span class="text-xs font-extrabold text-emerald-400">' + esc(p.priceRange) + '</span>' +
               '<div class="flex items-center gap-1.5">' +
-                (p.shopeeUrl ? '<a href="' + esc(p.shopeeUrl) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-[#ee4d2d] hover:brightness-110 text-white text-xs font-bold transition">Shopee ↗</a>' : '') +
-                (p.lazadaUrl ? '<a href="' + esc(p.lazadaUrl) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#0f146d] to-[#f57224] hover:brightness-110 text-white text-xs font-bold transition">Lazada ↗</a>' : '') +
+                (safeUrl(p.shopeeUrl) ? '<a href="' + esc(safeUrl(p.shopeeUrl)) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#ee4d2d] hover:brightness-110 text-white text-xs font-bold transition">Shopee ↗</a>' : '') +
+                (safeUrl(p.lazadaUrl) ? '<a href="' + esc(safeUrl(p.lazadaUrl)) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#0f146d] to-[#f57224] hover:brightness-110 text-white text-xs font-bold transition">Lazada ↗</a>' : '') +
               '</div>' +
             '</div>' +
           '</div>';
@@ -756,16 +768,16 @@
         if (s.promptPayId && !s.promptPayId.includes('ระบุเบอร์')) {
           document.getElementById('supportPromptPayId').textContent = s.promptPayId;
         }
-        if (s.qrImageUrl) {
+        if (safeUrl(s.qrImageUrl)) {
           const qr = document.getElementById('supportQrImg');
-          qr.src = s.qrImageUrl;
+          qr.src = safeUrl(s.qrImageUrl);
           qr.classList.remove('hidden');
         }
         if (s.whiteLabelTitle) document.getElementById('whiteLabelTitle').textContent = '🏢 ' + s.whiteLabelTitle;
         if (s.whiteLabelText) document.getElementById('whiteLabelText').textContent = s.whiteLabelText;
-        if (s.contactUrl) {
+        if (safeUrl(s.contactUrl)) {
           const btn = document.getElementById('supportContactBtn');
-          btn.href = s.contactUrl;
+          btn.href = safeUrl(s.contactUrl);
           if (s.contactLabel) btn.textContent = s.contactLabel + ' →';
         }
       }
