@@ -1,0 +1,89 @@
+{
+  "affiliateDisclosure": "ลิงก์แนะนำสินค้า (Affiliate) ช่วยสนับสนุนผู้พัฒนาโดยไม่มีค่าใช้จ่ายเพิ่มเติม",
+  "promoBanner": {
+    "enabled": true,
+    "badge": "ปาร์ตี้ปีใหม่",
+    "title": "อัปเกรดชุดคาราโอเกะที่บ้านให้เสียงตึ้บเหมือนห้อง KTV!",
+    "ctaText": "ดูอุปกรณ์แนะนำทั้งหมด"
+  },
+  "products": [
+    {
+      "id": "mic-wireless-dual",
+      "category": "ไมค์ลอย",
+      "badge": "ขายดีอันดับ 1",
+      "name": "ชุดไมค์ลอยไร้สายคู่ UHF (เสียงใส ไม่หอน)",
+      "description": "ต่อคอม/ลำโพง/ทีวีได้ง่าย ระยะไกล 30-50 เมตร แบตอึดร้องยาวทั้งคืน",
+      "priceRange": "฿690 - ฿1,890",
+      "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C%E0%B8%A5%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B9%E0%B9%88%20UHF%20%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0",
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C%E0%B8%A5%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B9%E0%B9%88%20UHF%20%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0"
+    },
+    {
+      "id": "mixer-soundcard-v8",
+      "category": "มิกเซอร์ / Sound Card",
+      "badge": "ปรับเสียงก้องเพราะ",
+      "name": "มิกเซอร์คาราโอเกะ / Sound Card ปรับ Echo & Reverb",
+      "description": "เพิ่มเอฟเฟกต์เสียงก้อง ปรับเบส-แหลมไมค์แยกอิสระ พร้อมเอฟเฟกต์เสียงปรบมือ",
+      "priceRange": "฿450 - ฿1,590",
+      "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%A1%E0%B8%B4%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20USB",
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%A1%E0%B8%B4%E0%B8%81%E0%B9%80%E0%B8%8B%E0%B8%AD%E0%B8%A3%E0%B9%8C%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20USB"
+    },
+    {
+      "id": "party-speaker",
+      "category": "ลำโพงปาร์ตี้",
+      "badge": "เบสแน่นสะใจ",
+      "name": "ลำโพงปาร์ตี้บลูทูธ มีไฟ LED + ช่องเสียบไมค์",
+      "description": "เสียงดังกระหึ่ม เบสลึก ใช้งานคู่กับโหมด EQ JBL PartyBox ในแอปนี้ได้ลงตัว",
+      "priceRange": "฿1,290 - ฿9,900",
+      "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%A5%E0%B8%B3%E0%B9%82%E0%B8%9E%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89",
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%A5%E0%B8%B3%E0%B9%82%E0%B8%9E%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%81%E0%B8%B0%20%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89"
+    },
+    {
+      "id": "disco-party-light",
+      "category": "ไฟปาร์ตี้ & อุปกรณ์เสริม",
+      "badge": "เพิ่มฟีลปีใหม่",
+      "name": "ไฟเธค / ไฟดิสโก้ LED กระพริบตามจังหวะเพลง",
+      "description": "เปลี่ยนห้องนั่งเล่นให้กลายเป็นห้องคาราโอเกะสุดมันส์ เสียบ USB ใช้งานได้ทันที",
+      "priceRange": "฿129 - ฿490",
+      "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B9%84%E0%B8%9F%E0%B9%80%E0%B8%97%E0%B8%84%20%E0%B9%84%E0%B8%9F%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89%20LED",
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B9%84%E0%B8%9F%E0%B9%80%E0%B8%97%E0%B8%84%20%E0%B9%84%E0%B8%9F%E0%B8%9B%E0%B8%B2%E0%B8%A3%E0%B9%8C%E0%B8%95%E0%B8%B5%E0%B9%89%20LED"
+    },
+    {
+      "id": "hdmi-cable-4k",
+      "category": "ไฟปาร์ตี้ & อุปกรณ์เสริม",
+      "badge": "ต่อขึ้นจอทีวี",
+      "name": "สาย HDMI 4K ยาว 3-5 เมตร (ต่อโน้ตบุ๊กขึ้นทีวี)",
+      "description": "ส่งภาพเนื้อเพลงคาราโอเกะและเสียงขึ้นจอทีวีใหญ่ได้คมชัดไม่มีดีเลย์",
+      "priceRange": "฿99 - ฿299",
+      "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%AA%E0%B8%B2%E0%B8%A2%20HDMI%204K%203%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3",
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%AA%E0%B8%B2%E0%B8%A2%20HDMI%204K%203%20%E0%B9%80%E0%B8%A1%E0%B8%95%E0%B8%A3"
+    },
+    {
+      "id": "mic-stand",
+      "category": "ไมค์ลอย",
+      "badge": "ร้องถนัดมือ",
+      "name": "ขาตั้งไมค์ปรับระดับได้ + ตัวจับไมค์อย่างดี",
+      "description": "แข็งแรง พับเก็บง่าย จะยืนร้องหรือนั่งร้องก็สะดวก",
+      "priceRange": "฿199 - ฿490",
+      "shopeeUrl": "https://shopee.co.th/search?keyword=%E0%B8%82%E0%B8%B2%E0%B8%95%E0%B8%B1%E0%B9%89%E0%B8%87%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C",
+      "lazadaUrl": "https://www.lazada.co.th/catalog/?q=%E0%B8%82%E0%B8%B2%E0%B8%95%E0%B8%B1%E0%B9%89%E0%B8%87%E0%B9%84%E0%B8%A1%E0%B8%84%E0%B9%8C"
+    }
+  ],
+  "contextualTips": {
+    "eqTip": {
+      "text": "อยากให้เสียงไมค์ก้องใสไม่หอนเหมือนห้อง KTV? ลองดูชุดไมค์ลอย + มิกเซอร์คาราโอเกะแนะนำ",
+      "cta": "ดูอุปกรณ์แนะนำ"
+    }
+  },
+  "support": {
+    "enabled": true,
+    "title": "เลี้ยงกาแฟผู้พัฒนา TN Karaoke Youtube",
+    "subtitle": "แอปนี้แจกฟรี 100% ไม่มีโฆษณาเด้งกวนใจ หากใช้งานแล้วถูกใจ สามารถช่วยสนับสนุนค่ากาแฟผู้พัฒนาได้ตามกำลังครับ",
+    "promptPayId": "ระบุเบอร์ PromptPay ของคุณใน config/monetization.json",
+    "promptPayName": "TN Dev Space",
+    "qrImageUrl": "",
+    "whiteLabelTitle": "รับทำเวอร์ชันติดโลโก้ร้าน / พูลวิลล่า / รีสอร์ต",
+    "whiteLabelText": "ต้องการติดโลโก้แบรนด์ หน้าจอต้อนรับของรีสอร์ต หรือปรับฟีเจอร์เฉพาะทาง ติดต่อผู้พัฒนาได้เลยครับ",
+    "contactUrl": "https://tndevspace.github.io/TN-Karaoke-Youtube-Download/",
+    "contactLabel": "เว็บไซต์ TN Karaoke Youtube"
+  }
+}

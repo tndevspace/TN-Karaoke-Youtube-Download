@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="th" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TN Karaoke Youtube — โปรแกรมคาราโอเกะ YouTube ฟรี สำหรับ Windows & macOS</title>
+  <meta
+    name="description"
+    content="ดาวน์โหลด TN Karaoke Youtube ฟรี! จัดคิวเพลงคาราโอเกะจาก YouTube ตัดเสียงร้องด้วย AI, EQ 10-Band, หน้าปัดไฟ EQ 6 สไตล์ และสแกน QR ขอเพลงผ่านมือถือ"
+  />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+    }
+    .hero-glow {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(217, 70, 239, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(6, 182, 212, 0.20), transparent 42%),
+        radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.12), transparent 50%);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-200">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5">
+        <img src="./logo.png" alt="TN Karaoke Youtube" class="w-9 h-9 rounded-xl shadow-lg shadow-fuchsia-600/25" />
+        <div>
+          <div class="font-extrabold text-sm sm:text-base text-white leading-none">TN Karaoke Youtube</div>
+          <div class="text-[11px] text-slate-400 mt-0.5 leading-none">คาราโอเกะ YouTube ปาร์ตี้ปีใหม่</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#features" data-i18n="navFeatures" class="hover:text-fuchsia-300 transition">ฟีเจอร์เด่น</a>
+        <a href="#download" data-i18n="navDownload" class="hover:text-fuchsia-300 transition">ดาวน์โหลด</a>
+        <a href="#manual" data-i18n="navManual" class="hover:text-fuchsia-300 transition">คู่มือใช้งาน</a>
+        <a href="#gear" data-i18n="navGear" class="hover:text-amber-300 transition">อุปกรณ์แนะนำ</a>
+        <a href="#support" data-i18n="navSupport" class="hover:text-amber-300 transition">สนับสนุนผู้พัฒนา</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="langToggleBtn"
+          onclick="toggleSiteLang()"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-extrabold cursor-pointer transition"
+        >
+          🌐 TH / EN
+        </button>
+        <a
+          href="#download"
+          data-i18n="navCta"
+          class="px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:from-fuchsia-500 hover:to-pink-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-fuchsia-600/25 transition"
+        >
+          ดาวน์โหลดฟรี
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero-glow relative overflow-hidden pt-14 pb-16 sm:pt-20 sm:pb-24 border-b border-slate-800/70">
+    <div class="max-w-5xl mx-auto px-4 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-fuchsia-500/15 border border-fuchsia-500/35 text-fuchsia-200 text-xs font-bold mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span data-i18n="heroBadge">แจกฟรี 100% • รองรับทั้ง Windows & macOS • ไม่มีโฆษณากวนใจ</span>
+      </div>
+
+      <div class="flex justify-center mb-6">
+        <img
+          src="./logo.png"
+          alt="TN Karaoke Youtube Logo"
+          class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl shadow-2xl shadow-fuchsia-600/30 ring-1 ring-white/15"
+        />
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight max-w-3xl mx-auto">
+        <span data-i18n="heroTitle1">เปลี่ยนคอมและทีวีที่บ้าน ให้เป็น</span>
+        <span data-i18n="heroTitleHighlight" class="bg-gradient-to-r from-fuchsia-400 via-amber-300 to-cyan-400 bg-clip-text text-transparent">
+          ห้องคาราโอเกะ YouTube
+        </span>
+        <span data-i18n="heroTitle2">ระดับมืออาชีพ</span>
+      </h1>
+
+      <p data-i18n="heroDesc" class="mt-5 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        ค้นหาเพลง YouTube เข้าคิวได้ทันทีไม่ต้องใช้ API Key • ตัดเสียงนักร้องได้ทั้งแบบด่วน 3-Band และ AI ระดับสตูดิโอ 95%+ •
+        ปรับแต่ง 10-Band EQ พร้อมหน้าปัดไฟวิ่ง 6 สไตล์ • และให้เพื่อนๆ สแกน QR ขอเพลงผ่านมือถือ ได้เลย!
+      </p>
+
+      <!-- Live Stats Counter Row -->
+      <div class="mt-8 grid grid-cols-3 gap-3 max-w-xl mx-auto">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div data-i18n="statDlLabel" class="text-[11px] font-semibold text-slate-400">ยอดดาวน์โหลดรวม</div>
+          <div id="statDownloads" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-0.5">...</div>
+          <div data-i18n="statDlSub" class="text-[10px] text-slate-500 mt-0.5">นับจริงจาก GitHub</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div data-i18n="statViewLabel" class="text-[11px] font-semibold text-slate-400">ผู้เข้าชมหน้าเว็บ</div>
+          <div id="statViews" class="text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-0.5">...</div>
+          <div data-i18n="statViewSub" class="text-[10px] text-slate-500 mt-0.5">อัปเดตแบบ Real-time</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div data-i18n="statVerLabel" class="text-[11px] font-semibold text-slate-400">เวอร์ชันล่าสุด</div>
+          <div id="statVersion" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">v1.0.0</div>
+          <div class="text-[10px] text-slate-500 mt-0.5">Windows & macOS</div>
+        </div>
+      </div>
+
+      <!-- Primary CTA Buttons -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="#download"
+          data-i18n="heroBtnDl"
+          class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-pink-600 hover:brightness-110 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-fuchsia-600/30 transition"
+        >
+          ⬇️ ดาวน์โหลด TN Karaoke Youtube
+        </a>
+        <a
+          href="#manual"
+          data-i18n="heroBtnManual"
+          class="px-6 py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 font-bold text-sm sm:text-base transition"
+        >
+          📖 อ่านคู่มือการใช้งาน
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Grid -->
+  <section id="features" class="py-16 sm:py-20 max-w-6xl mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 data-i18n="featuresTitle" class="text-2xl sm:text-3xl font-extrabold text-white">ฟีเจอร์ครบเครื่องสำหรับปาร์ตี้คาราโอเกะ</h2>
+      <p data-i18n="featuresSub" class="text-sm text-slate-400 mt-2">ออกแบบมาให้ใช้งานง่ายทั้งคนจัดคิวและคนร้องเพลง</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-5 hover:border-fuchsia-500/50 transition">
+        <div class="text-2xl mb-3">🔍</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">ค้นหา YouTube ทันที</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          ค้นหาชื่อเพลงหรือวางลิงก์ YouTube ได้เลยโดยไม่ต้องตั้งค่า API Key พร้อมปุ่มเติมคำว่า &quot;คาราโอเกะ&quot; อัตโนมัติ
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 hover:border-fuchsia-500/50 transition">
+        <div class="text-2xl mb-3">📋</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">จัดการคิวอิสระ & ลากวาง</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          คลิกเลือกเพลงไหนร้องก่อนก็ได้ กดข้ามเพลง ค้นหาในคิว เลื่อนขึ้น-ลง หรือใช้เมาส์ลากสลับลำดับได้ลื่นๆ
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 hover:border-cyan-500/50 transition">
+        <div class="text-2xl mb-3">🎤</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">ตัดเสียงนักร้อง 3 โหมด</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          เลือกได้ทั้งเสียงปกติ, <strong>ตัดด่วน 3-Band</strong> (ทันทีไม่รอ) และ <strong>AI เนียน 95%+</strong> ที่ปรับเสียงไกด์ 0–100% ได้
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 hover:border-cyan-500/50 transition">
+        <div class="text-2xl mb-3">🎛️</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">10-Band EQ & 18 พรีเซ็ตดัง</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          ครบทั้ง Dolby Cinema, JBL PartyBox, Sony ClearBass, ลูกทุ่ง/หมอลำ พร้อมปรับเองและจำค่าอัตโนมัติ
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 hover:border-amber-500/50 transition">
+        <div class="text-2xl mb-3">✨</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">หน้าปัดไฟ EQ 6 สไตล์</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          ไฟวิ่งตามจังหวะเพลงจริง 60 FPS ทั้ง Winamp LED, Pioneer Neon, เข็ม VU McIntosh, Sony Wave, วงแหวน และไฟปาร์ตี้
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 hover:border-emerald-500/50 transition">
+        <div class="text-2xl mb-3">📱</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">สแกน QR ขอเพลงผ่านมือถือ</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          เพื่อนๆ ต่อ Wi-Fi เดียวกันแล้วสแกน QR สั่งเพลงจากมือถือได้ทันที ไม่ต้องลงแอป มีชื่อคนขอเพลงขึ้นโชว์ด้วย
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 hover:border-fuchsia-500/50 transition">
+        <div class="text-2xl mb-3">💾</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">บันทึก Playlist & โหมดเพลงที่ร้องแล้ว</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          บันทึกคิวเป็นเพลย์ลิสต์ไว้เล่นซ้ำได้ และเลือกได้ว่าจะให้เพลงที่ร้องจบหายไปเองหรือเก็บไว้ในรายการ
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 hover:border-amber-500/50 transition">
+        <div class="text-2xl mb-3">📺</div>
+        <h3 class="font-bold text-white text-sm mb-1.5">โหมดเต็มจอพร้อมป้ายเพลงถัดไป</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          ขยายเต็มจอต่อขึ้นทีวี มีป้ายบอกเพลงถัดไป ปุ่มเปิด/ปิดเมนูเพลงลอยตลอดเวลา และโชว์ QR มุมจอได้
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Section -->
+  <section id="download" class="py-16 bg-slate-900/50 border-y border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="text-center mb-10">
+        <h2 data-i18n="dlTitle" class="text-2xl sm:text-3xl font-extrabold text-white">ดาวน์โหลด TN Karaoke Youtube</h2>
+        <p data-i18n="dlSub" class="text-sm text-slate-400 mt-2">
+          เลือกระบบปฏิบัติการของคุณ ดาวน์โหลดตรงจาก GitHub Releases (ปลอดภัย 100% และนับยอดดาวน์โหลดอัตโนมัติ)
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Windows Card -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-cyan-500/30">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center text-2xl">
+                  🪟
+                </div>
+                <div>
+                  <h3 class="text-lg font-extrabold text-white">Windows 10 / 11 (64-bit)</h3>
+                  <p class="text-xs text-slate-400">ติดตั้งง่าย มีไอคอนบน Desktop ทันที</p>
+                </div>
+              </div>
+              <span id="winDownloadsBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 text-[11px] font-bold">
+                — ครั้ง
+              </span>
+            </div>
+
+            <div class="space-y-2.5 mt-4">
+              <a
+                id="btnWinSetup"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/latest"
+                target="_blank"
+                rel="noopener"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white font-bold text-sm flex items-center justify-between shadow-lg shadow-cyan-600/20 transition"
+              >
+                <span>⬇️ ตัวติดตั้ง Windows (Setup .exe)</span>
+                <span class="text-xs opacity-85">แนะนำ</span>
+              </a>
+
+              <a
+                id="btnWinPortable"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/latest"
+                target="_blank"
+                rel="noopener"
+                class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-between transition"
+              >
+                <span>📦 ตัวพกพา ไม่ต้องติดตั้ง (Portable .exe)</span>
+                <span class="text-slate-400">ใส่แฟลชไดรฟ์ได้</span>
+              </a>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 mt-4">
+            * หาก Windows SmartScreen ขึ้นแจ้งเตือนครั้งแรก ให้กด <strong>More info → Run anyway</strong>
+          </p>
+        </div>
+
+        <!-- macOS Card -->
+        <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-fuchsia-500/30">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-500/35 flex items-center justify-center text-2xl">
+                  🍎
+                </div>
+                <div>
+                  <h3 class="text-lg font-extrabold text-white">macOS (Apple Silicon & Intel)</h3>
+                  <p class="text-xs text-slate-400">ลากวางลงโฟลเดอร์ Applications ได้เลย</p>
+                </div>
+              </div>
+              <span id="macDownloadsBadge" class="px-2.5 py-1 rounded-full bg-slate-800 text-fuchsia-300 text-[11px] font-bold">
+                — ครั้ง
+              </span>
+            </div>
+
+            <div class="space-y-2.5 mt-4">
+              <a
+                id="btnMacArm"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/latest"
+                target="_blank"
+                rel="noopener"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white font-bold text-sm flex items-center justify-between shadow-lg shadow-fuchsia-600/20 transition"
+              >
+                <span>⬇️ Mac ชิป M1 / M2 / M3 / M4 (.dmg)</span>
+                <span class="text-xs opacity-85">Apple Silicon</span>
+              </a>
+
+              <a
+                id="btnMacIntel"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/latest"
+                target="_blank"
+                rel="noopener"
+                class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-between transition"
+              >
+                <span>💻 Mac ชิป Intel (.dmg)</span>
+                <span class="text-slate-400">x64</span>
+              </a>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-500 mt-4">
+            * ตอนเปิดบน Mac ครั้งแรก ให้<strong>คลิกขวาที่แอป → กด Open</strong> เพื่ออนุญาตการเปิดใช้งาน
+          </p>
+        </div>
+      </div>
+
+      <div class="text-center mt-6">
+        <a
+          href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases"
+          target="_blank"
+          rel="noopener"
+          class="text-xs text-slate-400 hover:text-white underline"
+        >
+          ดูไฟล์ดาวน์โหลดและประวัติเวอร์ชันทั้งหมดบน GitHub Releases →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive User Manual Section -->
+  <section id="manual" class="py-16 sm:py-20 max-w-5xl mx-auto px-4">
+    <div class="text-center mb-10">
+      <h2 data-i18n="manualTitle" class="text-2xl sm:text-3xl font-extrabold text-white">📖 คู่มือการใช้งานอย่างละเอียด</h2>
+      <p data-i18n="manualSub" class="text-sm text-slate-400 mt-2">เข้าใจง่าย ทำตามได้ทันทีในไม่กี่ขั้นตอน</p>
+    </div>
+
+    <!-- Manual Tabs -->
+    <div class="flex flex-wrap justify-center gap-2 mb-6" id="manualTabs">
+      <button data-tab="install" data-i18n="mTab1" class="manual-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-fuchsia-600 text-white cursor-pointer">
+        1. วิธีติดตั้ง
+      </button>
+      <button data-tab="queue" data-i18n="mTab2" class="manual-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+        2. ค้นหา & จัดคิวเพลง
+      </button>
+      <button data-tab="vocal-eq" data-i18n="mTab3" class="manual-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+        3. ตัดเสียงร้อง & EQ
+      </button>
+      <button data-tab="mobile" data-i18n="mTab4" class="manual-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+        4. ขอเพลงผ่านมือถือ (QR)
+      </button>
+      <button data-tab="faq" data-i18n="mTab5" class="manual-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+        5. คำถามที่พบบ่อย
+      </button>
+    </div>
+
+    <!-- Manual Content Panels -->
+    <div class="glass-card rounded-3xl p-6 sm:p-8 text-sm text-slate-300 leading-relaxed">
+      <!-- Tab 1: Install -->
+      <div id="tab-install" class="manual-panel space-y-5">
+        <div>
+          <h3 class="text-base font-extrabold text-cyan-300 mb-2">🪟 การติดตั้งบน Windows 10 / 11</h3>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+            <li>ดาวน์โหลดไฟล์ <strong>TN-Karaoke-Youtube-Setup-1.0.0.exe</strong> จากปุ่มด้านบน</li>
+            <li>ดับเบิลคลิกไฟล์ติดตั้ง (หากขึ้นหน้าต่างสีฟ้า Windows SmartScreen ให้กด <em>More info → Run anyway</em>)</li>
+            <li>กด Next เพื่อติดตั้งจนเสร็จ ระบบจะสร้างไอคอน <strong>TN Karaoke Youtube</strong> ไว้บนหน้า Desktop ให้อัตโนมัติ</li>
+            <li>หรือหากใช้แบบ <strong>Portable (.exe)</strong> สามารถดับเบิลคลิกเปิดใช้งานได้ทันทีโดยไม่ต้องติดตั้ง</li>
+          </ol>
+        </div>
+        <div class="border-t border-slate-800 pt-5">
+          <h3 class="text-base font-extrabold text-fuchsia-300 mb-2">🍎 การติดตั้งบน macOS</h3>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+            <li>ดาวน์โหลดไฟล์ <strong>.dmg</strong> ให้ตรงกับชิปเครื่องของคุณ (M1–M4 เลือก Apple Silicon / รุ่นเก่าเลือก Intel)</li>
+            <li>ดับเบิลคลิกเปิดไฟล์ <code>.dmg</code> แล้วลากไอคอน <strong>TN Karaoke Youtube</strong> ไปวางในโฟลเดอร์ <strong>Applications</strong></li>
+            <li>ตอนเปิดใช้งานครั้งแรก macOS อาจแจ้งเตือนเรื่องผู้พัฒนา ให้<strong>คลิกขวาที่แอป → เลือก Open → กด Open</strong> (ทำแค่ครั้งเดียว)</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Tab 2: Queue & Playlist -->
+      <div id="tab-queue" class="manual-panel hidden space-y-4">
+        <h3 class="text-base font-extrabold text-fuchsia-300">📋 วิธีค้นหาเพลง จัดคิว และบันทึกเพลย์ลิสต์</h3>
+        <ul class="space-y-2.5">
+          <li><strong>1. ค้นหาเพลง YouTube:</strong> พิมพ์ชื่อเพลงหรือนักร้องในช่องค้นหาด้านซ้ายล่าง (สามารถติ๊ก <em>เติมคำว่า &quot;คาราโอเกะ&quot; ต่อท้ายอัตโนมัติ</em> หรือวางลิงก์ YouTube โดยตรงได้)</li>
+          <li><strong>2. เพิ่มเข้าคิว / แทรกคิว / เล่นเลย:</strong> กดปุ่ม <strong>+ เข้าคิว</strong> (ต่อท้าย), ปุ่มแทรกถัดไป, หรือปุ่มเล่นเลยทันที</li>
+          <li><strong>3. สลับลำดับคิว:</strong> ใช้เมาส์ลากที่ไอคอน <code>⋮⋮</code> ขึ้น-ลงเพื่อสลับตำแหน่ง หรือกดปุ่ม <strong>▲ / ▼</strong> และปุ่ม <strong>ดันขึ้นคิวบนสุด</strong> รวมถึงพิมพ์ค้นหาเพลงในคิวได้</li>
+          <li><strong>4. เล่นเพลงไหนก็ได้ทันที & ข้ามเพลง:</strong> คลิกที่เพลงใดก็ได้ในคิวเพื่อเล่นทันที หรือกดปุ่ม <strong>ข้ามเพลง</strong> ใต้หน้าจอวิดีโอ</li>
+          <li><strong>5. โหมดเก็บ / ไม่เก็บเพลงที่ร้องแล้ว:</strong> ค่าเริ่มต้นคือ <strong>ปิด</strong> (เพลงที่เล่นจบหรือกดข้ามจะหายไปเอง) หากต้องการเก็บไว้ร้องซ้ำหรือบันทึกทั้งรอบ ให้เปิดสวิตช์ <em>เก็บเพลงที่ร้องไปแล้ว</em> ด้านบนคิว</li>
+          <li><strong>6. บันทึก Playlist:</strong> กดปุ่ม <strong>บันทึกเพลย์ลิสต์</strong> เพื่อตั้งชื่อเก็บไว้ และเปิดกลับมาเล่นซ้ำได้จากแท็บ <strong>เพลย์ลิสต์</strong></li>
+        </ul>
+      </div>
+
+      <!-- Tab 3: Vocal Removal & EQ -->
+      <div id="tab-vocal-eq" class="manual-panel hidden space-y-4">
+        <h3 class="text-base font-extrabold text-cyan-300">🎤 วิธีใช้โหมดตัดเสียงนักร้อง, 10-Band EQ และหน้าปัดไฟ EQ</h3>
+        <ul class="space-y-2.5">
+          <li><strong>โหมดตัดเสียงร้อง (แถบใต้หน้าจอวิดีโอ):</strong>
+            <ul class="list-disc list-inside ml-4 mt-1 space-y-1 text-slate-400">
+              <li><strong class="text-white">ปกติ:</strong> เล่นเสียงต้นฉบับจาก YouTube</li>
+              <li><strong class="text-cyan-300">ตัดด่วน (3-Band):</strong> ตัดเสียงร้องตรงกลางทันทีแบบ Real-time โดยเก็บเสียงเบสและเสียงแหลมไว้ ปรับความแรงได้ 20–100%</li>
+              <li><strong class="text-emerald-300">AI เนียน (95%+):</strong> ใช้ AI แยกเสียงร้องกับดนตรีระดับสตูดิโอ ดนตรีแน่นไม่ดรอบ พร้อมสไลเดอร์ปรับ <em>เสียงไกด์นักร้อง 0–100%</em> และเตรียมเพลงถัดไปล่วงหน้าอัตโนมัติ</li>
+            </ul>
+          </li>
+          <li><strong>Equalizer 10-Band (ปุ่ม EQ ด้านบนขวา):</strong> เลือกพรีเซ็ตดังได้ถึง 18 รูปแบบ (JBL PartyBox, Dolby Cinema, Sony ClearBass, ลูกทุ่ง/หมอลำ ฯลฯ) หรือปรับเอง 10 ย่านความถี่ + บันทึก/นำเข้า/ส่งออกไฟล์ <code>.eq.json</code> โดยแอปจะจำค่าไว้ให้ทุกครั้งที่เปิดใหม่</li>
+          <li><strong>หน้าปัดไฟ EQ 6 สไตล์:</strong> เลือกเปลี่ยนรูปแบบไฟวิ่งตามจังหวะเพลงได้ใต้หน้าจอวิดีโอ (Winamp LED, Pioneer Neon, เข็ม VU, Sony Wave, วงแหวน, ไฟปาร์ตี้) และกดเปิด/ปิดไฟได้จากปุ่ม <strong>ไฟ EQ</strong> ด้านบน</li>
+        </ul>
+      </div>
+
+      <!-- Tab 4: Mobile QR -->
+      <div id="tab-mobile" class="manual-panel hidden space-y-4">
+        <h3 class="text-base font-extrabold text-emerald-300">📱 วิธีเปิดรับคิวเพลงผ่านมือถือ (QR Code)</h3>
+        <ol class="list-decimal list-inside space-y-2">
+          <li>เชื่อมต่อคอมพิวเตอร์และมือถือของเพื่อนๆ ให้อยู่ใน <strong>Wi-Fi วงเดียวกัน</strong></li>
+          <li>กดปุ่ม <strong>QR มือถือ</strong> ที่แถบด้านบนของแอป (ครั้งแรกหาก Windows Firewall เด้งถาม ให้กด <strong>Allow / อนุญาต</strong>)</li>
+          <li>ให้เพื่อนๆ ใช้กล้องมือถือสแกน <strong>QR Code</strong> บนหน้าจอ (ไม่ต้องลงแอปเพิ่ม เปิดผ่าน Safari / Chrome ได้เลย)</li>
+          <li>พิมพ์ชื่อคนขอเพลง แล้วค้นหาเพลงกด <strong>+ เข้าคิว</strong> เพลงจะเด้งเข้าคิวบนหน้าจอทีวีทันทีพร้อมป้ายชื่อคนขอ!</li>
+          <li>สามารถติ๊ก <em>โชว์ QR Code มุมขวาล่างตอนเปิดเต็มจอ</em> เพื่อให้ทุกคนสแกนจากหน้าจอทีวีได้ตลอดงาน</li>
+        </ol>
+      </div>
+
+      <!-- Tab 5: FAQ -->
+      <div id="tab-faq" class="manual-panel hidden space-y-4">
+        <h3 class="text-base font-extrabold text-amber-300">❓ คำถามที่พบบ่อย (FAQ)</h3>
+        <div class="space-y-3">
+          <div>
+            <div class="font-bold text-white">Q: ตอนกดขยายวิดีโอเต็มจอ เมนูคิวเพลงหายไปไหน?</div>
+            <p class="text-slate-400 mt-0.5">A: ที่มุมขวาบนของจอเต็มจอจะมีปุ่มลอย <strong>เปิดเมนูเพลง (N)</strong> อยู่ตลอดเวลา กดเปิดดูคิว ค้นหาเพลง หรือโหลดเพลย์ลิสต์ได้โดยไม่ต้องออกจากโหมดเต็มจอ และมุมซ้ายล่างจะโชว์ป้าย <strong>เพลงถัดไป</strong> ให้อัตโนมัติ</p>
+          </div>
+          <div>
+            <div class="font-bold text-white">Q: ทำไมบางวิดีโอ YouTube ขึ้น Error 150 / 101?</div>
+            <p class="text-slate-400 mt-0.5">A: เป็นเพราะเจ้าของช่อง YouTube นั้นปิดสิทธิ์ไม่ให้เล่นฝังนอกเว็บ YouTube ครับ แอปจะมีปุ่ม <strong>ข้ามไปเพลงถัดไป</strong> หรือเลือกคลิปคาราโอเกะจากช่องอื่นแทนได้ทันที</p>
+          </div>
+          <div>
+            <div class="font-bold text-white">Q: มือถือสแกน QR แล้วเปิดหน้าไม่ได้?</div>
+            <p class="text-slate-400 mt-0.5">A: ตรวจสอบว่ามือถือและคอมต่อ Wi-Fi ชื่อเดียวกัน และตรวจสอบว่าได้กด <strong>Allow</strong> ใน Windows Firewall ตอนเปิดโหมด QR มือถือครั้งแรกแล้วครับ</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Affiliate Karaoke Gear Section (Dynamic from config/monetization.json) -->
+  <section id="gear" class="py-16 bg-slate-900/50 border-t border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center mb-10">
+        <span class="inline-block px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/35 text-orange-300 text-xs font-bold mb-2">
+          🛒 อุปกรณ์คาราโอเกะแนะนำ
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">อัปเกรดชุดร้องเพลงที่บ้านให้มันส์เหมือนห้อง KTV</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-2" id="affiliateDisclosureText">
+          ลิงก์แนะนำสินค้า (Affiliate) ช่วยสนับสนุนผู้พัฒนาโดยไม่มีค่าใช้จ่ายเพิ่มเติม
+        </p>
+      </div>
+
+      <div id="gearGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="text-center col-span-full py-8 text-slate-500 text-sm">กำลังโหลดรายการอุปกรณ์แนะนำ...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Support / PromptPay & White-Label Section -->
+  <section id="support" class="py-16 max-w-4xl mx-auto px-4">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 border-amber-500/30 text-center">
+      <div class="text-3xl mb-2">☕</div>
+      <h2 id="supportTitle" class="text-xl sm:text-2xl font-extrabold text-white">เลี้ยงกาแฟผู้พัฒนา TN Karaoke Youtube</h2>
+      <p id="supportSubtitle" class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto mt-2">
+        แอปนี้แจกฟรี 100% ไม่มีโฆษณาเด้งกวนใจ หากใช้งานแล้วถูกใจ สามารถช่วยสนับสนุนค่ากาแฟผู้พัฒนาได้ตามกำลังครับ
+      </p>
+
+      <div id="supportPromptPayBox" class="mt-5 inline-flex flex-col items-center gap-2 px-6 py-4 rounded-2xl bg-slate-950/80 border border-amber-500/30">
+        <img id="supportQrImg" class="hidden w-40 h-40 rounded-xl bg-white p-1.5" alt="PromptPay QR" />
+        <div class="text-xs font-bold text-amber-300">พร้อมเพย์ (PromptPay)</div>
+        <div id="supportPromptPayName" class="text-sm font-bold text-white">TN Dev Space</div>
+        <div id="supportPromptPayId" class="text-xs font-mono text-slate-300"></div>
+      </div>
+
+      <div class="mt-6 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+        <div>
+          <div id="whiteLabelTitle" class="text-sm font-bold text-indigo-300">
+            🏢 รับทำเวอร์ชันติดโลโก้ร้าน / พูลวิลล่า / รีสอร์ต
+          </div>
+          <p id="whiteLabelText" class="text-xs text-slate-400 mt-0.5">
+            ต้องการติดโลโก้แบรนด์ หน้าจอต้อนรับของรีสอร์ต หรือปรับฟีเจอร์เฉพาะทาง ติดต่อผู้พัฒนาได้เลยครับ
+          </p>
+        </div>
+        <a
+          id="supportContactBtn"
+          href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download"
+          target="_blank"
+          rel="noopener"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shrink-0 transition"
+        >
+          ติดต่อผู้พัฒนา →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>© 2026 TN Karaoke Youtube by TN Dev Space • Open Source Desktop Karaoke App</div>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases" target="_blank" rel="noopener" class="hover:text-white">Download Releases</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const REPO = 'tndevspace/TN-Karaoke-Youtube-Download';
+    const REMOTE_CONFIG_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/monetization.json';
+
+    // Manual Tabs Switching
+    document.querySelectorAll('.manual-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.manual-tab').forEach((b) => {
+          const active = b === btn;
+          b.className = 'manual-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ' +
+            (active ? 'bg-fuchsia-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+        });
+        document.querySelectorAll('.manual-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== 'tab-' + target);
+        });
+      });
+    });
+
+    // 1. Live Page View Counter (free CounterAPI)
+    async function loadPageViews() {
+      const el = document.getElementById('statViews');
+      try {
+        const res = await fetch('https://api.counterapi.dev/v1/tndevspace-tn-karaoke-youtube/pageviews/up');
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === 'number') {
+            el.textContent = data.count.toLocaleString('th-TH');
+            return;
+          }
+        }
+      } catch {}
+      el.textContent = '1+';
+    }
+
+    // 2. Real Download Count & Direct Asset Links from GitHub Releases API
+    async function loadGitHubReleases() {
+      const statDownloads = document.getElementById('statDownloads');
+      const statVersion = document.getElementById('statVersion');
+      const winBadge = document.getElementById('winDownloadsBadge');
+      const macBadge = document.getElementById('macDownloadsBadge');
+
+      try {
+        const res = await fetch('https://api.github.com/repos/' + REPO + '/releases');
+        if (!res.ok) throw new Error('GitHub API error');
+        const releases = await res.json();
+
+        let totalDownloads = 0;
+        let winDownloads = 0;
+        let macDownloads = 0;
+
+        for (const rel of releases) {
+          for (const asset of (rel.assets || [])) {
+            const count = asset.download_count || 0;
+            totalDownloads += count;
+            if (/\.exe$/i.test(asset.name)) winDownloads += count;
+            if (/\.dmg$/i.test(asset.name)) macDownloads += count;
+          }
+        }
+
+        statDownloads.textContent = totalDownloads.toLocaleString('th-TH');
+        winBadge.textContent = winDownloads.toLocaleString('th-TH') + ' ครั้ง';
+        macBadge.textContent = macDownloads.toLocaleString('th-TH') + ' ครั้ง';
+
+        const latest = releases[0];
+        if (latest) {
+          statVersion.textContent = latest.tag_name || 'v1.0.0';
+          const assets = latest.assets || [];
+          const winSetup = assets.find((a) => /Setup.*\.exe$/i.test(a.name));
+          const winPortable = assets.find((a) => /Portable.*\.exe$/i.test(a.name));
+          const macArm = assets.find((a) => /arm64\.dmg$/i.test(a.name));
+          const macIntel = assets.find((a) => /x64\.dmg$/i.test(a.name));
+
+          if (winSetup) document.getElementById('btnWinSetup').href = winSetup.browser_download_url;
+          if (winPortable) document.getElementById('btnWinPortable').href = winPortable.browser_download_url;
+          if (macArm) document.getElementById('btnMacArm').href = macArm.browser_download_url;
+          if (macIntel) document.getElementById('btnMacIntel').href = macIntel.browser_download_url;
+        }
+      } catch {
+        statDownloads.textContent = '0';
+        winBadge.textContent = 'พร้อมโหลด';
+        macBadge.textContent = 'พร้อมโหลด';
+      }
+    }
+
+    // 3. Load Affiliate Gear & Support Info from config/monetization.json
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    async function loadMonetization() {
+      let cfg = null;
+      try {
+        const res = await fetch(REMOTE_CONFIG_URL + '?t=' + Date.now());
+        if (res.ok) cfg = await res.json();
+      } catch {}
+      if (!cfg) {
+        try {
+          const res = await fetch('./monetization.json');
+          if (res.ok) cfg = await res.json();
+        } catch {}
+      }
+      if (!cfg) return;
+
+      if (cfg.affiliateDisclosure) {
+        document.getElementById('affiliateDisclosureText').textContent = cfg.affiliateDisclosure;
+      }
+
+      const grid = document.getElementById('gearGrid');
+      const products = cfg.products || [];
+      if (products.length) {
+        grid.innerHTML = products.map((p) => {
+          return '<div class="glass-card rounded-2xl p-5 flex flex-col justify-between hover:border-orange-500/40 transition">' +
+            '<div>' +
+              '<div class="flex items-center justify-between gap-2 mb-2">' +
+                '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold">' + esc(p.category) + '</span>' +
+                (p.badge ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold">' + esc(p.badge) + '</span>' : '') +
+              '</div>' +
+              '<h3 class="text-sm font-bold text-white leading-snug">' + esc(p.name) + '</h3>' +
+              '<p class="text-xs text-slate-400 mt-1.5 leading-relaxed">' + esc(p.description) + '</p>' +
+            '</div>' +
+            '<div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">' +
+              '<span class="text-xs font-extrabold text-emerald-400">' + esc(p.priceRange) + '</span>' +
+              '<div class="flex items-center gap-1.5">' +
+                (p.shopeeUrl ? '<a href="' + esc(p.shopeeUrl) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-[#ee4d2d] hover:brightness-110 text-white text-xs font-bold transition">Shopee ↗</a>' : '') +
+                (p.lazadaUrl ? '<a href="' + esc(p.lazadaUrl) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#0f146d] to-[#f57224] hover:brightness-110 text-white text-xs font-bold transition">Lazada ↗</a>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      if (cfg.support) {
+        const s = cfg.support;
+        if (s.title) document.getElementById('supportTitle').textContent = s.title;
+        if (s.subtitle) document.getElementById('supportSubtitle').textContent = s.subtitle;
+        if (s.promptPayName) document.getElementById('supportPromptPayName').textContent = s.promptPayName;
+        if (s.promptPayId && !s.promptPayId.includes('ระบุเบอร์')) {
+          document.getElementById('supportPromptPayId').textContent = s.promptPayId;
+        }
+        if (s.qrImageUrl) {
+          const qr = document.getElementById('supportQrImg');
+          qr.src = s.qrImageUrl;
+          qr.classList.remove('hidden');
+        }
+        if (s.whiteLabelTitle) document.getElementById('whiteLabelTitle').textContent = '🏢 ' + s.whiteLabelTitle;
+        if (s.whiteLabelText) document.getElementById('whiteLabelText').textContent = s.whiteLabelText;
+        if (s.contactUrl) {
+          const btn = document.getElementById('supportContactBtn');
+          btn.href = s.contactUrl;
+          if (s.contactLabel) btn.textContent = s.contactLabel + ' →';
+        }
+      }
+    }
+
+    loadPageViews();
+    loadGitHubReleases();
+    loadMonetization();
+
+    // Bilingual TH / EN Site Switcher
+    const SITE_I18N = {
+      th: {
+        navFeatures: 'ฟีเจอร์เด่น',
+        navDownload: 'ดาวน์โหลด',
+        navManual: 'คู่มือใช้งาน',
+        navGear: 'อุปกรณ์แนะนำ',
+        navSupport: 'สนับสนุนผู้พัฒนา',
+        navCta: 'ดาวน์โหลดฟรี',
+        heroBadge: 'แจกฟรี 100% • รองรับทั้ง Windows & macOS • ไม่มีโฆษณากวนใจ',
+        heroTitle1: 'เปลี่ยนคอมและทีวีที่บ้าน ให้เป็น',
+        heroTitleHighlight: 'ห้องคาราโอเกะ YouTube',
+        heroTitle2: 'ระดับมืออาชีพ',
+        heroDesc: 'ค้นหาเพลง YouTube เข้าคิวได้ทันทีไม่ต้องใช้ API Key • ตัดเสียงนักร้องได้ทั้งแบบด่วน 3-Band และ AI ระดับสตูดิโอ 95%+ • ปรับแต่ง 10-Band EQ พร้อมหน้าปัดไฟวิ่ง 6 สไตล์ • และให้เพื่อนๆ สแกน QR ขอเพลงผ่านมือถือ ได้เลย!',
+        statDlLabel: 'ยอดดาวน์โหลดรวม',
+        statDlSub: 'นับจริงจาก GitHub',
+        statViewLabel: 'ผู้เข้าชมหน้าเว็บ',
+        statViewSub: 'อัปเดตแบบ Real-time',
+        statVerLabel: 'เวอร์ชันล่าสุด',
+        heroBtnDl: '⬇️ ดาวน์โหลด TN Karaoke Youtube',
+        heroBtnManual: '📖 อ่านคู่มือการใช้งาน',
+        featuresTitle: 'ฟีเจอร์ครบเครื่องสำหรับปาร์ตี้คาราโอเกะ',
+        featuresSub: 'ออกแบบมาให้ใช้งานง่ายทั้งคนจัดคิวและคนร้องเพลง',
+        dlTitle: 'ดาวน์โหลด TN Karaoke Youtube',
+        dlSub: 'เลือกระบบปฏิบัติการของคุณ ดาวน์โหลดตรงจาก GitHub Releases (ปลอดภัย 100% และนับยอดดาวน์โหลดอัตโนมัติ)',
+        manualTitle: '📖 คู่มือการใช้งานอย่างละเอียด',
+        manualSub: 'เข้าใจง่าย ทำตามได้ทันทีในไม่กี่ขั้นตอน',
+        mTab1: '1. วิธีติดตั้ง',
+        mTab2: '2. ค้นหา & จัดคิวเพลง',
+        mTab3: '3. ตัดเสียงร้อง & EQ',
+        mTab4: '4. ขอเพลงผ่านมือถือ (QR)',
+        mTab5: '5. คำถามที่พบบ่อย',
+      },
+      en: {
+        navFeatures: 'Features',
+        navDownload: 'Download',
+        navManual: 'User Manual',
+        navGear: 'Gear Shop',
+        navSupport: 'Support',
+        navCta: 'Free Download',
+        heroBadge: '100% Free • Windows & macOS • No Pop-up Ads',
+        heroTitle1: 'Turn Your PC & TV into a',
+        heroTitleHighlight: 'Pro YouTube Karaoke',
+        heroTitle2: 'Party Room',
+        heroDesc: 'Search YouTube songs instantly without an API key • 3-Mode Vocal Remover (Normal, 3-Band Fast Cut, AI 95%+ Studio) • 10-Band EQ with 6 Live Spectrum Visualizers • Scan QR to request songs from any phone over Wi-Fi!',
+        statDlLabel: 'Total Downloads',
+        statDlSub: 'Live from GitHub',
+        statViewLabel: 'Page Views',
+        statViewSub: 'Real-time counter',
+        statVerLabel: 'Latest Version',
+        heroBtnDl: '⬇️ Download TN Karaoke Youtube',
+        heroBtnManual: '📖 Read User Manual',
+        featuresTitle: 'Everything You Need for a Karaoke Party',
+        featuresSub: 'Built to be effortless for both hosts and singers',
+        dlTitle: 'Download TN Karaoke Youtube',
+        dlSub: 'Choose your OS below — direct download from GitHub Releases with automatic download counter',
+        manualTitle: '📖 Complete User Manual',
+        manualSub: 'Simple step-by-step guide to get your party started',
+        mTab1: '1. Installation',
+        mTab2: '2. Search & Queue',
+        mTab3: '3. Vocal Remover & EQ',
+        mTab4: '4. Mobile QR Request',
+        mTab5: '5. FAQ',
+      },
+    };
+
+    let currentSiteLang = localStorage.getItem('tn_site_lang') || 'th';
+    function applySiteLang(lang) {
+      currentSiteLang = lang;
+      localStorage.setItem('tn_site_lang', lang);
+      document.documentElement.lang = lang;
+      const dict = SITE_I18N[lang] || SITE_I18N.th;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const btn = document.getElementById('langToggleBtn');
+      if (btn) btn.textContent = lang === 'th' ? '🌐 TH → EN' : '🌐 EN → TH';
+    }
+    function toggleSiteLang() {
+      applySiteLang(currentSiteLang === 'th' ? 'en' : 'th');
+    }
+    applySiteLang(currentSiteLang);
+  </script>
+</body>
+</html>
