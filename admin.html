@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — TN Karaoke Youtube</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+    }
+    .input {
+      width: 100%;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      color: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus {
+      border-color: #d946ef;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 1.25rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Login Screen -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md card p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <img src="./logo.png" alt="Logo" class="w-12 h-12 rounded-2xl shadow-lg" />
+        <div>
+          <h1 class="text-lg font-extrabold text-white">TN Karaoke Admin Panel</h1>
+          <p class="text-xs text-slate-400">จัดการหน้าเว็บ, ลิงก์ดาวน์โหลด, QR PromptPay และ Affiliate</p>
+        </div>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">
+            GitHub Personal Access Token (PAT)
+          </label>
+          <input
+            id="tokenInput"
+            type="password"
+            required
+            placeholder="github_pat_... หรือ ghp_..."
+            class="input font-mono"
+          />
+          <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+            ใช้ Token ที่มีสิทธิ์ <strong>Contents: Read and write</strong> บน Repo
+            <code>TN-Karaoke-Youtube-Download</code> เท่านั้น (ปลอดภัย ไม่เก็บไว้ในโค้ดสาธารณะ)
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="rememberToken" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500" />
+          <span>จำ Token ไว้ในเบราว์เซอร์เครื่องนี้ (localStorage)</span>
+        </label>
+
+        <div id="loginError" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200"></div>
+
+        <button
+          id="loginBtn"
+          type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:brightness-110 text-white font-extrabold text-sm shadow-lg shadow-fuchsia-600/25 transition cursor-pointer"
+        >
+          🔐 เข้าสู่ระบบ Admin
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-400 space-y-1.5">
+        <div class="font-bold text-amber-300">วิธีสร้าง Token ใน 30 วินาที:</div>
+        <ol class="list-decimal list-inside space-y-1">
+          <li>ไปที่ <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" class="text-cyan-400 underline">GitHub Fine-grained Token</a></li>
+          <li>เลือก Repository: <strong>Only select repositories → TN-Karaoke-Youtube-Download</strong></li>
+          <li>ตรง Permissions → <strong>Contents: Read and write</strong> → กด Generate แล้วนำมาวางด้านบน</li>
+        </ol>
+      </div>
+
+      <div class="text-center">
+        <a href="./index.html" class="text-xs text-slate-400 hover:text-white underline">← กลับไปหน้าเว็บดาวน์โหลด</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="dashboardView" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <img src="./logo.png" alt="Logo" class="w-9 h-9 rounded-xl" />
+          <div>
+            <div class="text-sm font-extrabold text-white flex items-center gap-2">
+              Admin Dashboard
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
+                Connected
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400">TN-Karaoke-Youtube-Download</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="./index.html"
+            target="_blank"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
+          >
+            🌐 ดูหน้าเว็บจริง
+          </a>
+          <button
+            id="saveBtn"
+            onclick="saveConfigToGitHub()"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+          >
+            💾 บันทึกและอัปเดตทันที
+          </button>
+          <button
+            onclick="handleLogout()"
+            class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/30 text-xs font-bold transition cursor-pointer"
+          >
+            ออกจากระบบ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button data-tab="control" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-fuchsia-600 text-white cursor-pointer">
+          🚦 ควบคุมเว็บ & ปิดระบบ
+        </button>
+        <button data-tab="downloads" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+          ⬇️ ลิงก์ดาวน์โหลด
+        </button>
+        <button data-tab="support" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+          ☕ QR PromptPay & เลี้ยงกาแฟ
+        </button>
+        <button data-tab="products" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+          🛒 สินค้า Affiliate (<span id="prodCount">0</span>)
+        </button>
+      </div>
+
+      <!-- TAB 1: Site Control & Maintenance -->
+      <section id="panel-control" class="admin-panel space-y-4">
+        <div class="card p-5 sm:p-6 space-y-5">
+          <h2 class="text-base font-extrabold text-white">🚦 สถานะการทำงานของเว็บไซต์และการดาวน์โหลด</h2>
+
+          <!-- Maintenance Mode Switch -->
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+            <label class="flex items-center justify-between gap-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-amber-300">🚧 ปิดหน้าเว็บไซต์ชั่วคราว (Maintenance Mode)</div>
+                <div class="text-xs text-slate-400">
+                  เมื่อเปิดสวิตช์นี้ คนที่เข้าหน้าเว็บจะเห็นหน้าจอปิดปรับปรุงระบบ ไม่สามารถเข้าหน้าดาวน์โหลดหรือเนื้อหาได้
+                </div>
+              </div>
+              <input id="ctrlMaintenance" type="checkbox" class="w-5 h-5 accent-amber-500 cursor-pointer shrink-0" />
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">หัวข้อหน้าปิดปรับปรุง</label>
+                <input id="ctrlMaintenanceTitle" type="text" class="input" placeholder="ระบบกำลังปิดปรับปรุงชั่วคราว" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">ข้อความแจ้งผู้เข้าชม</label>
+                <input id="ctrlMaintenanceMsg" type="text" class="input" placeholder="กำลังอัปเดตเวอร์ชันใหม่..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Download Toggle Switch -->
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+            <label class="flex items-center justify-between gap-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-emerald-300">⬇️ อนุญาตให้ดาวน์โหลดไฟล์โปรแกรม</div>
+                <div class="text-xs text-slate-400">
+                  หากเอาติ๊กออก หน้าเว็บยังเปิดดูคู่มือได้ปกติ แต่ปุ่มดาวน์โหลดทุกปุ่มจะถูกปิดใช้งานพร้อมข้อความแจ้ง
+                </div>
+              </div>
+              <input id="ctrlDownloadsEnabled" type="checkbox" checked class="w-5 h-5 accent-emerald-500 cursor-pointer shrink-0" />
+            </label>
+
+            <div class="pt-2 border-t border-slate-800/80">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">ข้อความแจ้งเมื่อปิดการดาวน์โหลด</label>
+              <input id="ctrlDownloadsDisabledMsg" type="text" class="input" placeholder="ปิดการดาวน์โหลดไฟล์ชั่วคราว..." />
+            </div>
+          </div>
+
+          <!-- Top Announcement -->
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+            <label class="block text-xs font-bold text-fuchsia-300 mb-1.5">📢 แถบประกาศบนสุดของหน้าเว็บ (เว้นว่างไว้ถ้าไม่ต้องการแสดง)</label>
+            <input id="ctrlAnnouncement" type="text" class="input" placeholder="เช่น 🎉 อัปเดตเวอร์ชันใหม่! รองรับขอเพลงผ่านมือถือและ 2 ภาษาแล้ว" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Download Links -->
+      <section id="panel-downloads" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-white">⬇️ กำหนดลิงก์ดาวน์โหลดเอง (Download Overrides)</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              หาก <strong>เว้นว่างไว้</strong> ระบบจะดึงไฟล์จาก GitHub Releases ล่าสุดให้อัตโนมัติ แต่ถ้าอยากใช้ลิงก์อื่น (เช่น Google Drive, Cloudflare R2, หรือไฟล์เวอร์ชันพิเศษ) ให้วางลิงก์ตรงนี้ได้เลย
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">เลขเวอร์ชันที่แสดง (เช่น v1.0.2 — เว้นว่างเพื่อดึงอัตโนมัติ)</label>
+            <input id="dlVersion" type="text" class="input max-w-xs" placeholder="v1.0.1" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-cyan-300 mb-1">🪟 Windows Setup (.exe) URL</label>
+              <input id="dlWinSetup" type="url" class="input" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-cyan-300 mb-1">📦 Windows Portable (.exe) URL</label>
+              <input id="dlWinPortable" type="url" class="input" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-fuchsia-300 mb-1">🍎 macOS Apple Silicon M1–M4 (.dmg) URL</label>
+              <input id="dlMacArm" type="url" class="input" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-fuchsia-300 mb-1">💻 macOS Intel x64 (.dmg) URL</label>
+              <input id="dlMacIntel" type="url" class="input" placeholder="https://..." />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Support & QR PromptPay -->
+      <section id="panel-support" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-5">
+          <h2 class="text-base font-extrabold text-white">☕ ข้อมูลเลี้ยงกาแฟ, QR Code PromptPay และรับงานติดแบรนด์</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- QR Upload Preview Box -->
+            <div class="p-4 rounded-2xl bg-slate-950/80 border border-amber-500/30 flex flex-col items-center text-center gap-3">
+              <div class="text-xs font-bold text-amber-300">รูป QR Code PromptPay</div>
+              <div id="qrPreviewWrap" class="w-40 h-40 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center overflow-hidden">
+                <img id="qrPreviewImg" class="hidden w-full h-full object-contain bg-white p-1" alt="QR Preview" />
+                <span id="qrPreviewEmpty" class="text-xs text-slate-500 px-3">ยังไม่มีรูป QR</span>
+              </div>
+              <label class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition">
+                📤 อัปโหลดรูป QR จากเครื่อง
+                <input id="qrFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadQrImage(event)" />
+              </label>
+              <div id="qrUploadStatus" class="text-[11px] text-slate-400"></div>
+            </div>
+
+            <!-- Support Fields -->
+            <div class="md:col-span-2 space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">ลิงก์รูป QR Code (อัปโหลดด้านซ้าย หรือวาง URL เอง)</label>
+                <input id="supQrUrl" type="url" class="input" placeholder="https://..." oninput="updateQrPreview(this.value)" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">เบอร์ / เลข PromptPay</label>
+                  <input id="supPromptPayId" type="text" class="input" placeholder="08X-XXX-XXXX" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">ชื่อบัญชี PromptPay</label>
+                  <input id="supPromptPayName" type="text" class="input" placeholder="TN Dev Space" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">หัวข้อกล่องเลี้ยงกาแฟ</label>
+                <input id="supTitle" type="text" class="input" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">ข้อความเชิญชวน</label>
+                <textarea id="supSubtitle" rows="2" class="input"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-indigo-300 mb-1">หัวข้อรับงานติดแบรนด์ (White-Label)</label>
+              <input id="supWlTitle" type="text" class="input" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-indigo-300 mb-1">ข้อความรับงานติดแบรนด์</label>
+              <input id="supWlText" type="text" class="input" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-indigo-300 mb-1">ลิงก์ติดต่อ (Facebook / Line / เว็บ)</label>
+              <input id="supContactUrl" type="url" class="input" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-indigo-300 mb-1">ข้อความบนปุ่มติดต่อ</label>
+              <input id="supContactLabel" type="text" class="input" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Affiliate Products -->
+      <section id="panel-products" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">🛒 จัดการสินค้า Shopee / Lazada Affiliate</h2>
+              <p class="text-xs text-slate-400">อัปเดตทีเดียวเปลี่ยนทั้งในแอป TN Karaoke Youtube และบนหน้าเว็บดาวน์โหลด</p>
+            </div>
+            <button
+              onclick="addProduct()"
+              class="px-3.5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold cursor-pointer shrink-0"
+            >
+              + เพิ่มสินค้าใหม่
+            </button>
+          </div>
+
+          <div id="productsList" class="space-y-4"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 border border-emerald-400/60 text-xs sm:text-sm font-bold text-white shadow-2xl"></div>
+
+  <script>
+    const REPO = 'tndevspace/TN-Karaoke-Youtube-Download';
+    const CONFIG_PATH = 'monetization.json';
+
+    let ghToken = '';
+    let configSha = '';
+    let configData = null;
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-slate-900 text-xs sm:text-sm font-bold text-white shadow-2xl border ' +
+        (isError ? 'border-rose-500 text-rose-200' : 'border-emerald-400/60');
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    // Tabs
+    document.querySelectorAll('.admin-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.admin-tab').forEach((b) => {
+          const active = b === btn;
+          b.className = 'admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer ' +
+            (active ? 'bg-fuchsia-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+        });
+        document.querySelectorAll('.admin-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== 'panel-' + target);
+        });
+      });
+    });
+
+    async function fetchGitHubFile(path) {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?t=${Date.now()}`, {
+        headers: {
+          Authorization: `Bearer ${ghToken}`,
+          Accept: 'application/vnd.github+json',
+        },
+      });
+      if (!res.ok) throw new Error('ไม่สามารถเข้าถึง Repo ได้ (ตรวจสอบ Token และสิทธิ์ Contents: Read & Write)');
+      return res.json();
+    }
+
+    async function handleLogin(e) {
+      e?.preventDefault();
+      const inputToken = document.getElementById('tokenInput').value.trim();
+      if (!inputToken) return;
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ Token...';
+
+      try {
+        ghToken = inputToken;
+        const file = await fetchGitHubFile(CONFIG_PATH);
+        configSha = file.sha;
+        configData = JSON.parse(base64ToUtf8(file.content));
+
+        if (document.getElementById('rememberToken').checked) {
+          localStorage.setItem('tn_admin_pat', ghToken);
+        } else {
+          localStorage.removeItem('tn_admin_pat');
+        }
+
+        populateForm();
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('dashboardView').classList.remove('hidden');
+        showToast('เข้าสู่ระบบ Admin สำเร็จ!');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔐 เข้าสู่ระบบ Admin';
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('tn_admin_pat');
+      ghToken = '';
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('tokenInput').value = '';
+    }
+
+    function updateQrPreview(url) {
+      const img = document.getElementById('qrPreviewImg');
+      const empty = document.getElementById('qrPreviewEmpty');
+      if (url && url.trim()) {
+        img.src = url.trim();
+        img.classList.remove('hidden');
+        empty.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        empty.classList.remove('hidden');
+      }
+    }
+
+    function populateForm() {
+      const sc = configData.siteControl || {};
+      document.getElementById('ctrlMaintenance').checked = Boolean(sc.maintenanceMode);
+      document.getElementById('ctrlMaintenanceTitle').value = sc.maintenanceTitle || '';
+      document.getElementById('ctrlMaintenanceMsg').value = sc.maintenanceMessage || '';
+      document.getElementById('ctrlDownloadsEnabled').checked = sc.downloadsEnabled !== false;
+      document.getElementById('ctrlDownloadsDisabledMsg').value = sc.downloadsDisabledMessage || '';
+      document.getElementById('ctrlAnnouncement').value = sc.announcement || '';
+
+      const ov = configData.downloadOverrides || {};
+      document.getElementById('dlVersion').value = ov.version || '';
+      document.getElementById('dlWinSetup').value = ov.winSetupUrl || '';
+      document.getElementById('dlWinPortable').value = ov.winPortableUrl || '';
+      document.getElementById('dlMacArm').value = ov.macArmUrl || '';
+      document.getElementById('dlMacIntel').value = ov.macIntelUrl || '';
+
+      const sup = configData.support || {};
+      document.getElementById('supQrUrl').value = sup.qrImageUrl || '';
+      updateQrPreview(sup.qrImageUrl || '');
+      document.getElementById('supPromptPayId').value = sup.promptPayId || '';
+      document.getElementById('supPromptPayName').value = sup.promptPayName || '';
+      document.getElementById('supTitle').value = sup.title || '';
+      document.getElementById('supSubtitle').value = sup.subtitle || '';
+      document.getElementById('supWlTitle').value = sup.whiteLabelTitle || '';
+      document.getElementById('supWlText').value = sup.whiteLabelText || '';
+      document.getElementById('supContactUrl').value = sup.contactUrl || '';
+      document.getElementById('supContactLabel').value = sup.contactLabel || '';
+
+      renderProducts();
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderProducts() {
+      const products = configData.products || [];
+      document.getElementById('prodCount').textContent = products.length;
+      const box = document.getElementById('productsList');
+      box.innerHTML = products.map((p, idx) => `
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-fuchsia-300">สินค้า #${idx + 1}</span>
+            <button onclick="removeProduct(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-200 hover:text-white text-[11px] font-bold cursor-pointer">
+              ลบสินค้า
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input class="input" value="${esc(p.name)}" placeholder="ชื่อสินค้า" onchange="updateProd(${idx}, 'name', this.value)" />
+            <input class="input" value="${esc(p.category)}" placeholder="หมวดหมู่ (เช่น ไมค์ลอย)" onchange="updateProd(${idx}, 'category', this.value)" />
+            <input class="input" value="${esc(p.badge)}" placeholder="ป้ายเด่น (เช่น ขายดี)" onchange="updateProd(${idx}, 'badge', this.value)" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input class="input sm:col-span-2" value="${esc(p.description)}" placeholder="คำอธิบายสั้นๆ" onchange="updateProd(${idx}, 'description', this.value)" />
+            <input class="input" value="${esc(p.priceRange)}" placeholder="ช่วงราคา (เช่น ฿690 - ฿1,500)" onchange="updateProd(${idx}, 'priceRange', this.value)" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input class="input" value="${esc(p.shopeeUrl)}" placeholder="ลิงก์ Shopee Affiliate (https://s.shopee.co.th/...)" onchange="updateProd(${idx}, 'shopeeUrl', this.value)" />
+            <input class="input" value="${esc(p.lazadaUrl)}" placeholder="ลิงก์ Lazada Affiliate (https://s.lazada.co.th/...)" onchange="updateProd(${idx}, 'lazadaUrl', this.value)" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateProd(idx, field, val) {
+      if (!configData.products[idx]) return;
+      configData.products[idx][field] = val;
+    }
+
+    function addProduct() {
+      configData.products = configData.products || [];
+      configData.products.unshift({
+        id: 'prod_' + Date.now(),
+        category: 'ไมค์ลอย',
+        badge: 'แนะนำ',
+        name: 'สินค้าแนะนำใหม่',
+        description: 'รายละเอียดสินค้า...',
+        priceRange: '฿490',
+        shopeeUrl: '',
+        lazadaUrl: '',
+      });
+      renderProducts();
+    }
+
+    function removeProduct(idx) {
+      configData.products.splice(idx, 1);
+      renderProducts();
+    }
+
+    // Upload QR Image directly to GitHub Repo as promptpay-qr.png
+    async function uploadQrImage(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById('qrUploadStatus');
+      statusEl.textContent = 'กำลังอัปโหลดรูป QR ขึ้น GitHub...';
+
+      try {
+        const reader = new FileReader();
+        const base64Content = await new Promise((resolve, reject) => {
+          reader.onload = () => {
+            const dataUrl = String(reader.result || '');
+            resolve(dataUrl.split(',')[1]);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        // Check if promptpay-qr.png already exists to get its sha
+        let existingSha = undefined;
+        try {
+          const check = await fetchGitHubFile('promptpay-qr.png');
+          existingSha = check.sha;
+        } catch {}
+
+        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/promptpay-qr.png`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: 'Update PromptPay QR Code image from Admin Panel',
+            content: base64Content,
+            sha: existingSha,
+          }),
+        });
+
+        if (!putRes.ok) throw new Error('อัปโหลดรูปไม่สำเร็จ');
+
+        const rawUrl = `https://raw.githubusercontent.com/${REPO}/main/promptpay-qr.png?t=${Date.now()}`;
+        document.getElementById('supQrUrl').value = rawUrl;
+        updateQrPreview(rawUrl);
+        statusEl.textContent = 'อัปโหลดเสร็จแล้ว! อย่าลืมกด "บันทึกและอัปเดตทันที"';
+        showToast('อัปโหลดรูป QR Code เรียบร้อย! กดบันทึกเพื่อใช้งาน');
+      } catch (err) {
+        statusEl.textContent = 'ผิดพลาด: ' + err.message;
+        showToast(err.message, true);
+      }
+    }
+
+    async function saveConfigToGitHub() {
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      configData.siteControl = {
+        maintenanceMode: document.getElementById('ctrlMaintenance').checked,
+        maintenanceTitle: document.getElementById('ctrlMaintenanceTitle').value.trim(),
+        maintenanceMessage: document.getElementById('ctrlMaintenanceMsg').value.trim(),
+        downloadsEnabled: document.getElementById('ctrlDownloadsEnabled').checked,
+        downloadsDisabledMessage: document.getElementById('ctrlDownloadsDisabledMsg').value.trim(),
+        announcement: document.getElementById('ctrlAnnouncement').value.trim(),
+      };
+
+      configData.downloadOverrides = {
+        version: document.getElementById('dlVersion').value.trim(),
+        winSetupUrl: document.getElementById('dlWinSetup').value.trim(),
+        winPortableUrl: document.getElementById('dlWinPortable').value.trim(),
+        macArmUrl: document.getElementById('dlMacArm').value.trim(),
+        macIntelUrl: document.getElementById('dlMacIntel').value.trim(),
+      };
+
+      configData.support = {
+        ...(configData.support || {}),
+        enabled: true,
+        qrImageUrl: document.getElementById('supQrUrl').value.trim(),
+        promptPayId: document.getElementById('supPromptPayId').value.trim(),
+        promptPayName: document.getElementById('supPromptPayName').value.trim(),
+        title: document.getElementById('supTitle').value.trim(),
+        subtitle: document.getElementById('supSubtitle').value.trim(),
+        whiteLabelTitle: document.getElementById('supWlTitle').value.trim(),
+        whiteLabelText: document.getElementById('supWlText').value.trim(),
+        contactUrl: document.getElementById('supContactUrl').value.trim(),
+        contactLabel: document.getElementById('supContactLabel').value.trim(),
+      };
+
+      try {
+        const jsonStr = JSON.stringify(configData, null, 2);
+        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: 'Update site config from Admin Panel',
+            content: utf8ToBase64(jsonStr),
+            sha: configSha,
+          }),
+        });
+
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || 'บันทึกไม่สำเร็จ (ตรวจสอบสิทธิ์ Token)');
+        }
+
+        const updated = await putRes.json();
+        configSha = updated.content?.sha || configSha;
+        showToast('✅ บันทึกและอัปเดตหน้าเว็บเรียบร้อยแล้ว!');
+      } catch (err) {
+        showToast('❌ ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกและอัปเดตทันที';
+      }
+    }
+
+    // Auto-login if token was saved in localStorage
+    const savedPat = localStorage.getItem('tn_admin_pat');
+    if (savedPat) {
+      document.getElementById('tokenInput').value = savedPat;
+      handleLogin();
+    }
+  </script>
+</body>
+</html>

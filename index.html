@@ -49,6 +49,24 @@
 </head>
 <body class="antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-200">
 
+  <!-- Full-Screen Maintenance Mode Overlay (Controlled from Admin Panel) -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[100] bg-slate-950/98 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center">
+    <img src="./logo.png" alt="TN Karaoke Youtube" class="w-24 h-24 rounded-3xl shadow-2xl shadow-fuchsia-600/30 mb-5" />
+    <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold mb-3">
+      🚧 Maintenance Mode
+    </span>
+    <h1 id="maintenanceTitle" class="text-2xl sm:text-4xl font-extrabold text-white max-w-xl">
+      ระบบกำลังปิดปรับปรุงชั่วคราว
+    </h1>
+    <p id="maintenanceMessage" class="text-sm sm:text-base text-slate-300 max-w-lg mt-3 leading-relaxed">
+      ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ
+    </p>
+  </div>
+
+  <!-- Optional Top Announcement Bar (Controlled from Admin Panel) -->
+  <div id="announcementBar" class="hidden bg-gradient-to-r from-fuchsia-600 via-purple-600 to-amber-500 text-white text-xs sm:text-sm font-bold text-center py-2 px-4">
+  </div>
+
   <!-- Top Navigation -->
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
@@ -253,7 +271,15 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- Downloads Disabled Notice (Controlled from Admin Panel) -->
+      <div id="downloadsDisabledBanner" class="hidden mb-6 p-5 rounded-2xl bg-rose-950/50 border border-rose-500/50 text-center">
+        <div class="text-rose-300 font-extrabold text-base mb-1">🔒 ปิดการดาวน์โหลดชั่วคราว</div>
+        <div id="downloadsDisabledMsg" class="text-xs sm:text-sm text-rose-200/90">
+          ปิดการดาวน์โหลดไฟล์ชั่วคราว กำลังเตรียมอัปเดตเวอร์ชันใหม่
+        </div>
+      </div>
+
+      <div id="downloadCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- Windows Card -->
         <div class="glass-card rounded-3xl p-6 flex flex-col justify-between border-cyan-500/30">
           <div>
@@ -538,6 +564,7 @@
       <div>© 2026 TN Karaoke Youtube by TN Dev Space • Open Source Desktop Karaoke App</div>
       <div class="flex items-center gap-4">
         <a href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases" target="_blank" rel="noopener" class="hover:text-white">Download Releases</a>
+        <a href="./admin.html" class="hover:text-amber-300 opacity-60 hover:opacity-100 transition">Admin</a>
       </div>
     </div>
   </footer>
@@ -645,6 +672,53 @@
         } catch {}
       }
       if (!cfg) return;
+
+      // Apply Site Controls (Maintenance Mode, Announcement, Download Toggle)
+      if (cfg.siteControl) {
+        const sc = cfg.siteControl;
+        if (sc.maintenanceMode) {
+          document.getElementById('maintenanceTitle').textContent =
+            sc.maintenanceTitle || 'ระบบกำลังปิดปรับปรุงชั่วคราว';
+          document.getElementById('maintenanceMessage').textContent =
+            sc.maintenanceMessage || 'ขออภัยในความไม่สะดวก กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ';
+          document.getElementById('maintenanceOverlay').classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+        if (sc.announcement && sc.announcement.trim()) {
+          const bar = document.getElementById('announcementBar');
+          bar.textContent = sc.announcement.trim();
+          bar.classList.remove('hidden');
+        }
+        if (sc.downloadsEnabled === false) {
+          document.getElementById('downloadsDisabledMsg').textContent =
+            sc.downloadsDisabledMessage || 'ปิดการดาวน์โหลดไฟล์ชั่วคราว';
+          document.getElementById('downloadsDisabledBanner').classList.remove('hidden');
+          const gridEl = document.getElementById('downloadCardsGrid');
+          if (gridEl) {
+            gridEl.classList.add('opacity-35', 'pointer-events-none', 'select-none');
+          }
+        }
+      }
+
+      // Apply Custom Download Link Overrides from Admin Panel
+      if (cfg.downloadOverrides) {
+        const ov = cfg.downloadOverrides;
+        if (ov.version && ov.version.trim()) {
+          document.getElementById('statVersion').textContent = ov.version.trim();
+        }
+        if (ov.winSetupUrl && ov.winSetupUrl.trim()) {
+          document.getElementById('btnWinSetup').href = ov.winSetupUrl.trim();
+        }
+        if (ov.winPortableUrl && ov.winPortableUrl.trim()) {
+          document.getElementById('btnWinPortable').href = ov.winPortableUrl.trim();
+        }
+        if (ov.macArmUrl && ov.macArmUrl.trim()) {
+          document.getElementById('btnMacArm').href = ov.macArmUrl.trim();
+        }
+        if (ov.macIntelUrl && ov.macIntelUrl.trim()) {
+          document.getElementById('btnMacIntel').href = ov.macIntelUrl.trim();
+        }
+      }
 
       if (cfg.affiliateDisclosure) {
         document.getElementById('affiliateDisclosureText').textContent = cfg.affiliateDisclosure;

@@ -1,4 +1,19 @@
 {
+  "siteControl": {
+    "maintenanceMode": false,
+    "maintenanceTitle": "ระบบกำลังปิดปรับปรุงชั่วคราว",
+    "maintenanceMessage": "ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ",
+    "downloadsEnabled": true,
+    "downloadsDisabledMessage": "ปิดการดาวน์โหลดไฟล์ชั่วคราว กำลังเตรียมอัปเดตเวอร์ชันใหม่",
+    "announcement": ""
+  },
+  "downloadOverrides": {
+    "version": "",
+    "winSetupUrl": "",
+    "winPortableUrl": "",
+    "macArmUrl": "",
+    "macIntelUrl": ""
+  },
   "affiliateDisclosure": "ลิงก์แนะนำสินค้า (Affiliate) ช่วยสนับสนุนผู้พัฒนาโดยไม่มีค่าใช้จ่ายเพิ่มเติม",
   "promoBanner": {
     "enabled": true,
