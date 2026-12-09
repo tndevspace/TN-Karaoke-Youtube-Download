@@ -627,38 +627,64 @@
       renderProducts();
     }
 
+    // Compress & convert any image to crisp <=640px PNG in-browser (fixes >2MB phone screenshots & format issues)
+    function imageFileToPngBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('อ่านไฟล์รูปไม่สำเร็จ'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ไฟล์นี้ไม่ใช่รูปภาพที่รองรับ (ลองใช้ PNG หรือ JPG)'));
+          img.onload = () => {
+            const maxDim = 640;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/png');
+            resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     // Upload QR Image directly to GitHub Repo as promptpay-qr.png
     async function uploadQrImage(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       const statusEl = document.getElementById('qrUploadStatus');
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-        showToast('รองรับเฉพาะไฟล์รูป PNG, JPG หรือ WEBP เท่านั้น', true);
-        return;
-      }
-      if (file.size > 2 * 1024 * 1024) {
-        showToast('ขนาดรูปต้องไม่เกิน 2 MB', true);
-        return;
-      }
-      statusEl.textContent = 'กำลังอัปโหลดรูป QR ขึ้น GitHub...';
+      statusEl.textContent = 'กำลังย่อขนาดและอัปโหลดรูป QR ขึ้น GitHub...';
 
       try {
-        const reader = new FileReader();
-        const base64Content = await new Promise((resolve, reject) => {
-          reader.onload = () => {
-            const dataUrl = String(reader.result || '');
-            resolve(dataUrl.split(',')[1]);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        const { dataUrl, base64 } = await imageFileToPngBase64(file);
+
+        // Show instant local preview right away
+        updateQrPreview(dataUrl);
 
         // Check if promptpay-qr.png already exists to get its sha
         let existingSha = undefined;
         try {
           const check = await fetchGitHubFile('promptpay-qr.png');
-          existingSha = check.sha;
+          if (check?.sha) existingSha = check.sha;
         } catch {}
+
+        const payload = {
+          message: 'Update PromptPay QR Code image from Admin Panel',
+          content: base64,
+        };
+        if (existingSha) payload.sha = existingSha;
 
         const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/promptpay-qr.png`, {
           method: 'PUT',
@@ -667,23 +693,25 @@
             Accept: 'application/vnd.github+json',
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            message: 'Update PromptPay QR Code image from Admin Panel',
-            content: base64Content,
-            sha: existingSha,
-          }),
+          body: JSON.stringify(payload),
         });
 
-        if (!putRes.ok) throw new Error('อัปโหลดรูปไม่สำเร็จ');
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `อัปโหลดรูปไม่สำเร็จ (HTTP ${putRes.status})`);
+        }
 
         const rawUrl = `https://raw.githubusercontent.com/${REPO}/main/promptpay-qr.png?t=${Date.now()}`;
         document.getElementById('supQrUrl').value = rawUrl;
-        updateQrPreview(rawUrl);
-        statusEl.textContent = 'อัปโหลดเสร็จแล้ว! อย่าลืมกด "บันทึกและอัปเดตทันที"';
-        showToast('อัปโหลดรูป QR Code เรียบร้อย! กดบันทึกเพื่อใช้งาน');
+        statusEl.textContent = '✅ อัปโหลดเสร็จแล้ว! กำลังบันทึกการตั้งค่า...';
+        showToast('✅ อัปโหลดรูป QR Code เรียบร้อย!');
+        await saveConfigToGitHub();
+        statusEl.textContent = '✅ อัปโหลดและบันทึกขึ้นเว็บเรียบร้อยแล้ว!';
       } catch (err) {
-        statusEl.textContent = 'ผิดพลาด: ' + err.message;
-        showToast(err.message, true);
+        statusEl.textContent = '❌ ผิดพลาด: ' + err.message;
+        showToast('❌ ' + err.message, true);
+      } finally {
+        event.target.value = '';
       }
     }
 
