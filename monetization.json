@@ -153,10 +153,6 @@
       }
     ]
   },
-  "telemetry": {
-    "enabled": false,
-    "endpointUrl": ""
-  },
   "socialLinks": {
     "enabled": true,
     "items": [
@@ -175,5 +171,9 @@
         "enabled": true
       }
     ]
+  },
+  "telemetry": {
+    "enabled": true,
+    "endpointUrl": "https://telemetry.melodae.com"
   }
 }
