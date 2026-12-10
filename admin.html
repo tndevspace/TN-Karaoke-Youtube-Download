@@ -691,6 +691,85 @@
             กดปุ่ม <strong>👥 โหลดรายชื่อสมาชิก</strong> เพื่อดูรายชื่อสมาชิกและจัดการสิทธิ์ VIP (ใช้ Worker URL + Admin Secret Key เดียวกันด้านบน)
           </div>
         </div>
+
+        <!-- Complete Data Inventory & Live Analytics Insights -->
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">🗄️ คลังข้อมูลที่ระบบจัดเก็บทั้งหมด (Data Inventory &amp; Insights)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                ดูรายการข้อมูลทุกประเภทที่ TN Karaoke KTV จัดเก็บจริงบน Cloudflare D1 / KV พร้อมสรุปสถิติแยกตามระบบ เวอร์ชัน สมาชิก และเพลย์ลิสต์
+              </p>
+            </div>
+            <button
+              onclick="loadDataInventorySummary()"
+              class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:brightness-110 text-slate-950 text-xs font-extrabold cursor-pointer transition"
+            >
+              📊 โหลดสรุปคลังข้อมูลทั้งหมด
+            </button>
+          </div>
+
+          <!-- Live Aggregated KPIs -->
+          <div id="dataInsightsBox" class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
+            กดปุ่ม <strong>📊 โหลดสรุปคลังข้อมูลทั้งหมด</strong> เพื่อดึงยอดจริงจาก Cloudflare D1 &amp; KV (ใช้ Worker URL + Admin Secret Key ด้านบน)
+          </div>
+
+          <!-- Static Schema / Data Inventory Table -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80 text-slate-300">
+                  <th class="py-2.5 px-3 font-bold">หมวดข้อมูล</th>
+                  <th class="py-2.5 px-3 font-bold">ข้อมูลที่เก็บจริง</th>
+                  <th class="py-2.5 px-3 font-bold">แหล่งจัดเก็บ</th>
+                  <th class="py-2.5 px-3 font-bold">นำไปต่อยอด</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70 text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-emerald-300 whitespace-nowrap">📡 อุปกรณ์ออนไลน์สด</td>
+                  <td class="py-2.5 px-3 text-slate-400">Device ID แบบสุ่ม (ไม่ระบุตัวตน), ระบบปฏิบัติการ (Windows/macOS/Android), เวอร์ชันแอป, ชื่อเพลงที่กำลังเปิด, เวลาออนไลน์ล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">Cloudflare KV</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">ดูยอดผู้ใช้งานพร้อมกันสดๆ + สัดส่วน OS/เวอร์ชัน</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-amber-300 whitespace-nowrap">🔥 สถิติเพลงที่เปิดร้อง</td>
+                  <td class="py-2.5 px-3 text-slate-400">YouTube Video ID, ชื่อเพลง, ช่อง/ศิลปิน, จำนวนครั้งที่เปิดร้องสะสม, เวลาร้องล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">Cloudflare KV</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">สร้างชาร์ต TOP HOT หน้าเว็บ + แถบเพลงฮิตวิ่งในแอป</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-cyan-300 whitespace-nowrap">👤 บัญชีสมาชิก</td>
+                  <td class="py-2.5 px-3 text-slate-400">User ID, อีเมล, ชื่อที่แสดง, รูปโปรไฟล์, ช่องทางล็อกอิน (Google / Email), รหัสผ่านแบบ Hash PBKDF2, ระดับสิทธิ์ (Free / VIP), วันสมัคร, ล็อกอินล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">ปลดล็อคฟีเจอร์สมาชิก (EQ, ไมค์สด, QR, AI เนียน, ฟังต้นฉบับ) &amp; อัปเกรด VIP</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-fuchsia-300 whitespace-nowrap">☁️ เพลย์ลิสต์คลาวด์</td>
+                  <td class="py-2.5 px-3 text-slate-400">รายการเพลย์ลิสต์ที่ผู้ใช้บันทึก + หมวดหมู่เพลง (JSON) + เวลาอัปเดตล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">ซิงก์เพลย์ลิสต์ข้ามเครื่อง Windows / macOS / Android</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-sky-300 whitespace-nowrap">🔐 Session ล็อกอิน</td>
+                  <td class="py-2.5 px-3 text-slate-400">Session Token, User ID, แพลตฟอร์ม, วันหมดอายุ (90 วัน) + แคชในเครื่อง (<code class="text-sky-300">auth-session.json</code> / <code class="text-sky-300">SharedPreferences</code>)</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">D1 + Local</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">จำการล็อกอินข้ามการอัปเดตเวอร์ชัน ไม่ต้องล็อกอินซ้ำ</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-rose-300 whitespace-nowrap">🛠️ สถานะระบบส่วนกลาง</td>
+                  <td class="py-2.5 px-3 text-slate-400">สถานะเปิด/ปิดปรับปรุงแยกแพลตฟอร์ม, เวลาเริ่ม-สิ้นสุด, รายชื่ออุปกรณ์แนะนำ, รายชื่อผู้สนับสนุน VIP</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">KV + GitHub</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">สั่งปิด/เปิดระบบได้ทันทีภายใน &lt;10 วินาทีทั่วทุกเครื่อง</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-200 leading-relaxed">
+            <strong>🛡️ ความปลอดภัย &amp; PDPA (สิ่งที่ระบบไม่เก็บ):</strong> ไม่เก็บบันทึกเสียงไมโครโฟน, ไม่เก็บประวัติการค้นหาส่วนตัว, ไม่เก็บไฟล์เสียง AI บนเซิร์ฟเวอร์ (รัน Local ในเครื่องผู้ใช้ 100%), และไม่เก็บข้อมูลบัตรเครดิต/บัญชีธนาคารของผู้ใช้
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -1440,15 +1519,28 @@
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'HTTP ' + res.status);
 
+        const fmtSpecs = (sp) => {
+          if (!sp) return '';
+          const parts = [];
+          if (sp.cpuModel) parts.push(sp.cpuModel);
+          else if (sp.deviceModel) parts.push(sp.deviceModel);
+          if (sp.cpuCores) parts.push(sp.cpuCores + 'C');
+          if (sp.ramGb) parts.push(sp.ramGb + 'GB RAM');
+          if (sp.arch) parts.push(sp.arch);
+          if (sp.screenRes) parts.push(sp.screenRes);
+          return parts.join(' • ');
+        };
+
         const devicesHtml = (data.onlineDevices || []).length
           ? data.onlineDevices.map((d, i) => `
               <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white flex items-center gap-2">
+                  <div class="text-xs font-bold text-white flex items-center gap-2 flex-wrap">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>#${i + 1} ${esc(d.os)} (v${esc(d.version || '?')})</span>
                     <span class="text-amber-300 font-normal">📍 ${esc([d.city, d.region, d.country].filter(Boolean).join(', ') || 'ไม่ทราบตำแหน่ง')}</span>
                   </div>
+                  ${d.specs ? `<div class="text-[11px] text-cyan-300/90 mt-0.5 truncate">💻 สเปก: ${esc(fmtSpecs(d.specs))}</div>` : ''}
                   <div class="text-[11px] text-slate-400 mt-0.5 truncate">
                     🎵 กำลังร้อง: <span class="text-fuchsia-300">${esc(d.currentSong || 'ยังไม่ได้เปิดเพลง')}</span>
                   </div>
@@ -1532,6 +1624,118 @@
         `;
       } catch (err) {
         box.innerHTML = '<div class="text-rose-300">❌ โหลดไม่สำเร็จ: ' + esc(err.message) + '</div>';
+      }
+    }
+
+    async function loadDataInventorySummary() {
+      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('telAdminKey').value.trim();
+      const box = document.getElementById('dataInsightsBox');
+      if (!ep || !key) {
+        showToast('❌ กรุณากรอก Worker API URL และ Admin Secret Key ด้านบนก่อนครับ', true);
+        return;
+      }
+      sessionStorage.setItem('tn_telemetry_admin_key', key);
+      box.innerHTML = '<div class="text-cyan-300">กำลังรวบรวมสถิติจาก Cloudflare D1 &amp; KV...</div>';
+      try {
+        const [statsRes, usersRes] = await Promise.all([
+          fetch(ep + '/api/admin/stats', { headers: { 'X-Admin-Key': key } }),
+          fetch(ep + '/api/admin/users', { headers: { 'X-Admin-Key': key } }),
+        ]);
+        const stats = await statsRes.json().catch(() => ({}));
+        const usersData = await usersRes.json().catch(() => ({}));
+        if (!statsRes.ok || !stats.ok) throw new Error(stats.error || 'Stats HTTP ' + statsRes.status);
+
+        const devices = stats.onlineDevices || [];
+        const topSongs = stats.topSongs || [];
+        const users = usersData.users || [];
+
+        const totalSongPlays = topSongs.reduce((acc, s) => acc + (Number(s.playCount) || 0), 0);
+        const googleUsers = users.filter((u) => u.provider === 'google').length;
+        const emailUsers = users.filter((u) => u.provider !== 'google').length;
+        const syncedPlaylistsCount = users.filter((u) => Number(u.pl_bytes) > 4).length;
+
+        const osCounts = {};
+        const verCounts = {};
+        for (const d of devices) {
+          const osName = d.os || 'Unknown';
+          osCounts[osName] = (osCounts[osName] || 0) + 1;
+          const ver = 'v' + (d.version || '?');
+          verCounts[ver] = (verCounts[ver] || 0) + 1;
+        }
+        const osBadges = Object.keys(osCounts).length
+          ? Object.entries(osCounts)
+              .map(([k, v]) => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${esc(k)}: <strong class="text-emerald-300">${v}</strong></span>`)
+              .join(' ')
+          : '<span class="text-slate-500">ยังไม่มีเครื่องออนไลน์</span>';
+        const verBadges = Object.keys(verCounts).length
+          ? Object.entries(verCounts)
+              .map(([k, v]) => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${esc(k)}: <strong class="text-cyan-300">${v}</strong></span>`)
+              .join(' ')
+          : '<span class="text-slate-500">—</span>';
+
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/30">
+                <div class="text-[10px] text-slate-400">📡 ออนไลน์สด</div>
+                <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${stats.onlineCount || 0} <span class="text-[11px] font-normal text-slate-400">เครื่อง</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 border border-cyan-500/30">
+                <div class="text-[10px] text-slate-400">👥 สมาชิกทั้งหมด</div>
+                <div class="text-lg font-extrabold text-cyan-300 mt-0.5">${usersData.totalUsers || users.length} <span class="text-[11px] font-normal text-amber-300">(VIP ${usersData.vipUsers || 0})</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/30">
+                <div class="text-[10px] text-slate-400">🎵 เพลงในชาร์ต / ยอดร้อง</div>
+                <div class="text-lg font-extrabold text-amber-300 mt-0.5">${topSongs.length} <span class="text-[11px] font-normal text-slate-400">เพลง (${totalSongPlays} ครั้ง)</span></div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 border border-fuchsia-500/30">
+                <div class="text-[10px] text-slate-400">☁️ ซิงก์เพลย์ลิสต์คลาวด์</div>
+                <div class="text-lg font-extrabold text-fuchsia-300 mt-0.5">${syncedPlaylistsCount} <span class="text-[11px] font-normal text-slate-400">บัญชี</span></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-400 font-bold">💻 สัดส่วน OS สด:</span> ${osBadges}
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-400 font-bold">🏷️ เวอร์ชันที่ใช้งาน:</span> ${verBadges}
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center gap-1.5">
+                <span class="text-slate-400 font-bold">🔑 ช่องทางสมัคร:</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-sky-300">Google: ${googleUsers}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">Email: ${emailUsers}</span>
+              </div>
+            </div>
+            ${(() => {
+              const specLogs = stats.deviceSpecLogs || [];
+              if (!specLogs.length) {
+                return '<div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 text-[11px] text-slate-500">🖥️ ประวัติสเปกเครื่อง: รอเครื่อง v1.5.1+ ส่งข้อมูลเข้ามาครับ</div>';
+              }
+              const rows = specLogs.slice(0, 30).map((item, idx) => {
+                const sp = item.specs || {};
+                const hw = [sp.cpuModel || sp.deviceModel, sp.cpuCores ? sp.cpuCores + 'C' : '', sp.ramGb ? sp.ramGb + 'GB' : '', sp.arch, sp.screenRes].filter(Boolean).join(' • ');
+                const dt = item.lastSeen ? new Date(item.lastSeen).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                return `<tr class="border-t border-slate-800/60"><td class="py-1.5 px-2 text-slate-500">${idx + 1}</td><td class="py-1.5 px-2 font-bold text-slate-200 whitespace-nowrap">${esc(item.os)} <span class="text-cyan-300 font-normal">v${esc(item.version || '?')}</span></td><td class="py-1.5 px-2 text-emerald-300">${esc(hw || '-')}</td><td class="py-1.5 px-2 text-slate-400 whitespace-nowrap">${esc(dt)}</td></tr>`;
+              }).join('');
+              return `
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                  <div class="text-xs font-extrabold text-cyan-300">🖥️ ประวัติสเปกเครื่องที่มาใช้งานล่าสุด (${specLogs.length} เครื่อง)</div>
+                  <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+                    <table class="w-full text-left text-[11px]">
+                      <thead class="bg-slate-900 text-slate-400">
+                        <tr><th class="py-1.5 px-2">#</th><th class="py-1.5 px-2">OS / เวอร์ชัน</th><th class="py-1.5 px-2">สเปกเครื่อง (CPU / RAM / หน้าจอ)</th><th class="py-1.5 px-2">ใช้งานล่าสุด</th></tr>
+                      </thead>
+                      <tbody>${rows}</tbody>
+                    </table>
+                  </div>
+                </div>
+              `;
+            })()}
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = '<div class="text-rose-300">❌ โหลดสรุปข้อมูลไม่สำเร็จ: ' + esc(err.message) + '</div>';
       }
     }
 
