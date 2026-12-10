@@ -1,6 +1,6 @@
 {
   "siteControl": {
-    "maintenanceMode": true,
+    "maintenanceMode": false,
     "maintenanceTitle": "ระบบกำลังปิดปรับปรุงชั่วคราว",
     "maintenanceMessage": "ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ",
     "maintenanceScheduleEnabled": false,
@@ -119,7 +119,8 @@
     "contactEmail": "tn.devspace@gmail.com",
     "truePointEnabled": false,
     "truePointNumber": "",
-    "truePointNote": ""
+    "truePointNote": "",
+    "supporters": []
   },
   "recommendedChannels": {
     "enabled": true,
@@ -142,11 +143,14 @@
   },
   "trendingSongs": {
     "enabled": true,
+    "showOnWeb": true,
+    "showTicker": true,
     "items": [
       {
         "videoId": "OM5VknWEpcc",
         "title": "EDM Nonstop Party 2026 🔥 145 BPM Bass Boosted Dance Remix | TN Music Station",
         "author": "TN Music Station",
+        "category": "สตริง/ป๊อป/ร็อค",
         "duration": "",
         "playCount": 0
       },
@@ -154,6 +158,7 @@
         "videoId": "jvWhPDXhH-w",
         "title": "Live Concert Soft Rock 🎸 90s Best Classic Rock Hits | TN Music Station",
         "author": "TN Music Station",
+        "category": "สตริง/ป๊อป/ร็อค",
         "duration": "",
         "playCount": 0
       }
