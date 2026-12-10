@@ -904,6 +904,9 @@
             sc.maintenanceMessage || 'ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ';
           document.getElementById('maintenanceOverlay').classList.remove('hidden');
           document.body.style.overflow = 'hidden';
+        } else {
+          document.getElementById('maintenanceOverlay').classList.add('hidden');
+          document.body.style.overflow = '';
         }
         if (sc.announcement && sc.announcement.trim()) {
           const bar = document.getElementById('announcementBar');
@@ -1069,6 +1072,8 @@
     loadPageViews();
     loadGitHubReleases();
     loadMonetization();
+    // Auto-poll siteControl every 45s so open browser tabs lock/unlock automatically in Maintenance Mode
+    setInterval(loadMonetization, 45000);
 
     // Bilingual TH / EN Site Switcher
     const SITE_I18N = {
