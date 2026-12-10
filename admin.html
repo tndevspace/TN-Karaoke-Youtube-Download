@@ -427,6 +427,14 @@
                   <input id="supPromptPayName" type="text" class="input" placeholder="TN Dev Space" />
                 </div>
               </div>
+              <!-- Idle Screen Mini Coffee QR Toggle -->
+              <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 cursor-pointer">
+                <div>
+                  <div class="text-xs font-extrabold text-amber-300">☕ แสดง Mini QR เลี้ยงกาแฟบนหน้าจอว่าง (ตอนยังไม่มีเพลง)</div>
+                  <div class="text-[10px] text-slate-400">แสดง QR ขนาดเล็กข้างข้อความขอบคุณบนคอม &amp; มือถือเฉพาะตอนยังไม่มีเพลง พอเปิดเพลงจะหายไปทันที</div>
+                </div>
+                <input id="supShowIdleQr" type="checkbox" class="w-4 h-4 accent-amber-400 shrink-0" />
+              </label>
               <!-- TruePoint Support Transfer (Optional, auto-hidden when off/empty) -->
               <div class="p-3 rounded-xl bg-slate-950/80 border border-rose-500/30 space-y-2.5">
                 <label class="flex items-center justify-between gap-3 cursor-pointer">
@@ -1016,6 +1024,7 @@
       document.getElementById('supQrUrl').value = sup.qrImageUrl || '';
       updateQrPreview(sup.qrImageUrl || '');
       document.getElementById('supPromptPayId').value = sup.promptPayId || '';
+      document.getElementById('supShowIdleQr').checked = sup.showIdleQr !== false;
       document.getElementById('supTruePointEnabled').checked = Boolean(sup.truePointEnabled);
       document.getElementById('supTruePointNumber').value = sup.truePointNumber || '';
       document.getElementById('supTruePointNote').value = sup.truePointNote || '';
@@ -1997,6 +2006,7 @@
         enabled: true,
         qrImageUrl: document.getElementById('supQrUrl').value.trim(),
         promptPayId: document.getElementById('supPromptPayId').value.trim(),
+        showIdleQr: document.getElementById('supShowIdleQr').checked,
         truePointEnabled: document.getElementById('supTruePointEnabled').checked,
         truePointNumber: document.getElementById('supTruePointNumber').value.trim(),
         truePointNote: document.getElementById('supTruePointNote').value.trim(),
