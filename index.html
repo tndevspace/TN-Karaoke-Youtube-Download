@@ -183,7 +183,7 @@
       <nav class="hidden xl:flex items-center gap-5 text-[13px] font-semibold text-slate-300 whitespace-nowrap">
         <a href="#features" data-i18n="navFeatures" class="hover:text-amber-300 transition">ฟีเจอร์เด่น</a>
         <a href="#download" data-i18n="navDownload" class="hover:text-amber-300 transition">ดาวน์โหลด</a>
-        <a href="#top-chart" class="text-amber-300 hover:text-amber-200 font-bold transition">🔥 เพลงฮิต</a>
+        <a href="#top-chart" data-i18n="navTopChart" class="text-amber-300 hover:text-amber-200 font-bold transition">🔥 เพลงฮิต</a>
         <a href="#manual" data-i18n="navManual" class="hover:text-amber-300 transition">คู่มือใช้งาน</a>
         <a href="#gear" data-i18n="navGear" class="hover:text-amber-300 transition">อุปกรณ์แนะนำ</a>
         <a href="#support" data-i18n="navSupport" class="hover:text-amber-300 transition">สนับสนุน</a>
@@ -309,66 +309,66 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
       <div class="ktv-card rounded-2xl p-6 transition">
-        <div class="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xl mb-4">🔍</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">ค้นหา YouTube ทันที</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          ค้นหาชื่อเพลงหรือวางลิงก์ YouTube ได้เลยโดยไม่ต้องตั้งค่า API Key พร้อมปุ่มเติมคำว่า &quot;คาราโอเกะ&quot; อัตโนมัติ
+        <div class="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xl mb-4">⌨️</div>
+        <h3 data-i18n="f1Title" class="font-bold text-amber-100 text-sm mb-2">พิมพ์ค้นหาด่วนแบบตู้ KTV</h3>
+        <p data-i18n="f1Desc" class="text-xs text-slate-400 leading-relaxed">
+          แค่พิมพ์ชื่อเพลงบนหน้าจอได้เลยแม้ตอนเต็มจอ แถบกระจกลอยไม่บังเนื้อเพลง กด Enter เข้าคิวและซ่อนเองอัตโนมัติใน 8 วิ
         </p>
       </div>
 
       <div class="ktv-card rounded-2xl p-6 transition">
-        <div class="w-11 h-11 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 flex items-center justify-center text-xl mb-4">📋</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">จัดการคิวอิสระ & ลากวาง</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          คลิกเลือกเพลงไหนร้องก่อนก็ได้ กดข้ามเพลง ค้นหาในคิว เลื่อนขึ้น-ลง หรือใช้เมาส์ลากสลับลำดับได้ลื่นๆ
+        <div class="w-11 h-11 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 flex items-center justify-center text-xl mb-4">🎤</div>
+        <h3 data-i18n="f2Title" class="font-bold text-amber-100 text-sm mb-2">สตูดิโอไมค์สด + ทุ้ม/กลาง/แหลม</h3>
+        <p data-i18n="f2Desc" class="text-xs text-slate-400 leading-relaxed">
+          ร้องสดพร้อมเพลง ปรับทุ้ม/กลาง/แหลม, Echo, Reverb ห้อง KTV พร้อมโหมดไม่ดีเลย์ + แถบ EQ เสียงร้องสดในเมนูล่าง
         </p>
       </div>
 
       <div class="ktv-card rounded-2xl p-6 transition">
-        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-xl mb-4">🎤</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">ตัดเสียงนักร้อง 3 โหมด</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          เลือกได้ทั้งเสียงปกติ, <strong>ตัดด่วน 3-Band</strong> (ทันทีไม่รอ) และ <strong>AI เนียน 95%+</strong> ปรับเสียงไกด์ 0–100% ได้
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-xl mb-4">🎹</div>
+        <h3 data-i18n="f3Title" class="font-bold text-amber-100 text-sm mb-2">ปรับคีย์เพลง &amp; ตัดเสียงร้อง AI</h3>
+        <p data-i18n="f3Desc" class="text-xs text-slate-400 leading-relaxed">
+          ปรับคีย์เพลงชาย↔หญิง (-6 ถึง +6 คีย์) พร้อมโหมดตัดเสียงนักร้องด่วน 3-Band และ AI ระดับสตูดิโอ 95%+
         </p>
       </div>
 
       <div class="ktv-card rounded-2xl p-6 transition">
-        <div class="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xl mb-4">🎛️</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">10-Band EQ & 18 พรีเซ็ตดัง</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          ครบทั้ง Dolby Cinema, JBL PartyBox, Sony ClearBass, ลูกทุ่ง/หมอลำ พร้อมปรับเองและจำค่าอัตโนมัติ
+        <div class="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xl mb-4">👏</div>
+        <h3 data-i18n="f4Title" class="font-bold text-amber-100 text-sm mb-2">แผงเอฟเฟกเสียงคอนเสิร์ตจริง</h3>
+        <p data-i18n="f4Desc" class="text-xs text-slate-400 leading-relaxed">
+          กดปล่อยเสียงปรบมือคอนเสิร์ตใหญ่, เสียงเชียร์, ตึ้งโป๊ะ, แตรปาร์ตี้ได้ 1 คลิกที่เมนูล่าง พร้อมตัวเร่งเสียง 0–250%
         </p>
       </div>
 
       <div class="ktv-card rounded-2xl p-6 transition">
-        <div class="w-11 h-11 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 flex items-center justify-center text-xl mb-4">✨</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">หน้าปัดไฟ EQ 6 สไตล์</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          ไฟวิ่งตามจังหวะเพลงจริง 60 FPS ทั้ง Winamp LED, Pioneer Neon, เข็ม VU McIntosh, Sony Wave, วงแหวน และไฟปาร์ตี้
+        <div class="w-11 h-11 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/30 flex items-center justify-center text-xl mb-4">🌈</div>
+        <h3 data-i18n="f5Title" class="font-bold text-amber-100 text-sm mb-2">10-Band EQ &amp; ไฟรุ้ง 8 สไตล์</h3>
+        <p data-i18n="f5Desc" class="text-xs text-slate-400 leading-relaxed">
+          พรีเซ็ตดัง 18+ แบบ (JBL, Dolby, ลูกทุ่ง) คู่หน้าปัดไฟ EQ 8 สไตล์แบบ Auto-Gain เด้งสวยตามจังหวะไม่ชนเพดาน
         </p>
       </div>
 
       <div class="ktv-card rounded-2xl p-6 transition">
         <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-xl mb-4">📱</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">สแกน QR ขอเพลงผ่านมือถือ</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          เพื่อนๆ ต่อ Wi-Fi เดียวกันแล้วสแกน QR สั่งเพลงจากมือถือได้ทันที ไม่ต้องลงแอป มีชื่อคนขอเพลงขึ้นโชว์ด้วย
+        <h3 data-i18n="f6Title" class="font-bold text-amber-100 text-sm mb-2">QR ขอเพลงมือถือ &amp; แอป Android</h3>
+        <p data-i18n="f6Desc" class="text-xs text-slate-400 leading-relaxed">
+          สแกน QR สั่งเพลงจากมือถือได้ทุกคน พร้อมแอป Android รองรับจอเล็ก PiP, ซ่อนจอเล่นแต่เสียง และอัปเดตในแอป
         </p>
       </div>
 
       <div class="ktv-card rounded-2xl p-6 transition">
-        <div class="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xl mb-4">💾</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">บันทึก Playlist & โหมดเพลงที่ร้องแล้ว</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          บันทึกคิวเป็นเพลย์ลิสต์ไว้เล่นซ้ำได้ และเลือกได้ว่าจะให้เพลงที่ร้องจบหายไปเองหรือเก็บไว้ในรายการ
+        <div class="w-11 h-11 rounded-xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center text-xl mb-4">🔥</div>
+        <h3 data-i18n="f7Title" class="font-bold text-amber-100 text-sm mb-2">ชาร์ต TOP HOT &amp; แถบวิ่งเต็มจอ</h3>
+        <p data-i18n="f7Desc" class="text-xs text-slate-400 leading-relaxed">
+          แถบเพลงฮิตวิ่งด้านบน (โชว์แม้เปิดเต็มจอ) กด 1 คลิกเพิ่มเข้าคิวทันที และเปิด/ปิดซ่อนแถบได้ตลอดเวลา
         </p>
       </div>
 
       <div class="ktv-card rounded-2xl p-6 transition">
-        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-xl mb-4">📺</div>
-        <h3 class="font-bold text-amber-100 text-sm mb-2">โหมดเต็มจอพร้อมป้ายเพลงถัดไป</h3>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          ขยายเต็มจอต่อขึ้นทีวี มีป้ายบอกเพลงถัดไป ปุ่มเปิด/ปิดเมนูเพลงลอยตลอดเวลา และโชว์ QR มุมจอได้
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-xl mb-4">☁️</div>
+        <h3 data-i18n="f8Title" class="font-bold text-amber-100 text-sm mb-2">ซิงก์ข้ามเครื่อง &amp; แชร์ Shortlink</h3>
+        <p data-i18n="f8Desc" class="text-xs text-slate-400 leading-relaxed">
+          ล็อกอิน Google ซิงก์เพลย์ลิสต์หมวดหมู่ข้าม Windows/Mac/Android และแชร์ลิงก์สั้นให้เพื่อนเปิดร้องต่อทาง LINE
         </p>
       </div>
     </div>
@@ -557,10 +557,10 @@
         <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
         LIVE KTV TRENDING CHART
       </div>
-      <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
-        🔥 ชาร์ตเพลงฮิต <span class="ktv-gold-text">TOP HOT</span> คาราโอเกะ
+      <h2 data-i18n="chartTitle" class="text-2xl sm:text-4xl font-extrabold text-white">
+        🔥 ชาร์ตเพลงฮิต TOP HOT คาราโอเกะ
       </h2>
-      <p class="text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto">
+      <p data-i18n="chartSub" class="text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto">
         อันดับเพลงที่ผู้ใช้งาน TN Karaoke KTV ร้องจริงมากที่สุดแบบเรียลไทม์ แบ่งตามแนวเพลง กดฟังตัวอย่างหรือโหลดแอปไปร้องได้เลย!
       </p>
 
@@ -627,8 +627,8 @@
   <section id="channels" class="py-16 max-w-5xl mx-auto px-4">
     <div class="text-center mb-8">
       <p class="text-[11px] font-bold uppercase tracking-[0.28em] text-rose-400/90 mb-2">OFFICIAL MUSIC CHANNELS</p>
-      <h2 class="text-2xl sm:text-3xl font-extrabold text-white">🎵 ช่องเพลงแนะนำจากทีมผู้พัฒนา</h2>
-      <p class="text-sm text-slate-400 mt-2">ฝากกดติดตามรับฟังเพลงเพราะๆ ปาร์ตี้แดนซ์มันส์ๆ และเพลงฟังสบายๆ ได้ทั้ง 2 ช่องเลยครับ</p>
+      <h2 data-i18n="channelsTitle" class="text-2xl sm:text-3xl font-extrabold text-white">🎵 ช่องเพลงแนะนำจากทีมผู้พัฒนา</h2>
+      <p data-i18n="channelsSub" class="text-sm text-slate-400 mt-2">ฝากกดติดตามรับฟังเพลงเพราะๆ ปาร์ตี้แดนซ์มันส์ๆ และเพลงฟังสบายๆ ได้ทั้ง 2 ช่องเลยครับ</p>
     </div>
 
     <div id="channelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1373,21 +1373,22 @@
     // Auto-poll siteControl every 45s so open browser tabs lock/unlock automatically in Maintenance Mode
     setInterval(loadMonetization, 45000);
 
-    // Bilingual TH / EN Site Switcher
+    // Bilingual TH / EN Site Switcher (100% Complete Coverage!)
     const SITE_I18N = {
       th: {
         navFeatures: 'ฟีเจอร์เด่น',
         navDownload: 'ดาวน์โหลด',
+        navTopChart: '🔥 เพลงฮิต',
         navManual: 'คู่มือใช้งาน',
         navGear: 'อุปกรณ์แนะนำ',
-        navSupport: 'สนับสนุนผู้พัฒนา',
+        navSupport: 'สนับสนุน',
         navCta: 'ดาวน์โหลดฟรี',
         navCoffeeBtn: '☕ เลี้ยงกาแฟ',
         heroBadge: 'แจกฟรี 100% • รองรับ Windows, macOS & Android • ไม่มีโฆษณากวนใจ',
         heroTitle1: 'เปลี่ยนคอมและทีวีที่บ้าน ให้เป็น',
         heroTitleHighlight: 'ห้องคาราโอเกะ VIP KTV',
         heroTitle2: 'ระดับพรีเมียม',
-        heroDesc: 'ค้นหาเพลง YouTube เข้าคิวได้ทันทีไม่ต้องใช้ API Key • ตัดเสียงนักร้องได้ทั้งแบบด่วน 3-Band และ AI ระดับสตูดิโอ 95%+ • ปรับแต่ง 10-Band EQ พร้อมหน้าปัดไฟวิ่ง 6 สไตล์ • และให้เพื่อนๆ สแกน QR ขอเพลงผ่านมือถือ ได้เลย!',
+        heroDesc: 'พิมพ์ค้นหาเพลงด่วนแบบตู้ KTV • ไมค์สด+ทุ้ม/กลาง/แหลม+Echo/Reverb โหมดไม่ดีเลย์ • ปรับคีย์เพลงชาย↔หญิง & ตัดเสียงร้อง AI 95%+ • ไฟ EQ 8 สไตล์ • เสียงปรบมือคอนเสิร์ต • สแกน QR ขอเพลงจากมือถือได้ทันที!',
         statDlLabel: 'ยอดดาวน์โหลดรวม',
         statDlSub: 'นับจริงจาก GitHub',
         statViewLabel: 'ผู้เข้าชมหน้าเว็บ',
@@ -1397,7 +1398,27 @@
         heroBtnManual: '📖 อ่านคู่มือการใช้งาน',
         heroBtnCoffee: '☕ เลี้ยงกาแฟผู้พัฒนา',
         featuresTitle: 'ฟีเจอร์ครบเครื่องสไตล์ห้อง VIP KTV',
-        featuresSub: 'ออกแบบมาให้หรูหรา ใช้งานง่ายทั้งคนจัดคิวและคนร้องเพลง',
+        featuresSub: 'ออกแบบมาให้หรูหรา ใช้งานง่ายทั้งคนจัดคิวและคนร้องเพลง ครบจบในแอปเดียว',
+        f1Title: 'พิมพ์ค้นหาด่วนแบบตู้ KTV',
+        f1Desc: 'แค่พิมพ์ชื่อเพลงบนหน้าจอได้เลยแม้ตอนเต็มจอ แถบกระจกลอยไม่บังเนื้อเพลง กด Enter เข้าคิวและซ่อนเองอัตโนมัติใน 8 วิ',
+        f2Title: 'สตูดิโอไมค์สด + ทุ้ม/กลาง/แหลม',
+        f2Desc: 'ร้องสดพร้อมเพลง ปรับทุ้ม/กลาง/แหลม, Echo, Reverb ห้อง KTV พร้อมโหมดไม่ดีเลย์ + แถบ EQ เสียงร้องสดในเมนูล่าง',
+        f3Title: 'ปรับคีย์เพลง & ตัดเสียงร้อง AI',
+        f3Desc: 'ปรับคีย์เพลงชาย↔หญิง (-6 ถึง +6 คีย์) พร้อมโหมดตัดเสียงนักร้องด่วน 3-Band และ AI ระดับสตูดิโอ 95%+',
+        f4Title: 'แผงเอฟเฟกเสียงคอนเสิร์ตจริง',
+        f4Desc: 'กดปล่อยเสียงปรบมือคอนเสิร์ตใหญ่, เสียงเชียร์, ตึ้งโป๊ะ, แตรปาร์ตี้ได้ 1 คลิกที่เมนูล่าง พร้อมตัวเร่งเสียง 0–250%',
+        f5Title: '10-Band EQ & ไฟรุ้ง 8 สไตล์',
+        f5Desc: 'พรีเซ็ตดัง 18+ แบบ (JBL, Dolby, ลูกทุ่ง) คู่หน้าปัดไฟ EQ 8 สไตล์แบบ Auto-Gain เด้งสวยตามจังหวะไม่ชนเพดาน',
+        f6Title: 'QR ขอเพลงมือถือ & แอป Android',
+        f6Desc: 'สแกน QR สั่งเพลงจากมือถือได้ทุกคน พร้อมแอป Android รองรับจอเล็ก PiP, ซ่อนจอเล่นแต่เสียง และอัปเดตในแอป',
+        f7Title: 'ชาร์ต TOP HOT & แถบวิ่งเต็มจอ',
+        f7Desc: 'แถบเพลงฮิตวิ่งด้านบน (โชว์แม้เปิดเต็มจอ) กด 1 คลิกเพิ่มเข้าคิวทันที และเปิด/ปิดซ่อนแถบได้ตลอดเวลา',
+        f8Title: 'ซิงก์ข้ามเครื่อง & แชร์ Shortlink',
+        f8Desc: 'ล็อกอิน Google ซิงก์เพลย์ลิสต์หมวดหมู่ข้าม Windows/Mac/Android และแชร์ลิงก์สั้นให้เพื่อนเปิดร้องต่อทาง LINE',
+        chartTitle: '🔥 ชาร์ตเพลงฮิต TOP HOT คาราโอเกะ',
+        chartSub: 'อันดับเพลงที่ผู้ใช้งาน TN Karaoke KTV ร้องจริงมากที่สุดแบบเรียลไทม์ แบ่งตามแนวเพลง กดฟังตัวอย่างหรือโหลดแอปไปร้องได้เลย!',
+        channelsTitle: '🎵 ช่องเพลงแนะนำจากทีมผู้พัฒนา',
+        channelsSub: 'ฝากกดติดตามรับฟังเพลงเพราะๆ ปาร์ตี้แดนซ์มันส์ๆ และเพลงฟังสบายๆ ได้ทั้ง 2 ช่องเลยครับ',
         dlTitle: 'ดาวน์โหลด TN Karaoke KTV',
         dlSub: 'เลือกระบบปฏิบัติการของคุณ ดาวน์โหลดตรงจาก GitHub Releases (ปลอดภัย 100% และนับยอดดาวน์โหลดอัตโนมัติ)',
         manualTitle: '📖 คู่มือการใช้งานอย่างละเอียด',
@@ -1412,16 +1433,17 @@
       en: {
         navFeatures: 'Features',
         navDownload: 'Download',
-        navManual: 'User Manual',
+        navTopChart: '🔥 Top Hot',
+        navManual: 'Manual',
         navGear: 'KTV Gear',
         navSupport: 'Support',
         navCta: 'Free Download',
         navCoffeeBtn: '☕ Buy Coffee',
-        heroBadge: '100% Free • Windows, macOS & Android • No Pop-up Ads',
-        heroTitle1: 'Turn Your PC & TV into a',
+        heroBadge: '100% Free • Windows, macOS & Android • Zero Pop-up Ads',
+        heroTitle1: 'Turn Your PC, Mac & Android into a',
         heroTitleHighlight: 'Luxury VIP KTV',
         heroTitle2: 'Karaoke Lounge',
-        heroDesc: 'Search YouTube songs instantly without an API key • 3-Mode Vocal Remover (Normal, 3-Band Fast Cut, AI 95%+ Studio) • 10-Band EQ with 6 Live Spectrum Visualizers • Scan QR to request songs from any phone over Wi-Fi!',
+        heroDesc: 'Type-Anywhere KTV Quick Search • Live Mic Studio (3-Band Vocal EQ, Echo/Reverb & Ultra-Low Latency) • Song Key Shift & 95%+ AI Vocal Remover • 8 Auto-Gain Rainbow EQ Visualizers • Real Concert Soundboard • Mobile QR Song Requests!',
         statDlLabel: 'Total Downloads',
         statDlSub: 'Live from GitHub',
         statViewLabel: 'Page Views',
@@ -1431,9 +1453,29 @@
         heroBtnManual: '📖 Read User Manual',
         heroBtnCoffee: '☕ Buy Me a Coffee',
         featuresTitle: 'Signature VIP KTV Lounge Features',
-        featuresSub: 'Crafted with luxury aesthetics for effortless karaoke nights',
+        featuresSub: 'Engineered for effortless karaoke parties across Windows, macOS, and Android',
+        f1Title: 'Type-Anywhere KTV Quick Search',
+        f1Desc: 'Just start typing any song title even in Fullscreen — a translucent glass bar appears at top, press Enter to queue, auto-hides in 8s.',
+        f2Title: 'Live Mic Studio + 3-Band Vocal EQ',
+        f2Desc: 'Sing live with Bass/Mid/Treble EQ, Echo & KTV Reverb, Ultra-Low Latency mode, plus a live neon vocal EQ meter in the bottom bar.',
+        f3Title: 'Song Key Shift & AI Vocal Remover',
+        f3Desc: 'Transpose song pitch (-6 to +6 semitones) seamlessly, plus instant 3-Band Fast Vocal Cut and 95%+ Studio AI Separation.',
+        f4Title: 'Studio Concert Party Soundboard',
+        f4Desc: '1-click real 44.1kHz stereo concert applause, auditorium cheering, rimshot & party horn right on the bottom bar with 0–250% boost.',
+        f5Title: '10-Band EQ & 8 Rainbow EQ Lights',
+        f5Desc: '18+ signature sound presets (JBL, Dolby, Acoustic) paired with 8 Auto-Gain rainbow spectrum visualizers that dance dynamically.',
+        f6Title: 'Mobile QR Remote & Android App',
+        f6Desc: 'Guests scan QR over Wi-Fi to queue songs from their phones, plus native Android APK with PiP, Audio-Only background play & OTA updates.',
+        f7Title: 'Live Top Hot Chart & Fullscreen Ticker',
+        f7Desc: 'Live scrolling Top Hot songs bar (even in Fullscreen!) — click any trending song to queue immediately or toggle ON/OFF anytime.',
+        f8Title: 'Cloud Playlist Sync & Shortlink Share',
+        f8Desc: 'Sign in with Google to sync categorized playlists across Windows/Mac/Android and share short links with friends on LINE.',
+        chartTitle: '🔥 Live TOP HOT Karaoke Chart',
+        chartSub: 'Most-sung tracks across TN Karaoke KTV in real time, filtered by genre — preview or jump straight into the app!',
+        channelsTitle: '🎵 Official Recommended Music Channels',
+        channelsSub: 'Subscribe to our official YouTube channels for chill playlists, nonstop party mixes, and karaoke hits.',
         dlTitle: 'Download TN Karaoke KTV',
-        dlSub: 'Choose your OS below — direct download from GitHub Releases with automatic download counter',
+        dlSub: 'Choose your OS below — direct download from GitHub Releases with live download counter',
         manualTitle: '📖 Complete User Manual',
         manualSub: 'Simple step-by-step guide to get your party started',
         mTab1: '1. Installation',
