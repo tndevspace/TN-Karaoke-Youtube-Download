@@ -109,39 +109,48 @@
   <!-- Admin Dashboard -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col">
     <!-- Top Bar -->
-    <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur-md">
-      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <img src="./logo.png" alt="Logo" class="w-9 h-9 rounded-xl" />
-          <div>
-            <div class="text-sm font-extrabold text-white flex items-center gap-2">
-              Admin Dashboard
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
-                Connected
-              </span>
+    <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="./logo.png" alt="Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl shrink-0" />
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5 flex-wrap">
+                <span class="truncate">Admin Dashboard</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold shrink-0">
+                  Connected
+                </span>
+              </div>
+              <div class="text-[10px] sm:text-[11px] text-slate-400 truncate">karaoke.melodae.com</div>
             </div>
-            <div class="text-[11px] text-slate-400">TN-Karaoke-Youtube-Download</div>
           </div>
+
+          <button
+            onclick="handleLogout()"
+            class="sm:hidden px-2.5 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/30 text-[11px] font-bold transition cursor-pointer shrink-0"
+          >
+            ออก
+          </button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 w-full sm:w-auto">
           <a
             href="./index.html"
             target="_blank"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition text-center shrink-0"
           >
-            🌐 ดูหน้าเว็บจริง
+            🌐 หน้าเว็บ
           </a>
           <button
             id="saveBtn"
             onclick="saveConfigToGitHub()"
-            class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+            class="flex-1 sm:flex-none px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition cursor-pointer text-center"
           >
             💾 บันทึกและอัปเดตทันที
           </button>
           <button
             onclick="handleLogout()"
-            class="px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/30 text-xs font-bold transition cursor-pointer"
+            class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/30 text-xs font-bold transition cursor-pointer shrink-0"
           >
             ออกจากระบบ
           </button>
@@ -150,25 +159,25 @@
     </header>
 
     <!-- Main Container -->
-    <main class="max-w-5xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
-      <!-- Tabs -->
-      <div class="flex flex-wrap gap-2">
-        <button data-tab="control" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-fuchsia-600 text-white cursor-pointer">
-          🚦 ควบคุมเว็บ & ปิดระบบ
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 flex-1">
+      <!-- Responsive Mobile-Friendly Tabs (2-col grid on phones, flex-wrap on desktop) -->
+      <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+        <button data-tab="control" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-fuchsia-600 text-white cursor-pointer text-left sm:text-center truncate">
+          🚦 ควบคุมเว็บ & ระบบ
         </button>
-        <button data-tab="downloads" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+        <button data-tab="downloads" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           ⬇️ ลิงก์ดาวน์โหลด
         </button>
-        <button data-tab="support" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
-          ☕ QR PromptPay & เลี้ยงกาแฟ
+        <button data-tab="support" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          ☕ QR & โซเชียล
         </button>
-        <button data-tab="products" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
-          🛒 สินค้า Affiliate (<span id="prodCount">0</span>)
+        <button data-tab="products" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          🛒 สินค้า (<span id="prodCount">0</span>)
         </button>
-        <button data-tab="channels" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
-          🎵 ช่องเพลงแนะนำ (<span id="chanCount">0</span>)
+        <button data-tab="channels" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          🎵 ช่องแนะนำ (<span id="chanCount">0</span>)
         </button>
-        <button data-tab="trending" class="admin-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+        <button data-tab="trending" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🔥 เพลงฮิต & 📡 ออนไลน์ (<span id="trendCount">0</span>)
         </button>
       </div>
@@ -224,6 +233,37 @@
           <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
             <label class="block text-xs font-bold text-fuchsia-300 mb-1.5">📢 แถบประกาศบนสุดของหน้าเว็บ (เว้นว่างไว้ถ้าไม่ต้องการแสดง)</label>
             <input id="ctrlAnnouncement" type="text" class="input" placeholder="เช่น 🎉 อัปเดตเวอร์ชันใหม่! รองรับขอเพลงผ่านมือถือและ 2 ภาษาแล้ว" />
+          </div>
+
+          <!-- Idle Auto-Play Music Control -->
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-cyan-500/30 space-y-3">
+            <label class="flex items-center justify-between gap-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-cyan-300">🎵 เล่นเพลงบรรยากาศอัตโนมัติเมื่อหน้าจอไม่มีเพลง</div>
+                <div class="text-xs text-slate-400">
+                  ค่าเริ่มต้นคือ <strong>ปิด</strong> — เมื่อเปิดใช้งาน หากแอปไม่มีเพลงเล่นครบตามเวลาที่ตั้งไว้ ระบบจะสุ่มเพลงจากช่องที่กำหนดมาเล่นให้อัตโนมัติ 1 เพลง
+                </div>
+              </div>
+              <input id="idleEnabled" type="checkbox" class="w-5 h-5 accent-cyan-500 cursor-pointer shrink-0" />
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">⏳ รอหยุดเงียบกี่นาทีก่อนเล่น</label>
+                <input id="idleDelayMinutes" type="number" min="1" max="180" value="10" class="input" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">🔊 โหมดเสียงตอนเล่นอัตโนมัติ</label>
+                <select id="idleMuted" class="input">
+                  <option value="false">🔊 เปิดเสียงปกติ</option>
+                  <option value="true">🔇 ปิดเสียง (เล่นเฉพาะภาพ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">📺 ลิงก์ช่อง YouTube ที่จะสุ่มเพลง</label>
+                <input id="idleChannelUrl" type="url" class="input" placeholder="https://www.youtube.com/@TNMusicStation/videos" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -692,6 +732,18 @@
       document.getElementById('ctrlDownloadsEnabled').checked = sc.downloadsEnabled !== false;
       document.getElementById('ctrlDownloadsDisabledMsg').value = sc.downloadsDisabledMessage || '';
       document.getElementById('ctrlAnnouncement').value = sc.announcement || '';
+
+      const idle = configData.idleAutoPlay || {
+        enabled: false,
+        delayMinutes: 10,
+        muted: false,
+        channelUrl: 'https://www.youtube.com/@TNMusicStation/videos',
+      };
+      document.getElementById('idleEnabled').checked = Boolean(idle.enabled);
+      document.getElementById('idleDelayMinutes').value = Math.max(1, Number(idle.delayMinutes) || 10);
+      document.getElementById('idleMuted').value = idle.muted ? 'true' : 'false';
+      document.getElementById('idleChannelUrl').value =
+        idle.channelUrl || 'https://www.youtube.com/@TNMusicStation/videos';
 
       const ov = configData.downloadOverrides || {};
       document.getElementById('dlVersion').value = ov.version || '';
@@ -1329,6 +1381,20 @@
         downloadsEnabled: document.getElementById('ctrlDownloadsEnabled').checked,
         downloadsDisabledMessage: document.getElementById('ctrlDownloadsDisabledMsg').value.trim(),
         announcement: document.getElementById('ctrlAnnouncement').value.trim(),
+      };
+
+      const idleChanUrl = document.getElementById('idleChannelUrl').value.trim();
+      if (safeHttpUrl(idleChanUrl) === null) {
+        showToast('❌ ลิงก์ช่อง YouTube สำหรับเล่นอัตโนมัติไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)', true);
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกและอัปเดตทันที';
+        return;
+      }
+      configData.idleAutoPlay = {
+        enabled: document.getElementById('idleEnabled').checked,
+        delayMinutes: Math.max(1, Math.min(180, Number(document.getElementById('idleDelayMinutes').value) || 10)),
+        muted: document.getElementById('idleMuted').value === 'true',
+        channelUrl: idleChanUrl || 'https://www.youtube.com/@TNMusicStation/videos',
       };
 
       configData.downloadOverrides = {

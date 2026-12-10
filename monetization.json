@@ -175,5 +175,11 @@
   "telemetry": {
     "enabled": true,
     "endpointUrl": "https://telemetry.melodae.com"
+  },
+  "idleAutoPlay": {
+    "enabled": false,
+    "delayMinutes": 10,
+    "muted": false,
+    "channelUrl": "https://www.youtube.com/@TNMusicStation/videos"
   }
 }
