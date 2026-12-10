@@ -398,6 +398,20 @@
                   <input id="supPromptPayName" type="text" class="input" placeholder="TN Dev Space" />
                 </div>
               </div>
+              <!-- TruePoint Support Transfer (Optional, auto-hidden when off/empty) -->
+              <div class="p-3 rounded-xl bg-slate-950/80 border border-rose-500/30 space-y-2.5">
+                <label class="flex items-center justify-between gap-3 cursor-pointer">
+                  <div>
+                    <div class="text-xs font-extrabold text-rose-300">⭐ เปิดรับโอนแต้ม TruePoint สนับสนุน (ทุกแพลตฟอร์ม)</div>
+                    <div class="text-[10px] text-slate-400">ถ้าปิดหรือเว้นว่าง ระบบจะซ่อนอัตโนมัติ (แนะนำใช้เบอร์ซิมสำรอง)</div>
+                  </div>
+                  <input id="supTruePointEnabled" type="checkbox" class="w-4 h-4 accent-rose-500 shrink-0" />
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="supTruePointNumber" type="text" class="input text-xs" placeholder="เบอร์รับแต้ม TruePoint (เช่น 08X-XXX-XXXX)" />
+                  <input id="supTruePointNote" type="text" class="input text-xs" placeholder="คำอธิบาย (เช่น โอนแต้มผ่าน TrueID ส่งกำลังใจ)" />
+                </div>
+              </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">หัวข้อกล่องเลี้ยงกาแฟ</label>
                 <input id="supTitle" type="text" class="input" />
@@ -849,6 +863,9 @@
       document.getElementById('supQrUrl').value = sup.qrImageUrl || '';
       updateQrPreview(sup.qrImageUrl || '');
       document.getElementById('supPromptPayId').value = sup.promptPayId || '';
+      document.getElementById('supTruePointEnabled').checked = Boolean(sup.truePointEnabled);
+      document.getElementById('supTruePointNumber').value = sup.truePointNumber || '';
+      document.getElementById('supTruePointNote').value = sup.truePointNote || '';
       document.getElementById('supPromptPayName').value = sup.promptPayName || '';
       document.getElementById('supTitle').value = sup.title || '';
       document.getElementById('supSubtitle').value = sup.subtitle || '';
@@ -1639,6 +1656,9 @@
         enabled: true,
         qrImageUrl: document.getElementById('supQrUrl').value.trim(),
         promptPayId: document.getElementById('supPromptPayId').value.trim(),
+        truePointEnabled: document.getElementById('supTruePointEnabled').checked,
+        truePointNumber: document.getElementById('supTruePointNumber').value.trim(),
+        truePointNote: document.getElementById('supTruePointNote').value.trim(),
         promptPayName: document.getElementById('supPromptPayName').value.trim(),
         title: document.getElementById('supTitle').value.trim(),
         subtitle: document.getElementById('supSubtitle').value.trim(),

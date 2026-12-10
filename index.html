@@ -769,6 +769,22 @@
           </p>
         </div>
 
+        <!-- Optional TruePoint Transfer Box (Auto-hidden unless enabled in Admin Panel) -->
+        <div id="supportTruePointBox" class="hidden mt-4 max-w-md mx-auto p-4 rounded-2xl bg-rose-950/35 border border-rose-400/35 text-center space-y-2">
+          <div class="text-xs font-extrabold text-rose-300">⭐ หรือส่งกำลังใจด้วยการโอนแต้ม TruePoint</div>
+          <p id="supportTruePointNote" class="text-[11px] text-slate-300">โอนแต้ม TruePoint ผ่านแอป TrueID ส่งกำลังใจให้ผู้พัฒนาได้เลยครับ</p>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-rose-400/30">
+            <span id="supportTruePointNum" class="text-xs font-mono font-extrabold text-white"></span>
+            <button
+              type="button"
+              onclick="navigator.clipboard.writeText(document.getElementById('supportTruePointNum').textContent); this.textContent='คัดลอกแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอกเบอร์',1800);"
+              class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold cursor-pointer"
+            >
+              คัดลอกเบอร์
+            </button>
+          </div>
+        </div>
+
         <div class="ktv-divider my-8"></div>
 
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
@@ -1117,6 +1133,17 @@
         if (s.promptPayName) document.getElementById('supportPromptPayName').textContent = s.promptPayName;
         if (s.promptPayId && !s.promptPayId.includes('ระบุเบอร์')) {
           document.getElementById('supportPromptPayId').textContent = s.promptPayId;
+        }
+        const tpBox = document.getElementById('supportTruePointBox');
+        if (tpBox) {
+          const tpNum = String(s.truePointNumber || '').trim();
+          if (s.truePointEnabled && tpNum) {
+            document.getElementById('supportTruePointNum').textContent = tpNum;
+            if (s.truePointNote) document.getElementById('supportTruePointNote').textContent = s.truePointNote;
+            tpBox.classList.remove('hidden');
+          } else {
+            tpBox.classList.add('hidden');
+          }
         }
         if (safeUrl(s.qrImageUrl)) {
           const qr = document.getElementById('supportQrImg');
