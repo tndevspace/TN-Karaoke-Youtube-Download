@@ -1284,9 +1284,10 @@
 
     function applyMaintenanceUI(sc) {
       if (!sc) return;
+      const targetWeb = !sc.maintenanceTargets || sc.maintenanceTargets.web !== false;
       const now = Date.now();
-      const manualOn = Boolean(sc.maintenanceMode);
-      const schedOn = Boolean(sc.maintenanceScheduleEnabled);
+      const manualOn = targetWeb && Boolean(sc.maintenanceMode);
+      const schedOn = targetWeb && Boolean(sc.maintenanceScheduleEnabled);
       const startMs = sc.maintenanceStartAt ? Date.parse(sc.maintenanceStartAt) : NaN;
       const endMs = sc.maintenanceEndAt ? Date.parse(sc.maintenanceEndAt) : NaN;
       const hasStart = Number.isFinite(startMs);
