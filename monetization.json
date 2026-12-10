@@ -3,6 +3,9 @@
     "maintenanceMode": false,
     "maintenanceTitle": "ระบบกำลังปิดปรับปรุงชั่วคราว",
     "maintenanceMessage": "ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ",
+    "maintenanceScheduleEnabled": false,
+    "maintenanceStartAt": "",
+    "maintenanceEndAt": "",
     "downloadsEnabled": true,
     "downloadsDisabledMessage": "ปิดการดาวน์โหลดไฟล์ชั่วคราว กำลังเตรียมอัปเดตเวอร์ชันใหม่",
     "announcement": ""
@@ -113,7 +116,10 @@
     "whiteLabelText": "ต้องการติดโลโก้แบรนด์ หน้าจอต้อนรับของรีสอร์ต หรือปรับฟีเจอร์เฉพาะทาง ติดต่อผู้พัฒนาได้เลยครับ",
     "contactUrl": "https://karaoke.melodae.com/",
     "contactLabel": "เว็บไซต์ TN Karaoke Youtube",
-    "contactEmail": "tn.devspace@gmail.com"
+    "contactEmail": "tn.devspace@gmail.com",
+    "truePointEnabled": false,
+    "truePointNumber": "",
+    "truePointNote": ""
   },
   "recommendedChannels": {
     "enabled": true,
