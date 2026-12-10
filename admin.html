@@ -593,6 +593,28 @@
             กรอก Worker API URL และ Admin Secret Key แล้วกด <strong>🔄 รีเฟรชดูเครื่องออนไลน์ตอนนี้</strong> เพื่อดูสถานะสดครับ
           </div>
         </div>
+
+        <!-- Registered Members & VIP Tier Management (Cloudflare D1) -->
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">👥 สมาชิก & จัดการสิทธิ์ VIP (Cloudflare D1)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                ดูรายชื่อสมาชิกที่ลงทะเบียนซิงก์เพลย์ลิสต์ข้ามเครื่อง และกดอัปเกรด/ปรับสถานะ <strong>💎 VIP</strong> ได้ใน 1 คลิก
+              </p>
+            </div>
+            <button
+              onclick="loadAdminUsers()"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition"
+            >
+              👥 โหลดรายชื่อสมาชิก
+            </button>
+          </div>
+
+          <div id="adminUsersBox" class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
+            กดปุ่ม <strong>👥 โหลดรายชื่อสมาชิก</strong> เพื่อดูรายชื่อสมาชิกและจัดการสิทธิ์ VIP (ใช้ Worker URL + Admin Secret Key เดียวกันด้านบน)
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -1309,6 +1331,80 @@
         `;
       } catch (err) {
         box.innerHTML = '<div class="text-rose-300">❌ โหลดไม่สำเร็จ: ' + esc(err.message) + '</div>';
+      }
+    }
+
+    async function loadAdminUsers() {
+      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('telAdminKey').value.trim();
+      const box = document.getElementById('adminUsersBox');
+      if (!ep || !key) {
+        showToast('❌ กรุณากรอก Worker API URL และ Admin Secret Key ด้านบนก่อนครับ', true);
+        return;
+      }
+      sessionStorage.setItem('tn_telemetry_admin_key', key);
+      box.innerHTML = '<div class="text-amber-300">กำลังโหลดรายชื่อสมาชิกจาก Cloudflare D1...</div>';
+      try {
+        const res = await fetch(ep + '/api/admin/users', { headers: { 'X-Admin-Key': key } });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'HTTP ' + res.status);
+        const list = data.users || [];
+        const rows = list.length
+          ? list.map((u) => {
+              const isVip = u.tier === 'vip';
+              const nextTier = isVip ? 'free' : 'vip';
+              return `
+                <div class="p-3 rounded-xl bg-slate-900 border ${isVip ? 'border-amber-400/50' : 'border-slate-800'} flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white flex items-center gap-2 flex-wrap">
+                      <span>${esc(u.name)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isVip ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-slate-800 text-slate-400'}">
+                        ${isVip ? '💎 VIP' : 'FREE'}
+                      </span>
+                      <span class="text-[10px] text-slate-500">(${esc(u.provider)})</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">${esc(u.email)} • ซิงก์คลาวด์: ${u.pl_bytes > 4 ? '✅ มีเพลย์ลิสต์' : '—'}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="toggleUserTier('${esc(u.id)}', '${nextTier}')"
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'}"
+                  >
+                    ${isVip ? 'ปรับเป็น Free' : '💎 อัปเกรดเป็น VIP'}
+                  </button>
+                </div>
+              `;
+            }).join('')
+          : '<div class="text-slate-500">ยังไม่มีสมาชิกที่ลงทะเบียนในระบบครับ</div>';
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-extrabold">
+              <span class="text-cyan-300">👥 สมาชิกทั้งหมด: ${data.totalUsers || 0} คน</span>
+              <span class="text-amber-300">💎 สมาชิก VIP: ${data.vipUsers || 0} คน</span>
+            </div>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = '<div class="text-rose-300">❌ โหลดไม่สำเร็จ: ' + esc(err.message) + '</div>';
+      }
+    }
+
+    async function toggleUserTier(userId, tier) {
+      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('telAdminKey').value.trim();
+      try {
+        const res = await fetch(ep + '/api/admin/users/tier', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+          body: JSON.stringify({ userId, tier }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Failed');
+        showToast(tier === 'vip' ? '💎 อัปเกรดสมาชิกเป็น VIP แล้ว!' : 'ปรับสถานะเป็น Free แล้ว');
+        loadAdminUsers();
+      } catch (err) {
+        showToast('❌ อัปเดตไม่สำเร็จ: ' + err.message, true);
       }
     }
 
