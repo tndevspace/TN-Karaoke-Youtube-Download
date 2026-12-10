@@ -165,49 +165,49 @@
   </div>
 
   <!-- Luxury Top Navigation -->
-  <header class="sticky top-0 z-40 border-b border-amber-500/20 bg-[#07060d]/90 backdrop-blur-xl">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-3">
-        <img src="./logo.png" alt="TN Karaoke KTV" class="w-10 h-10 rounded-xl ring-1 ring-amber-400/40 shadow-lg shadow-amber-500/15" />
-        <div>
-          <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-2 leading-none">
+  <header class="sticky top-0 z-40 border-b border-amber-500/20 bg-[#07060d]/95 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <img src="./logo.png" alt="TN Karaoke KTV" class="w-9 h-9 rounded-xl ring-1 ring-amber-400/40 shadow-lg shadow-amber-500/15 shrink-0" />
+        <div class="whitespace-nowrap">
+          <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-1.5 leading-none">
             <span>TN Karaoke KTV</span>
             <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/35">
-              VIP KTV
+              VIP
             </span>
           </div>
-          <div class="text-[11px] text-amber-200/60 mt-0.5 leading-none">Luxury Home Karaoke System</div>
+          <div class="text-[10px] text-amber-200/60 mt-0.5 leading-none">Luxury Home Karaoke</div>
         </div>
       </a>
 
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+      <nav class="hidden xl:flex items-center gap-5 text-[13px] font-semibold text-slate-300 whitespace-nowrap">
         <a href="#features" data-i18n="navFeatures" class="hover:text-amber-300 transition">ฟีเจอร์เด่น</a>
         <a href="#download" data-i18n="navDownload" class="hover:text-amber-300 transition">ดาวน์โหลด</a>
         <a href="#top-chart" class="text-amber-300 hover:text-amber-200 font-bold transition">🔥 เพลงฮิต</a>
         <a href="#manual" data-i18n="navManual" class="hover:text-amber-300 transition">คู่มือใช้งาน</a>
         <a href="#gear" data-i18n="navGear" class="hover:text-amber-300 transition">อุปกรณ์แนะนำ</a>
-        <a href="#support" data-i18n="navSupport" class="hover:text-amber-300 transition">สนับสนุนผู้พัฒนา</a>
+        <a href="#support" data-i18n="navSupport" class="hover:text-amber-300 transition">สนับสนุน</a>
       </nav>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
         <button
           id="langToggleBtn"
           onclick="toggleSiteLang()"
-          class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/25 text-amber-100 text-xs font-bold cursor-pointer transition"
+          class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/25 text-amber-100 text-xs font-bold cursor-pointer transition"
         >
-          🌐 TH → EN
+          🌐 TH/EN
         </button>
         <a
           href="#support"
           data-i18n="navCoffeeBtn"
-          class="px-3.5 py-2 rounded-xl ktv-gold-btn text-xs sm:text-sm font-extrabold transition"
+          class="px-3.5 py-1.5 rounded-xl ktv-gold-btn text-xs font-extrabold transition"
         >
           ☕ เลี้ยงกาแฟ
         </a>
         <a
           href="#download"
           data-i18n="navCta"
-          class="hidden sm:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white text-xs sm:text-sm font-bold border border-fuchsia-400/40 shadow-lg shadow-fuchsia-600/25 transition"
+          class="hidden sm:inline-flex px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white text-xs font-bold border border-fuchsia-400/40 shadow-lg shadow-fuchsia-600/25 transition"
         >
           ดาวน์โหลดฟรี
         </a>
@@ -1826,7 +1826,11 @@
         console.warn('Top Hot Chart load error:', e);
       }
     }
-    window.addEventListener('DOMContentLoaded', loadTopHotChart);
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', loadTopHotChart);
+    } else {
+      loadTopHotChart();
+    }
   </script>
 </body>
 </html>
