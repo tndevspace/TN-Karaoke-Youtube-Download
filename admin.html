@@ -549,16 +549,32 @@
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
             <label class="flex items-center justify-between gap-4 cursor-pointer">
               <div>
-                <div class="text-sm font-bold text-amber-300">🔥 แสดงปุ่ม "เพลงฮิตตอนนี้" ในโปรแกรม</div>
+                <div class="text-sm font-bold text-amber-300">🔥 เปิดใช้งานระบบ "เพลงฮิตตอนนี้" (Top Hot Chart)</div>
                 <div class="text-xs text-slate-400">
-                  หากปิดสวิตช์นี้ ปุ่มเพลงฮิตตอนนี้จะถูกซ่อนออกจากช่องค้นหาในโปรแกรม
+                  สวิตช์หลักสำหรับแสดงเพลงติดเทรนด์ในโปรแกรมและหน้าเว็บ
                 </div>
               </div>
               <input id="trendMasterEnabled" type="checkbox" checked class="w-5 h-5 accent-amber-500 cursor-pointer shrink-0" />
             </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+              <label class="flex items-center justify-between gap-3 cursor-pointer p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                <div>
+                  <div class="text-xs font-bold text-cyan-300">🌐 แสดงชาร์ต Top Hot บนหน้าเว็บ</div>
+                  <div class="text-[11px] text-slate-400">โชว์ปกเพลง+หมวดหมู่+ยอดร้องจริงบน karaoke.melodae.com</div>
+                </div>
+                <input id="trendShowOnWeb" type="checkbox" checked class="w-4 h-4 accent-cyan-400 cursor-pointer shrink-0" />
+              </label>
+              <label class="flex items-center justify-between gap-3 cursor-pointer p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
+                <div>
+                  <div class="text-xs font-bold text-fuchsia-300">📺 แสดงแถบเพลงวิ่ง (Ticker) ในแอป</div>
+                  <div class="text-[11px] text-slate-400">แถบบางเฉียบวิ่งชื่อเพลงฮิต กดเพิ่มเข้าคิวได้ 1 คลิก</div>
+                </div>
+                <input id="trendShowTicker" type="checkbox" checked class="w-4 h-4 accent-fuchsia-400 cursor-pointer shrink-0" />
+              </label>
+            </div>
           </div>
 
           <div id="trendingList" class="space-y-2.5"></div>
@@ -901,12 +917,18 @@
       document.getElementById('chanMasterEnabled').checked = configData.recommendedChannels.enabled;
       renderChannels();
 
-      const tr = configData.trendingSongs || { enabled: true, items: [] };
+      const tr = configData.trendingSongs || { enabled: true, showOnWeb: true, showTicker: true, items: [] };
       configData.trendingSongs = {
         enabled: tr.enabled !== false,
+        showOnWeb: tr.showOnWeb !== false,
+        showTicker: tr.showTicker !== false,
         items: Array.isArray(tr.items) ? tr.items : [],
       };
       document.getElementById('trendMasterEnabled').checked = configData.trendingSongs.enabled;
+      const webChk = document.getElementById('trendShowOnWeb');
+      if (webChk) webChk.checked = configData.trendingSongs.showOnWeb;
+      const tickChk = document.getElementById('trendShowTicker');
+      if (tickChk) tickChk.checked = configData.trendingSongs.showTicker;
       renderTrending();
 
       const tel = configData.telemetry || { enabled: false, endpointUrl: '' };
@@ -1137,23 +1159,31 @@
         box.innerHTML = '<div class="text-center py-6 text-xs text-slate-500">ยังไม่มีเพลงฮิต กด "+ เพิ่มเพลงฮิต" หรือ "📊 ดึงจากสถิติจริง" ด้านบนได้เลยครับ</div>';
         return;
       }
+      const TREND_CATS = ['สตริง/ป๊อป/ร็อค', 'ลูกทุ่ง/หมอลำ', 'ปาร์ตี้/แดนซ์', 'เพลงช้า/อกหัก', 'สากล/อื่นๆ'];
       box.innerHTML = items.map((s, idx) => `
         <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-xs font-extrabold text-amber-300">#${idx + 1}</span>
-              ${s.playCount ? `<span class="text-[11px] text-emerald-300 font-bold">🎤 ร้องแล้ว ${s.playCount} ครั้ง</span>` : ''}
+            <div class="flex items-center gap-2 min-w-0">
+              ${s.videoId ? `<img src="https://i.ytimg.com/vi/${esc(s.videoId)}/mqdefault.jpg" alt="" class="w-14 h-9 rounded-lg object-cover border border-slate-700 shrink-0" />` : ''}
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-xs font-extrabold text-amber-300 shrink-0">#${idx + 1}</span>
+              ${s.playCount ? `<span class="text-[11px] text-emerald-300 font-bold shrink-0">🎤 ร้องแล้ว ${s.playCount} ครั้ง</span>` : ''}
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="moveTrending(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▲</button>
               <button onclick="moveTrending(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▼</button>
               <button onclick="removeTrending(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-200 hover:text-white text-[11px] font-bold cursor-pointer">ลบ</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input class="input" value="${esc(s.title)}" placeholder="ชื่อเพลงคาราโอเกะ" onchange="updateTrending(${idx}, 'title', this.value)" />
-            <input class="input" value="${esc(s.videoId)}" placeholder="วางลิงก์ YouTube หรือ Video ID" onchange="updateTrending(${idx}, 'videoId', extractYtId(this.value))" />
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input class="input sm:col-span-2" value="${esc(s.title)}" placeholder="ชื่อเพลงคาราโอเกะ" onchange="updateTrending(${idx}, 'title', this.value)" />
+            <input class="input" value="${esc(s.videoId)}" placeholder="ลิงก์ YouTube หรือ Video ID" onchange="updateTrending(${idx}, 'videoId', extractYtId(this.value))" />
+            <select class="input" onchange="updateTrending(${idx}, 'category', this.value)">
+              ${TREND_CATS.map((cat) => `<option value="${cat}" ${(s.category || 'สตริง/ป๊อป/ร็อค') === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input class="input" value="${esc(s.author || '')}" placeholder="ชื่อช่อง / ศิลปิน" onchange="updateTrending(${idx}, 'author', this.value)" />
+            <input class="input" type="number" min="0" value="${Number(s.playCount) || 0}" placeholder="จำนวนยอดร้อง" onchange="updateTrending(${idx}, 'playCount', Number(this.value) || 0)" />
           </div>
         </div>
       `).join('');
@@ -1608,12 +1638,15 @@
 
       configData.trendingSongs = {
         enabled: document.getElementById('trendMasterEnabled').checked,
+        showOnWeb: document.getElementById('trendShowOnWeb')?.checked !== false,
+        showTicker: document.getElementById('trendShowTicker')?.checked !== false,
         items: (configData.trendingSongs?.items || [])
           .filter((s) => s && s.videoId)
           .map((s) => ({
             videoId: extractYtId(s.videoId),
             title: String(s.title || 'Untitled').trim(),
             author: String(s.author || 'YouTube').trim(),
+            category: String(s.category || 'สตริง/ป๊อป/ร็อค').trim(),
             duration: String(s.duration || '').trim(),
             playCount: Number(s.playCount) || 0,
           })),

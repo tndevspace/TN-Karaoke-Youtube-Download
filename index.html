@@ -183,6 +183,7 @@
       <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
         <a href="#features" data-i18n="navFeatures" class="hover:text-amber-300 transition">ฟีเจอร์เด่น</a>
         <a href="#download" data-i18n="navDownload" class="hover:text-amber-300 transition">ดาวน์โหลด</a>
+        <a href="#top-chart" class="text-amber-300 hover:text-amber-200 font-bold transition">🔥 เพลงฮิต</a>
         <a href="#manual" data-i18n="navManual" class="hover:text-amber-300 transition">คู่มือใช้งาน</a>
         <a href="#gear" data-i18n="navGear" class="hover:text-amber-300 transition">อุปกรณ์แนะนำ</a>
         <a href="#support" data-i18n="navSupport" class="hover:text-amber-300 transition">สนับสนุนผู้พัฒนา</a>
@@ -546,6 +547,79 @@
       </div>
     </div>
   </section>
+
+  <div class="ktv-divider"></div>
+
+  <!-- VIP TOP HOT KTV CHART (Live Telemetry + Admin Curated + Category Filter + YouTube Covers) -->
+  <section id="top-chart" class="py-16 max-w-6xl mx-auto px-4">
+    <div class="text-center mb-8 space-y-3">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-extrabold tracking-widest uppercase">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+        LIVE KTV TRENDING CHART
+      </div>
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-white">
+        🔥 ชาร์ตเพลงฮิต <span class="ktv-gold-text">TOP HOT</span> คาราโอเกะ
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto">
+        อันดับเพลงที่ผู้ใช้งาน TN Karaoke KTV ร้องจริงมากที่สุดแบบเรียลไทม์ แบ่งตามแนวเพลง กดฟังตัวอย่างหรือโหลดแอปไปร้องได้เลย!
+      </p>
+
+      <!-- Live Social Proof Stats Bar -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 pt-2">
+        <div class="px-4 py-2 rounded-2xl bg-slate-900/90 border border-amber-400/30 flex items-center gap-2">
+          <span class="text-lg">🎤</span>
+          <div class="text-left">
+            <div id="chartStatPlays" class="text-sm sm:text-base font-black font-mono text-amber-300 leading-none">—</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">ยอดร้องสะสมในระบบ</div>
+          </div>
+        </div>
+        <div class="px-4 py-2 rounded-2xl bg-slate-900/90 border border-fuchsia-500/30 flex items-center gap-2">
+          <span class="text-lg">🔥</span>
+          <div class="text-left">
+            <div id="chartStatSongs" class="text-sm sm:text-base font-black font-mono text-fuchsia-300 leading-none">—</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">เพลงฮิตติดชาร์ต</div>
+          </div>
+        </div>
+        <div class="px-4 py-2 rounded-2xl bg-slate-900/90 border border-emerald-400/35 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div class="text-left">
+            <div id="chartStatOnline" class="text-sm sm:text-base font-black font-mono text-emerald-300 leading-none">—</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">กำลังเปิดร้องตอนนี้</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div id="chartCategoryTabs" class="flex flex-wrap items-center justify-center gap-2 mb-7">
+      <button type="button" data-cat="ALL" onclick="selectChartCat('ALL')" class="chart-cat-btn px-4 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-amber-300 shadow-lg shadow-amber-500/20">🔥 ฮิตทั้งหมด</button>
+      <button type="button" data-cat="ลูกทุ่ง/หมอลำ" onclick="selectChartCat('ลูกทุ่ง/หมอลำ')" class="chart-cat-btn px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer bg-slate-900/90 text-slate-300 border-slate-700 hover:border-amber-400/50">🎤 ลูกทุ่ง / หมอลำ</button>
+      <button type="button" data-cat="สตริง/ป๊อป/ร็อค" onclick="selectChartCat('สตริง/ป๊อป/ร็อค')" class="chart-cat-btn px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer bg-slate-900/90 text-slate-300 border-slate-700 hover:border-amber-400/50">🎸 สตริง / ป๊อป / ร็อค</button>
+      <button type="button" data-cat="ปาร์ตี้/แดนซ์" onclick="selectChartCat('ปาร์ตี้/แดนซ์')" class="chart-cat-btn px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer bg-slate-900/90 text-slate-300 border-slate-700 hover:border-amber-400/50">💃 ปาร์ตี้ / แดนซ์</button>
+      <button type="button" data-cat="เพลงช้า/อกหัก" onclick="selectChartCat('เพลงช้า/อกหัก')" class="chart-cat-btn px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer bg-slate-900/90 text-slate-300 border-slate-700 hover:border-amber-400/50">🌙 เพลงช้า / อกหัก</button>
+    </div>
+
+    <!-- Top 3 Hero Podium -->
+    <div id="chartPodium" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+      <div class="col-span-full text-center py-8 text-xs text-slate-400">⏳ กำลังโหลดชาร์ตเพลงฮิตแบบเรียลไทม์...</div>
+    </div>
+
+    <!-- Ranks #4 - #20 Compact List Grid -->
+    <div id="chartRestGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </section>
+
+  <!-- Clean YouTube Preview Modal for Top Chart -->
+  <div id="chartPreviewModal" class="hidden fixed inset-0 z-[95] bg-black/85 backdrop-blur-md flex items-center justify-center p-4" onclick="closeChartPreview()">
+    <div onclick="event.stopPropagation()" class="w-full max-w-2xl rounded-3xl bg-slate-900 border border-amber-400/40 overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div id="chartPreviewTitle" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">ตัวอย่างเพลง</div>
+        <button type="button" onclick="closeChartPreview()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold cursor-pointer">✕ ปิด</button>
+      </div>
+      <div class="aspect-video w-full bg-black">
+        <iframe id="chartPreviewFrame" class="w-full h-full" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
 
   <div class="ktv-divider"></div>
 
@@ -1492,6 +1566,213 @@
       checkHashForPlaylist();
       window.addEventListener('hashchange', checkHashForPlaylist);
     })();
+
+    // === VIP TOP HOT KTV CHART ENGINE ===
+    let __chartAllSongs = [];
+    let __chartActiveCat = 'ALL';
+
+    function guessChartCategory(title, author) {
+      const text = ((title || '') + ' ' + (author || '')).toLowerCase();
+      if (/ลูกทุ่ง|หมอลำ|ลำเพลิน|เด้อ|ฮัก|อิสาน|อีสาน|ไทบ้าน|ตรี ชัยณรงค์|มนต์แคน|แกรมมี่ โกลด์|grammy gold|ไผ่ พงศธร|ต่าย อรทัย/.test(text)) {
+        return 'ลูกทุ่ง/หมอลำ';
+      }
+      if (/edm|remix|nonstop|แดนซ์|ปาร์ตี้|3ช่า|สามช่า|dance|club|145 bpm/.test(text)) {
+        return 'ปาร์ตี้/แดนซ์';
+      }
+      if (/ช้า|เศร้า|น้ำตา|อกหัก|คิดถึง|ภาพจำ|สลักจิต|หนาว|soft rock|lo-fi|ฟังสบาย|ชิล|ความทรงจำ/.test(text)) {
+        return 'เพลงช้า/อกหัก';
+      }
+      return 'สตริง/ป๊อป/ร็อค';
+    }
+
+    function openChartPreview(videoId, title) {
+      const modal = document.getElementById('chartPreviewModal');
+      const frame = document.getElementById('chartPreviewFrame');
+      const tEl = document.getElementById('chartPreviewTitle');
+      if (!modal || !frame) return;
+      tEl.textContent = '🎵 ' + (title || 'ตัวอย่างเพลง');
+      frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0';
+      modal.classList.remove('hidden');
+    }
+
+    function closeChartPreview() {
+      const modal = document.getElementById('chartPreviewModal');
+      const frame = document.getElementById('chartPreviewFrame');
+      if (frame) frame.src = '';
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function selectChartCat(cat) {
+      __chartActiveCat = cat;
+      document.querySelectorAll('.chart-cat-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-cat') === cat;
+        btn.className = active
+          ? 'chart-cat-btn px-4 py-2 rounded-full text-xs font-extrabold border transition cursor-pointer bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-amber-300 shadow-lg shadow-amber-500/20'
+          : 'chart-cat-btn px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer bg-slate-900/90 text-slate-300 border-slate-700 hover:border-amber-400/50';
+      });
+      renderTopHotChart();
+    }
+
+    function escChart(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function renderTopHotChart() {
+      const podium = document.getElementById('chartPodium');
+      const restGrid = document.getElementById('chartRestGrid');
+      if (!podium || !restGrid) return;
+
+      const list = __chartActiveCat === 'ALL'
+        ? __chartAllSongs
+        : __chartAllSongs.filter((s) => s.category === __chartActiveCat);
+
+      if (!list.length) {
+        podium.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-slate-400">ยังไม่มีเพลงในหมวดหมู่นี้</div>';
+        restGrid.innerHTML = '';
+        return;
+      }
+
+      const medals = [
+        { icon: '🥇', ring: 'border-amber-400/70 shadow-[0_0_30px_rgba(251,191,36,0.18)]', badge: 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950' },
+        { icon: '🥈', ring: 'border-slate-300/50', badge: 'bg-slate-200 text-slate-950' },
+        { icon: '🥉', ring: 'border-orange-400/50', badge: 'bg-gradient-to-r from-orange-400 to-amber-600 text-slate-950' },
+      ];
+
+      const top3 = list.slice(0, 3);
+      podium.innerHTML = top3.map((s, idx) => {
+        const m = medals[idx] || medals[2];
+        const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(s.videoId) + '/hqdefault.jpg';
+        return `
+          <div class="ktv-card rounded-3xl overflow-hidden border ${m.ring} flex flex-col group transition hover:-translate-y-1">
+            <div class="relative aspect-video bg-slate-950 overflow-hidden cursor-pointer" onclick="openChartPreview('${escChart(s.videoId)}', '${escChart(s.title)}')">
+              <img src="${thumb}" alt="${escChart(s.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/30"></div>
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full ${m.badge} text-xs font-black shadow-lg">
+                ${m.icon} อันดับ #${idx + 1}
+              </div>
+              <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/75 border border-white/15 text-[10px] font-bold text-amber-200">
+                ${escChart(s.category)}
+              </div>
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-600/90 text-white text-[10px] font-extrabold">
+                  🔥 ร้องแล้ว ${Number(s.playCount || 1).toLocaleString()} ครั้ง
+                </span>
+                <span class="w-9 h-9 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xs shadow-lg group-hover:scale-110 transition">▶</span>
+              </div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-white line-clamp-2 leading-snug">${escChart(s.title)}</h3>
+                <p class="text-[11px] text-slate-400 mt-1 truncate">${escChart(s.author || 'YouTube Karaoke')}</p>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="openChartPreview('${escChart(s.videoId)}', '${escChart(s.title)}')" class="flex-1 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-slate-950 border border-amber-400/40 text-[11px] font-extrabold transition cursor-pointer">
+                  ▶ ฟังตัวอย่าง
+                </button>
+                <a href="#download" class="px-3 py-2 rounded-xl bg-fuchsia-600/20 hover:bg-fuchsia-600 text-fuchsia-200 hover:text-white border border-fuchsia-500/40 text-[11px] font-extrabold transition">
+                  🎤 ร้องในแอป
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const rest = list.slice(3, 19);
+      restGrid.innerHTML = rest.map((s, i) => {
+        const rank = i + 4;
+        const thumb = 'https://i.ytimg.com/vi/' + encodeURIComponent(s.videoId) + '/mqdefault.jpg';
+        return `
+          <div class="p-2.5 rounded-2xl bg-slate-900/80 hover:bg-slate-900 border border-slate-800 hover:border-amber-400/40 flex items-center gap-3 transition group">
+            <div class="w-7 text-center font-mono text-sm font-black text-amber-400/80 shrink-0">#${rank}</div>
+            <div class="relative w-20 h-12 rounded-xl overflow-hidden bg-slate-950 shrink-0 cursor-pointer" onclick="openChartPreview('${escChart(s.videoId)}', '${escChart(s.title)}')">
+              <img src="${thumb}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />
+              <div class="absolute inset-0 bg-black/25 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center">▶</span>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white truncate">${escChart(s.title)}</div>
+              <div class="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400">
+                <span class="truncate">${escChart(s.author || 'YouTube')}</span>
+                <span class="px-1.5 py-0.2 rounded bg-slate-800 text-amber-200/80 shrink-0">${escChart(s.category)}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] font-extrabold text-emerald-300 font-mono">${Number(s.playCount || 1).toLocaleString()}</div>
+              <div class="text-[9px] text-slate-500">ครั้ง</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadTopHotChart() {
+      const sec = document.getElementById('top-chart');
+      try {
+        const [cfgRes, pubRes] = await Promise.all([
+          fetch('./monetization.json?t=' + Date.now()).then((r) => r.ok ? r.json() : null).catch(() => null),
+          fetch('https://telemetry.melodae.com/api/public-stats').then((r) => r.ok ? r.json() : null).catch(() => null),
+        ]);
+
+        const tr = cfgRes?.trendingSongs;
+        if (tr && (tr.enabled === false || tr.showOnWeb === false)) {
+          if (sec) sec.classList.add('hidden');
+          return;
+        }
+
+        const merged = [];
+        const seen = new Set();
+
+        // 1. Live telemetry top songs first (real play counts!)
+        const liveTop = Array.isArray(pubRes?.topSongs) ? pubRes.topSongs : [];
+        const curatedMap = new Map((tr?.items || []).filter((x) => x && x.videoId).map((x) => [x.videoId, x]));
+
+        // Add curated pinned songs first if Admin placed them
+        for (const c of (tr?.items || [])) {
+          if (!c || !c.videoId || seen.has(c.videoId)) continue;
+          seen.add(c.videoId);
+          const liveMatch = liveTop.find((l) => l.videoId === c.videoId);
+          merged.push({
+            videoId: c.videoId,
+            title: c.title || liveMatch?.title || 'Untitled',
+            author: c.author || liveMatch?.author || 'YouTube Karaoke',
+            category: c.category || guessChartCategory(c.title, c.author),
+            playCount: Math.max(Number(c.playCount || 0), Number(liveMatch?.playCount || 0), 1),
+          });
+        }
+
+        // Append live telemetry songs not already in curated list
+        for (const l of liveTop) {
+          if (!l || !l.videoId || seen.has(l.videoId)) continue;
+          seen.add(l.videoId);
+          const cur = curatedMap.get(l.videoId);
+          merged.push({
+            videoId: l.videoId,
+            title: l.title,
+            author: l.author || 'YouTube Karaoke',
+            category: cur?.category || guessChartCategory(l.title, l.author),
+            playCount: Number(l.playCount || 1),
+          });
+        }
+
+        // Sort by playCount descending so true #1 shines on top!
+        merged.sort((a, b) => (b.playCount || 0) - (a.playCount || 0));
+        __chartAllSongs = merged.slice(0, 20);
+
+        const playsEl = document.getElementById('chartStatPlays');
+        const songsEl = document.getElementById('chartStatSongs');
+        const onlineEl = document.getElementById('chartStatOnline');
+        if (playsEl) playsEl.textContent = (Number(pubRes?.totalPlays || 0) || __chartAllSongs.reduce((a, b) => a + (b.playCount || 0), 0)).toLocaleString() + '+';
+        if (songsEl) songsEl.textContent = (Number(pubRes?.uniqueSongs || __chartAllSongs.length)).toLocaleString() + ' เพลง';
+        if (onlineEl) onlineEl.textContent = Math.max(1, Number(pubRes?.onlineCount || 0)).toLocaleString() + ' เครื่อง';
+
+        renderTopHotChart();
+      } catch (e) {
+        console.warn('Top Hot Chart load error:', e);
+      }
+    }
+    window.addEventListener('DOMContentLoaded', loadTopHotChart);
   </script>
 </body>
 </html>

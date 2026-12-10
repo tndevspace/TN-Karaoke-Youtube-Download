@@ -21,19 +21,25 @@
     <div id="errorBox" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200"></div>
 
     <!-- Success Box -->
-    <div id="successBox" class="hidden space-y-3 pt-2">
+    <div id="successBox" class="hidden space-y-3.5 pt-2">
       <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
-        ✅ เข้าสู่ระบบสำเร็จ (<span id="userLabel"></span>)
+        ✅ เข้าสู่ระบบสำเร็จแล้ว! (<span id="userLabel"></span>)
       </div>
       <a
         id="openAppBtn"
         href="#"
-        class="block w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg"
+        class="block w-full py-4 px-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 hover:brightness-110 text-slate-950 font-black text-base shadow-[0_0_25px_rgba(251,191,36,0.45)] transition animate-pulse"
       >
-        🎤 กลับเข้าแอป TN Karaoke KTV
+        🎤 กลับไปที่โปรแกรม TN Karaoke KTV
       </a>
+      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-100/90 text-left space-y-1">
+        <div class="font-extrabold text-amber-300">📌 ขั้นตอนถัดไป:</div>
+        <div>1. กดปุ่มสีทอง <strong>"กลับไปที่โปรแกรม TN Karaoke KTV"</strong> ด้านบน</div>
+        <div>2. หากเบราว์เซอร์เด้งถาม ให้กดปุ่ม <strong>"เปิด / Open TN Karaoke KTV"</strong></div>
+        <div>3. แอปจะเข้าสู่ระบบให้อัตโนมัติ พร้อมใช้งานไมค์สด & ซิงก์เพลงทันที!</div>
+      </div>
       <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-left">
-        <div class="text-[10px] text-slate-400">หากแอปไม่เด้งเปิดอัตโนมัติ คัดลอกรหัสนี้ไปวางในหน้าเข้าสู่ระบบของแอปได้เลย:</div>
+        <div class="text-[10px] text-slate-400">หากกดแล้วยังไม่เด้งกลับแอป คัดลอกรหัสนี้ไปวางในช่อง "วางรหัส Token" ในแอปได้เลย:</div>
         <div class="flex gap-1.5">
           <input id="tokenInput" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] font-mono text-amber-200" />
           <button
@@ -47,8 +53,16 @@
       </div>
     </div>
 
+    <a
+      id="backToAppPreBtn"
+      href="tnkaraoke://open"
+      class="block w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition"
+    >
+      ⬅️ กลับไปที่โปรแกรม TN Karaoke KTV
+    </a>
+
     <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
-      <a href="./" class="hover:text-amber-300">← กลับหน้าหลัก</a>
+      <a href="./" class="hover:text-amber-300">🌐 ไปหน้าเว็บหลัก</a>
       <a href="./privacy.html" class="hover:text-amber-300">นโยบายความเป็นส่วนตัว</a>
     </div>
   </div>
@@ -80,6 +94,7 @@
 
         document.getElementById('loadingBox').classList.add('hidden');
         document.getElementById('googleBtnSlot').classList.add('hidden');
+        document.getElementById('backToAppPreBtn')?.classList.add('hidden');
         document.getElementById('userLabel').textContent = data.user.name + ' (' + data.user.email + ')';
         const deepLink = 'tnkaraoke://auth?token=' + encodeURIComponent(data.token);
         document.getElementById('openAppBtn').href = deepLink;
