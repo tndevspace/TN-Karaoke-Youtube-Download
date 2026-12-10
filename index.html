@@ -1831,6 +1831,20 @@
     } else {
       loadTopHotChart();
     }
+
+    // Instant zero-cache Maintenance Mode sync every 10s from Cloudflare Edge KV
+    async function pollInstantMaintenance() {
+      try {
+        const res = await fetch('https://telemetry.melodae.com/api/maintenance', { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d?.ok && d.maintenance && typeof applyMaintenanceUI === 'function') {
+          applyMaintenanceUI(d.maintenance);
+        }
+      } catch {}
+    }
+    pollInstantMaintenance();
+    setInterval(pollInstantMaintenance, 10000);
   </script>
 </body>
 </html>

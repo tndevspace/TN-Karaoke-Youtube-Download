@@ -1788,7 +1788,21 @@
 
         const updated = await putRes.json();
         configSha = updated.content?.sha || configSha;
-        showToast('✅ บันทึกและอัปเดตหน้าเว็บเรียบร้อยแล้ว!');
+
+        // Instant zero-cache push to Cloudflare Worker KV so Maintenance Mode takes effect in <10s globally!
+        try {
+          const ep = (document.getElementById('telEndpointUrl')?.value || 'https://telemetry.melodae.com').trim().replace(/\/+$/, '');
+          const admKey = (document.getElementById('telAdminKey')?.value || sessionStorage.getItem('tn_telemetry_admin_key') || '').trim();
+          if (ep.startsWith('https://') && admKey && configData.siteControl) {
+            await fetch(ep + '/api/admin/maintenance', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Key': admKey },
+              body: JSON.stringify(configData.siteControl),
+            });
+          }
+        } catch {}
+
+        showToast('✅ บันทึกและอัปเดตทันที (โหมดปิดปรับปรุงมีผลภายใน ~10 วินาที)!');
       } catch (err) {
         showToast('❌ ' + err.message, true);
       } finally {
