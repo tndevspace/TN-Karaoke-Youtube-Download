@@ -90,18 +90,74 @@
 </head>
 <body class="antialiased selection:bg-amber-400/30 selection:text-amber-200">
 
-  <!-- Full-Screen Maintenance Mode Overlay (Controlled from Admin Panel) -->
-  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[100] bg-[#05050a]/98 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center">
-    <img src="./logo.png" alt="TN Karaoke Youtube" class="w-24 h-24 rounded-3xl gold-ring mb-6" />
-    <span class="px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wider uppercase mb-3">
-      VIP Maintenance Mode
-    </span>
-    <h1 id="maintenanceTitle" class="text-2xl sm:text-4xl font-extrabold ktv-gold-text max-w-xl">
-      ระบบกำลังปิดปรับปรุงชั่วคราว
-    </h1>
-    <p id="maintenanceMessage" class="text-sm sm:text-base text-slate-300 max-w-lg mt-3 leading-relaxed">
-      ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ
-    </p>
+  <!-- Full-Screen VIP Maintenance Mode Overlay (Manual + Scheduled from Admin Panel) -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-[100] bg-[#060510]/98 backdrop-blur-2xl flex items-center justify-center p-5 text-center overflow-y-auto">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-amber-500/15 blur-3xl animate-pulse"></div>
+      <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-fuchsia-600/15 blur-3xl animate-pulse"></div>
+    </div>
+    <div class="relative max-w-xl w-full rounded-[28px] bg-gradient-to-b from-slate-900/95 via-[#0d0b1e]/95 to-slate-950/95 border border-amber-400/35 p-7 sm:p-9 shadow-[0_25px_80px_rgba(0,0,0,0.85)] space-y-5 my-auto">
+      <div class="absolute inset-x-10 top-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
+      <img src="./logo.png" alt="TN Karaoke Youtube" class="w-20 h-20 mx-auto rounded-2xl gold-ring" />
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold tracking-widest uppercase">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        SYSTEM MAINTENANCE
+      </div>
+      <h1 id="maintenanceTitle" class="text-2xl sm:text-3xl font-extrabold ktv-gold-text leading-snug">
+        ระบบกำลังปิดปรับปรุงชั่วคราว
+      </h1>
+      <p id="maintenanceMessage" class="text-sm sm:text-base text-slate-300 max-w-md mx-auto leading-relaxed whitespace-pre-line">
+        ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ
+      </p>
+
+      <!-- Scheduled Maintenance Window & Live Countdown -->
+      <div id="maintScheduleWrap" class="hidden space-y-4 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <div id="maintStartBox" class="hidden rounded-2xl bg-white/[0.03] border border-slate-700/70 p-3.5">
+            <div class="text-[11px] font-bold text-slate-400">🕐 เริ่มปิดปรับปรุง</div>
+            <div id="maintStartLabel" class="text-sm font-extrabold text-slate-100 mt-1"></div>
+          </div>
+          <div id="maintEndBox" class="hidden rounded-2xl bg-emerald-500/[0.08] border border-emerald-400/35 p-3.5">
+            <div class="text-[11px] font-bold text-emerald-300">✨ กำหนดเปิดให้ใช้งานอีกครั้ง</div>
+            <div id="maintEndLabel" class="text-sm font-extrabold text-emerald-200 mt-1"></div>
+          </div>
+        </div>
+        <div id="maintCountdownBox" class="hidden rounded-2xl bg-slate-950/80 border border-amber-400/25 p-4">
+          <div class="text-[11px] font-bold text-amber-200/80 mb-3">⏳ นับถอยหลังสู่เวลาเปิดให้บริการ</div>
+          <div class="flex items-center justify-center gap-2 sm:gap-3">
+            <div id="maintCdDaysWrap" class="hidden min-w-[58px] rounded-xl bg-slate-900 border border-amber-400/30 px-3 py-2">
+              <div id="maintCdDays" class="text-2xl font-black font-mono text-amber-300 leading-none">0</div>
+              <div class="text-[10px] font-bold text-slate-400 mt-1">วัน</div>
+            </div>
+            <div class="min-w-[58px] rounded-xl bg-slate-900 border border-amber-400/30 px-3 py-2">
+              <div id="maintCdHours" class="text-2xl font-black font-mono text-amber-300 leading-none">00</div>
+              <div class="text-[10px] font-bold text-slate-400 mt-1">ชั่วโมง</div>
+            </div>
+            <span class="text-xl font-black text-amber-400/60">:</span>
+            <div class="min-w-[58px] rounded-xl bg-slate-900 border border-amber-400/30 px-3 py-2">
+              <div id="maintCdMins" class="text-2xl font-black font-mono text-amber-300 leading-none">00</div>
+              <div class="text-[10px] font-bold text-slate-400 mt-1">นาที</div>
+            </div>
+            <span class="text-xl font-black text-amber-400/60">:</span>
+            <div class="min-w-[58px] rounded-xl bg-slate-900 border border-fuchsia-400/35 px-3 py-2">
+              <div id="maintCdSecs" class="text-2xl font-black font-mono text-fuchsia-300 leading-none">00</div>
+              <div class="text-[10px] font-bold text-slate-400 mt-1">วินาที</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-1">
+        <button
+          type="button"
+          onclick="loadMonetization()"
+          class="px-7 py-3 rounded-2xl ktv-gold-btn font-extrabold text-sm cursor-pointer transition"
+        >
+          🔄 ตรวจสอบสถานะอีกครั้ง
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500">TN Karaoke Youtube • ระบบจะเปิดให้ใช้งานอัตโนมัติทันทีเมื่อถึงเวลากำหนด</p>
+    </div>
   </div>
 
   <!-- Optional Top Announcement Bar (Controlled from Admin Panel) -->
@@ -897,17 +953,8 @@
 
       if (cfg.siteControl) {
         const sc = cfg.siteControl;
-        if (sc.maintenanceMode) {
-          document.getElementById('maintenanceTitle').textContent =
-            sc.maintenanceTitle || 'ระบบกำลังปิดปรับปรุงชั่วคราว';
-          document.getElementById('maintenanceMessage').textContent =
-            sc.maintenanceMessage || 'ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ';
-          document.getElementById('maintenanceOverlay').classList.remove('hidden');
-          document.body.style.overflow = 'hidden';
-        } else {
-          document.getElementById('maintenanceOverlay').classList.add('hidden');
-          document.body.style.overflow = '';
-        }
+        window.__latestSiteControl = sc;
+        applyMaintenanceUI(sc);
         if (sc.announcement && sc.announcement.trim()) {
           const bar = document.getElementById('announcementBar');
           bar.textContent = sc.announcement.trim();
@@ -1068,6 +1115,101 @@
         }
       }
     }
+
+    function formatThaiMaintTime(ms) {
+      if (!ms) return '';
+      const d = new Date(ms);
+      return (
+        d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) +
+        ' • ' +
+        d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false }) +
+        ' น.'
+      );
+    }
+
+    function applyMaintenanceUI(sc) {
+      if (!sc) return;
+      const now = Date.now();
+      const manualOn = Boolean(sc.maintenanceMode);
+      const schedOn = Boolean(sc.maintenanceScheduleEnabled);
+      const startMs = sc.maintenanceStartAt ? Date.parse(sc.maintenanceStartAt) : NaN;
+      const endMs = sc.maintenanceEndAt ? Date.parse(sc.maintenanceEndAt) : NaN;
+      const hasStart = Number.isFinite(startMs);
+      const hasEnd = Number.isFinite(endMs);
+
+      let schedActive = false;
+      if (schedOn && hasStart) {
+        if (now >= startMs && (!hasEnd || now < endMs)) schedActive = true;
+      } else if (schedOn && !hasStart && hasEnd && now < endMs) {
+        schedActive = true;
+      }
+
+      const active = manualOn || schedActive;
+      const overlay = document.getElementById('maintenanceOverlay');
+      if (!overlay) return;
+
+      if (active) {
+        document.getElementById('maintenanceTitle').textContent =
+          sc.maintenanceTitle || 'ระบบกำลังปิดปรับปรุงชั่วคราว';
+        document.getElementById('maintenanceMessage').textContent =
+          sc.maintenanceMessage || 'ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ';
+
+        const wrap = document.getElementById('maintScheduleWrap');
+        const startBox = document.getElementById('maintStartBox');
+        const endBox = document.getElementById('maintEndBox');
+        const cdBox = document.getElementById('maintCountdownBox');
+
+        if (hasStart || hasEnd) {
+          wrap.classList.remove('hidden');
+          if (hasStart) {
+            document.getElementById('maintStartLabel').textContent = formatThaiMaintTime(startMs);
+            startBox.classList.remove('hidden');
+          } else {
+            startBox.classList.add('hidden');
+          }
+          if (hasEnd) {
+            document.getElementById('maintEndLabel').textContent = formatThaiMaintTime(endMs);
+            endBox.classList.remove('hidden');
+            const diff = Math.max(0, endMs - now);
+            if (diff > 0) {
+              const sec = Math.floor(diff / 1000);
+              const days = Math.floor(sec / 86400);
+              const hours = String(Math.floor((sec % 86400) / 3600)).padStart(2, '0');
+              const mins = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+              const secs = String(sec % 60).padStart(2, '0');
+              const daysWrap = document.getElementById('maintCdDaysWrap');
+              if (days > 0) {
+                document.getElementById('maintCdDays').textContent = String(days);
+                daysWrap.classList.remove('hidden');
+              } else {
+                daysWrap.classList.add('hidden');
+              }
+              document.getElementById('maintCdHours').textContent = hours;
+              document.getElementById('maintCdMins').textContent = mins;
+              document.getElementById('maintCdSecs').textContent = secs;
+              cdBox.classList.remove('hidden');
+            } else {
+              cdBox.classList.add('hidden');
+            }
+          } else {
+            endBox.classList.add('hidden');
+            cdBox.classList.add('hidden');
+          }
+        } else {
+          wrap.classList.add('hidden');
+        }
+
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        overlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    setInterval(() => {
+      if (window.__latestSiteControl) applyMaintenanceUI(window.__latestSiteControl);
+    }, 1000);
 
     loadPageViews();
     loadGitHubReleases();

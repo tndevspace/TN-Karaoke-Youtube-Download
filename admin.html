@@ -209,6 +209,38 @@
                 <input id="ctrlMaintenanceMsg" type="text" class="input" placeholder="กำลังอัปเดตเวอร์ชันใหม่..." />
               </div>
             </div>
+
+            <!-- Scheduled Maintenance Start / End -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-3">
+              <label class="flex items-center justify-between gap-4 cursor-pointer">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-emerald-300">⏰ ตั้งเวลาปิด-เปิดปรับปรุงอัตโนมัติ (Scheduled Maintenance)</div>
+                  <div class="text-[11px] text-slate-400">
+                    เมื่อเปิดสวิตช์นี้ ทุกแพลตฟอร์มจะล็อคอัตโนมัติตามเวลาเริ่ม และแสดงวัน-เวลา + นับถอยหลังปลดล็อคเองเมื่อถึงเวลาเปิด!
+                  </div>
+                </div>
+                <input id="ctrlMaintScheduleEnabled" type="checkbox" class="w-5 h-5 accent-emerald-500 cursor-pointer shrink-0" />
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1">🕐 วัน-เวลาเริ่มปิดปรับปรุง</label>
+                  <input id="ctrlMaintStartAt" type="datetime-local" class="input" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-emerald-300 mb-1">✨ วัน-เวลาที่เปิดให้กลับมาใช้งาน</label>
+                  <input id="ctrlMaintEndAt" type="datetime-local" class="input" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] text-slate-400 mr-1">ตั้งเวลาด่วนเริ่มตอนนี้:</span>
+                <button type="button" onclick="setMaintQuickSchedule(30)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/50 text-[11px] font-bold text-amber-200 cursor-pointer">+30 นาที</button>
+                <button type="button" onclick="setMaintQuickSchedule(60)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/50 text-[11px] font-bold text-amber-200 cursor-pointer">+1 ชม.</button>
+                <button type="button" onclick="setMaintQuickSchedule(120)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-400/50 text-[11px] font-bold text-amber-200 cursor-pointer">+2 ชม.</button>
+                <button type="button" onclick="clearMaintSchedule()" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/30 text-[11px] font-bold text-rose-300 cursor-pointer">ล้างเวลา</button>
+              </div>
+            </div>
           </div>
 
           <!-- Download Toggle Switch -->
@@ -724,11 +756,45 @@
       }
     }
 
+    function toLocalInputVal(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '';
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function fromLocalInputVal(val) {
+      if (!val) return '';
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return '';
+      return d.toISOString();
+    }
+
+    function setMaintQuickSchedule(minutes) {
+      const now = new Date();
+      const end = new Date(now.getTime() + minutes * 60 * 1000);
+      document.getElementById('ctrlMaintScheduleEnabled').checked = true;
+      document.getElementById('ctrlMaintStartAt').value = toLocalInputVal(now.toISOString());
+      document.getElementById('ctrlMaintEndAt').value = toLocalInputVal(end.toISOString());
+      showToast(`⏰ ตั้งเวลาปิดปรับปรุง ${minutes} นาทีแล้ว (กดบันทึกด้านบนเพื่อเริ่มใช้งาน)`);
+    }
+
+    function clearMaintSchedule() {
+      document.getElementById('ctrlMaintScheduleEnabled').checked = false;
+      document.getElementById('ctrlMaintStartAt').value = '';
+      document.getElementById('ctrlMaintEndAt').value = '';
+      showToast('ล้างการตั้งเวลาแล้ว');
+    }
+
     function populateForm() {
       const sc = configData.siteControl || {};
       document.getElementById('ctrlMaintenance').checked = Boolean(sc.maintenanceMode);
       document.getElementById('ctrlMaintenanceTitle').value = sc.maintenanceTitle || '';
       document.getElementById('ctrlMaintenanceMsg').value = sc.maintenanceMessage || '';
+      document.getElementById('ctrlMaintScheduleEnabled').checked = Boolean(sc.maintenanceScheduleEnabled);
+      document.getElementById('ctrlMaintStartAt').value = toLocalInputVal(sc.maintenanceStartAt);
+      document.getElementById('ctrlMaintEndAt').value = toLocalInputVal(sc.maintenanceEndAt);
       document.getElementById('ctrlDownloadsEnabled').checked = sc.downloadsEnabled !== false;
       document.getElementById('ctrlDownloadsDisabledMsg').value = sc.downloadsDisabledMessage || '';
       document.getElementById('ctrlAnnouncement').value = sc.announcement || '';
@@ -1378,6 +1444,9 @@
         maintenanceMode: document.getElementById('ctrlMaintenance').checked,
         maintenanceTitle: document.getElementById('ctrlMaintenanceTitle').value.trim(),
         maintenanceMessage: document.getElementById('ctrlMaintenanceMsg').value.trim(),
+        maintenanceScheduleEnabled: document.getElementById('ctrlMaintScheduleEnabled').checked,
+        maintenanceStartAt: fromLocalInputVal(document.getElementById('ctrlMaintStartAt').value),
+        maintenanceEndAt: fromLocalInputVal(document.getElementById('ctrlMaintEndAt').value),
         downloadsEnabled: document.getElementById('ctrlDownloadsEnabled').checked,
         downloadsDisabledMessage: document.getElementById('ctrlDownloadsDisabledMsg').value.trim(),
         announcement: document.getElementById('ctrlAnnouncement').value.trim(),
