@@ -209,7 +209,7 @@
         <div class="ktv-card rounded-2xl p-4 sm:p-5">
           <div data-i18n="statVerLabel" class="text-[11px] font-semibold text-amber-200/70">เวอร์ชันล่าสุด</div>
           <div id="statVersion" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-300 mt-1">v1.0.1</div>
-          <div class="text-[10px] text-slate-400 mt-1">Windows & macOS</div>
+          <div class="text-[10px] text-slate-400 mt-1">Windows, macOS & Android</div>
         </div>
       </div>
 
@@ -321,7 +321,7 @@
 
   <!-- VIP Download Section -->
   <section id="download" class="py-20 bg-[#080712]/80">
-    <div class="max-w-5xl mx-auto px-4">
+    <div class="max-w-6xl mx-auto px-4">
       <div class="text-center mb-12">
         <p class="text-[11px] font-bold uppercase tracking-[0.28em] text-amber-400/80 mb-2">FREE DOWNLOAD</p>
         <h2 data-i18n="dlTitle" class="text-2xl sm:text-4xl font-extrabold text-white">ดาวน์โหลด TN Karaoke Youtube</h2>
@@ -338,7 +338,7 @@
         </div>
       </div>
 
-      <div id="downloadCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div id="downloadCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Windows VIP Card -->
         <div class="ktv-card rounded-3xl p-7 flex flex-col justify-between">
           <div>
@@ -444,6 +444,48 @@
               * รันแค่ครั้งแรกครั้งเดียว! เวอร์ชันถัดไปกดอัปเดต 1 คลิกในโปรแกรมได้เลยอัตโนมัติ
             </p>
           </div>
+        </div>
+
+        <!-- Android VIP Card -->
+        <div class="ktv-card rounded-3xl p-7 flex flex-col justify-between border-emerald-400/30">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-5">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-teal-600/20 border border-emerald-400/40 flex items-center justify-center text-2xl">
+                  🤖
+                </div>
+                <div>
+                  <h3 class="text-lg font-extrabold text-white">Android (มือถือ / แท็บเล็ต / TV)</h3>
+                  <p class="text-xs text-emerald-200/75">รองรับทุกขนาดหน้าจอ แนวตั้ง & แนวนอน</p>
+                </div>
+              </div>
+              <span id="androidDownloadsBadge" class="px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold shrink-0">
+                — ครั้ง
+              </span>
+            </div>
+
+            <div class="space-y-3 mt-5">
+              <a
+                id="btnAndroidApk"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.0.25/TN-Karaoke-Youtube-1.0.25-android.apk"
+                download
+                class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-between shadow-lg shadow-emerald-600/25 transition"
+              >
+                <span>⬇️ ดาวน์โหลดแอป Android (.apk)</span>
+                <span class="text-[11px] font-extrabold opacity-85">ใหม่!</span>
+              </a>
+
+              <div class="p-3 rounded-xl bg-white/5 border border-emerald-400/20 text-[11px] text-slate-300 space-y-1">
+                <div>✅ ค้นหาเพลง YouTube + เดาคำอัตโนมัติ & ประวัติค้นหา</div>
+                <div>✅ จัดคิว สุ่มเพลง เพลย์ลิสต์หมวดหมู่ & แชร์ลิงก์สั้น</div>
+                <div>✅ ไฟ EQ 7 สไตล์ + จอไม่ดับระหว่างร้องเพลง</div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 mt-4 leading-relaxed">
+            * กดเปิดไฟล์ <strong>.apk</strong> หลังดาวน์โหลด แล้วอนุญาต <strong>&quot;ติดตั้งแอปจากแหล่งนี้&quot;</strong> 1 ครั้ง ใช้งานได้ทันทีบน Android 8+ ทุกยี่ห้อ
+          </p>
         </div>
       </div>
     </div>
@@ -773,6 +815,7 @@
       const statVersion = document.getElementById('statVersion');
       const winBadge = document.getElementById('winDownloadsBadge');
       const macBadge = document.getElementById('macDownloadsBadge');
+      const androidBadge = document.getElementById('androidDownloadsBadge');
 
       try {
         const res = await fetch('https://api.github.com/repos/' + REPO + '/releases');
@@ -782,6 +825,7 @@
         let totalDownloads = 0;
         let winDownloads = 0;
         let macDownloads = 0;
+        let androidDownloads = 0;
 
         for (const rel of releases) {
           for (const asset of (rel.assets || [])) {
@@ -789,12 +833,14 @@
             totalDownloads += count;
             if (/\.exe$/i.test(asset.name)) winDownloads += count;
             if (/(\.dmg|mac.*\.zip)$/i.test(asset.name)) macDownloads += count;
+            if (/\.apk$/i.test(asset.name)) androidDownloads += count;
           }
         }
 
         statDownloads.textContent = totalDownloads.toLocaleString('th-TH');
         winBadge.textContent = winDownloads.toLocaleString('th-TH') + ' ครั้ง';
         macBadge.textContent = macDownloads.toLocaleString('th-TH') + ' ครั้ง';
+        if (androidBadge) androidBadge.textContent = androidDownloads.toLocaleString('th-TH') + ' ครั้ง';
 
         const latest = releases[0];
         if (latest) {
@@ -804,16 +850,21 @@
           const winPortable = assets.find((a) => /Portable.*\.exe$/i.test(a.name));
           const macArm = assets.find((a) => /arm64\.(dmg|zip)$/i.test(a.name));
           const macIntel = assets.find((a) => /x64\.(dmg|zip)$/i.test(a.name));
+          const androidApk = assets.find((a) => /\.apk$/i.test(a.name));
 
           if (winSetup) document.getElementById('btnWinSetup').href = winSetup.browser_download_url;
           if (winPortable) document.getElementById('btnWinPortable').href = winPortable.browser_download_url;
           if (macArm) document.getElementById('btnMacArm').href = macArm.browser_download_url;
           if (macIntel) document.getElementById('btnMacIntel').href = macIntel.browser_download_url;
+          if (androidApk && document.getElementById('btnAndroidApk')) {
+            document.getElementById('btnAndroidApk').href = androidApk.browser_download_url;
+          }
         }
       } catch {
         statDownloads.textContent = '0';
         winBadge.textContent = 'พร้อมโหลด';
         macBadge.textContent = 'พร้อมโหลด';
+        if (androidBadge) androidBadge.textContent = 'พร้อมโหลด';
       }
     }
 
@@ -1029,7 +1080,7 @@
         navSupport: 'สนับสนุนผู้พัฒนา',
         navCta: 'ดาวน์โหลดฟรี',
         navCoffeeBtn: '☕ เลี้ยงกาแฟ',
-        heroBadge: 'แจกฟรี 100% • รองรับทั้ง Windows & macOS • ไม่มีโฆษณากวนใจ',
+        heroBadge: 'แจกฟรี 100% • รองรับ Windows, macOS & Android • ไม่มีโฆษณากวนใจ',
         heroTitle1: 'เปลี่ยนคอมและทีวีที่บ้าน ให้เป็น',
         heroTitleHighlight: 'ห้องคาราโอเกะ VIP KTV',
         heroTitle2: 'ระดับพรีเมียม',
@@ -1063,7 +1114,7 @@
         navSupport: 'Support',
         navCta: 'Free Download',
         navCoffeeBtn: '☕ Buy Coffee',
-        heroBadge: '100% Free • Windows & macOS • No Pop-up Ads',
+        heroBadge: '100% Free • Windows, macOS & Android • No Pop-up Ads',
         heroTitle1: 'Turn Your PC & TV into a',
         heroTitleHighlight: 'Luxury VIP KTV',
         heroTitle2: 'Karaoke Lounge',
