@@ -190,7 +190,7 @@
   "idleAutoPlay": {
     "enabled": false,
     "delayMinutes": 10,
-    "muted": false,
+    "muted": true,
     "channelUrl": "https://www.youtube.com/@TNMusicStation/videos"
   }
 }
