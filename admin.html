@@ -442,6 +442,23 @@
             </div>
           </div>
 
+          <!-- VIP Supporters Hall of Fame Manager -->
+          <div class="border-t border-slate-800 pt-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-amber-300">👑 รายชื่อผู้สนับสนุน (Hall of Fame บนหน้าเว็บ)</h3>
+                <p class="text-xs text-slate-400">เพิ่มชื่อ/ฉายาคนที่ช่วยเลี้ยงกาแฟหรือโอน TruePoint เพื่อขึ้นป้ายขอบคุณบนหน้าเว็บ</p>
+              </div>
+              <button
+                onclick="addSupporter()"
+                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition"
+              >
+                + เพิ่มผู้สนับสนุน
+              </button>
+            </div>
+            <div id="supportersList" class="space-y-2"></div>
+          </div>
+
           <!-- Social Media Links Manager -->
           <div class="border-t border-slate-800 pt-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -949,6 +966,7 @@
       };
       document.getElementById('socialMasterEnabled').checked = configData.socialLinks.enabled;
       renderSocials();
+      renderSupporters();
     }
 
     function esc(s) {
@@ -1221,6 +1239,42 @@
       renderTrending();
     }
 
+    function renderSupporters() {
+      const items = configData.support?.supporters || [];
+      const box = document.getElementById('supportersList');
+      if (!box) return;
+      if (!items.length) {
+        box.innerHTML = '<div class="text-center py-3 text-xs text-slate-500">ยังไม่มีรายชื่อผู้สนับสนุน กด "+ เพิ่มผู้สนับสนุน" ด้านบนได้เลยครับ</div>';
+        return;
+      }
+      box.innerHTML = items.map((sp, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+          <input class="input sm:col-span-2 text-center" value="${esc(sp.badge || '👑')}" placeholder="👑" onchange="updateSupporter(${idx}, 'badge', this.value)" />
+          <input class="input sm:col-span-4" value="${esc(sp.name || '')}" placeholder="ชื่อ / ฉายาผู้สนับสนุน" onchange="updateSupporter(${idx}, 'name', this.value)" />
+          <input class="input sm:col-span-5" value="${esc(sp.note || '')}" placeholder="ข้อความ (เช่น เลี้ยงกาแฟ 2 แก้ว ☕)" onchange="updateSupporter(${idx}, 'note', this.value)" />
+          <button onclick="removeSupporter(${idx})" class="sm:col-span-1 px-2 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-200 hover:text-white text-xs font-bold cursor-pointer">ลบ</button>
+        </div>
+      `).join('');
+    }
+
+    function addSupporter() {
+      configData.support = configData.support || {};
+      configData.support.supporters = Array.isArray(configData.support.supporters) ? configData.support.supporters : [];
+      configData.support.supporters.push({ badge: '👑', name: '', note: 'เลี้ยงกาแฟผู้พัฒนา ☕' });
+      renderSupporters();
+    }
+
+    function updateSupporter(idx, field, val) {
+      if (!configData.support?.supporters?.[idx]) return;
+      configData.support.supporters[idx][field] = val;
+    }
+
+    function removeSupporter(idx) {
+      if (!configData.support?.supporters) return;
+      configData.support.supporters.splice(idx, 1);
+      renderSupporters();
+    }
+
     function renderSocials() {
       const items = configData.socialLinks?.items || [];
       const box = document.getElementById('socialsList');
@@ -1278,6 +1332,7 @@
       const [moved] = items.splice(idx, 1);
       items.splice(target, 0, moved);
       renderSocials();
+      renderSupporters();
     }
 
     function addSocial() {
@@ -1290,12 +1345,14 @@
         enabled: true,
       });
       renderSocials();
+      renderSupporters();
     }
 
     function removeSocial(idx) {
       if (!configData.socialLinks?.items) return;
       configData.socialLinks.items.splice(idx, 1);
       renderSocials();
+      renderSupporters();
     }
 
     async function pullTrendingFromStats() {
@@ -1699,6 +1756,13 @@
         whiteLabelText: document.getElementById('supWlText').value.trim(),
         contactUrl: document.getElementById('supContactUrl').value.trim(),
         contactLabel: document.getElementById('supContactLabel').value.trim(),
+        supporters: (configData.support?.supporters || [])
+          .filter((x) => x && String(x.name || '').trim())
+          .map((x) => ({
+            badge: String(x.badge || '👑').trim() || '👑',
+            name: String(x.name || '').trim(),
+            note: String(x.note || '').trim(),
+          })),
       };
 
       try {

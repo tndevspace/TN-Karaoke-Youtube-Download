@@ -861,37 +861,74 @@
 
         <div class="ktv-divider my-8"></div>
 
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
-          <div>
-            <div id="whiteLabelTitle" class="text-sm font-extrabold text-amber-200">
-              🏢 รับทำเวอร์ชันติดโลโก้ร้าน / พูลวิลล่า / รีสอร์ต
+        <!-- Hall of Fame: VIP Supporters Thank-You Wall (Managed in Admin Panel) -->
+        <div id="supportersHallBox" class="text-center space-y-3 mb-8">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold">
+            👑 HALL OF FAME • ขอบคุณผู้สนับสนุนใจดี
+          </div>
+          <p class="text-xs text-slate-400">ทุกแก้วกาแฟและคะแนน TruePoint คือกำลังใจให้เราพัฒนาฟีเจอร์ใหม่ฟรีตลอดไปครับ 💛</p>
+          <div id="supportersHallList" class="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-xs font-bold text-amber-200">
+              ✨ มาเป็นชื่อแรกบนป้ายเกียรติยศ VIP Supporter กันครับ!
+            </span>
+          </div>
+        </div>
+
+        <div class="ktv-divider my-8"></div>
+
+        <!-- VIP B2B Pool Villa / Resort / Restaurant White-Label Showcase -->
+        <div class="rounded-2xl bg-gradient-to-br from-indigo-950/60 via-slate-950/90 to-fuchsia-950/40 border border-amber-400/30 p-5 sm:p-6 text-left space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-extrabold text-amber-300 mb-1.5">
+                FOR BUSINESS • POOL VILLA &amp; RESTAURANT
+              </span>
+              <div id="whiteLabelTitle" class="text-base sm:text-lg font-extrabold text-amber-200">
+                🏡 รับทำเวอร์ชันติดโลโก้ พูลวิลล่า / รีสอร์ต / ร้านอาหาร
+              </div>
+              <p id="whiteLabelText" class="text-xs text-slate-300 mt-1">
+                ยกระดับห้องพักพูลวิลล่าหรือร้านอาหารให้ดูพรีเมียมด้วยระบบคาราโอเกะแบรนด์ของคุณเอง ใช้งานง่ายทั้งแขกไทยและต่างชาติ
+              </p>
             </div>
-            <p id="whiteLabelText" class="text-xs text-slate-400 mt-1">
-              ต้องการติดโลโก้แบรนด์ หน้าจอต้อนรับของรีสอร์ต หรือปรับฟีเจอร์เฉพาะทาง ติดต่อผู้พัฒนาได้เลยครับ
-            </p>
-            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
-              <a
-                href="mailto:tn.devspace@gmail.com"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 hover:bg-amber-400/20 font-mono font-bold transition"
-              >
-                ✉️ tn.devspace@gmail.com
-              </a>
-              <button
-                type="button"
-                onclick="navigator.clipboard.writeText('tn.devspace@gmail.com'); this.textContent='คัดลอกอีเมลแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอกอีเมล',1800);"
-                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer transition"
-              >
-                คัดลอกอีเมล
-              </button>
+            <a
+              id="supportContactBtn"
+              href="mailto:tn.devspace@gmail.com"
+              class="px-5 py-2.5 rounded-xl ktv-gold-btn text-xs font-extrabold shrink-0 text-center transition"
+            >
+              ✉️ ติดต่อสอบถามราคา →
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-slate-800 space-y-1">
+              <div class="font-extrabold text-amber-300">🏷️ ติดโลโก้ &amp; รหัส Wi-Fi</div>
+              <div class="text-[11px] text-slate-400">โชว์ชื่อรีสอร์ต โลโก้ และรหัส Wi-Fi บนหน้าจอทีวีทันทีเมื่อยังไม่มีเพลง</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-slate-800 space-y-1">
+              <div class="font-extrabold text-emerald-300">📱 แขกสแกน QR ขอเพลงเอง</div>
+              <div class="text-[11px] text-slate-400">ไม่ต้องแย่งรีโมตหรือเดินมาพิมพ์ที่คอม ทุกคนสแกนมือถือส่งคิวเพลงได้เลย</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-slate-800 space-y-1">
+              <div class="font-extrabold text-fuchsia-300">✨ ติดตั้งจบ ไร้โฆษณา</div>
+              <div class="text-[11px] text-slate-400">เปิดยาวได้ทั้งคืน รองรับทั้ง Windows / Mac / Android TV พร้อมดูแลหลังติดตั้ง</div>
             </div>
           </div>
-          <a
-            id="supportContactBtn"
-            href="mailto:tn.devspace@gmail.com"
-            class="px-5 py-2.5 rounded-xl ktv-gold-btn text-xs font-extrabold shrink-0 transition"
-          >
-            ✉️ ส่งอีเมลติดต่อ →
-          </a>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs pt-1">
+            <a
+              href="mailto:tn.devspace@gmail.com"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 hover:bg-amber-400/20 font-mono font-bold transition"
+            >
+              ✉️ tn.devspace@gmail.com
+            </a>
+            <button
+              type="button"
+              onclick="navigator.clipboard.writeText('tn.devspace@gmail.com'); this.textContent='คัดลอกอีเมลแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอกอีเมล',1800);"
+              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer transition"
+            >
+              คัดลอกอีเมล
+            </button>
+          </div>
         </div>
         <div id="socialLinksBar" class="hidden mt-6 pt-5 border-t border-amber-500/15 flex flex-wrap items-center justify-center gap-2"></div>
       </div>
@@ -1768,6 +1805,23 @@
         if (onlineEl) onlineEl.textContent = Math.max(1, Number(pubRes?.onlineCount || 0)).toLocaleString() + ' เครื่อง';
 
         renderTopHotChart();
+
+        // Render VIP Supporters Hall of Fame if configured in Admin Panel
+        const supList = Array.isArray(cfgRes?.support?.supporters)
+          ? cfgRes.support.supporters.filter((x) => x && x.name)
+          : [];
+        const hallEl = document.getElementById('supportersHallList');
+        if (hallEl && supList.length > 0) {
+          hallEl.innerHTML = supList.map((sp) => `
+            <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-fuchsia-500/15 border border-amber-400/40 flex items-center gap-2 shadow-sm">
+              <span class="text-sm">${escChart(sp.badge || '👑')}</span>
+              <div class="text-left">
+                <div class="text-xs font-extrabold text-amber-200 leading-none">${escChart(sp.name)}</div>
+                ${sp.note ? `<div class="text-[10px] text-slate-400 mt-0.5 leading-none">${escChart(sp.note)}</div>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
       } catch (e) {
         console.warn('Top Hot Chart load error:', e);
       }
