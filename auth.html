@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เข้าสู่ระบบด้วย Google — TN Karaoke Youtube</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="min-h-screen bg-[#060510] text-slate-100 flex items-center justify-center p-5 antialiased">
+  <div class="max-w-md w-full rounded-3xl bg-slate-900/95 border border-amber-400/35 p-7 text-center shadow-2xl space-y-5">
+    <img src="./logo.png" alt="TN Karaoke Youtube" class="w-16 h-16 mx-auto rounded-2xl ring-1 ring-amber-400/50 shadow-lg" />
+    <div>
+      <h1 class="text-xl font-extrabold text-amber-300">เข้าสู่ระบบ TN Karaoke Youtube</h1>
+      <p class="text-xs text-slate-400 mt-1">เลือกบัญชี Google เพื่อซิงก์เพลย์ลิสต์ข้าม Windows / macOS / Android</p>
+    </div>
+
+    <div id="loadingBox" class="text-xs text-cyan-300 py-3">⏳ กำลังโหลดปุ่ม Sign in with Google...</div>
+    <div id="googleBtnSlot" class="flex justify-center min-h-[44px]"></div>
+    <div id="errorBox" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200"></div>
+
+    <!-- Success Box -->
+    <div id="successBox" class="hidden space-y-3 pt-2">
+      <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+        ✅ เข้าสู่ระบบสำเร็จ (<span id="userLabel"></span>)
+      </div>
+      <a
+        id="openAppBtn"
+        href="#"
+        class="block w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg"
+      >
+        🎤 กลับเข้าแอป TN Karaoke Youtube
+      </a>
+      <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-left">
+        <div class="text-[10px] text-slate-400">หากแอปไม่เด้งเปิดอัตโนมัติ คัดลอกรหัสนี้ไปวางในหน้าเข้าสู่ระบบของแอปได้เลย:</div>
+        <div class="flex gap-1.5">
+          <input id="tokenInput" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] font-mono text-amber-200" />
+          <button
+            type="button"
+            onclick="navigator.clipboard.writeText(document.getElementById('tokenInput').value); this.textContent='คัดลอกแล้ว ✓';"
+            class="px-3 py-1.5 rounded-lg bg-fuchsia-600 text-white text-[10px] font-extrabold shrink-0 cursor-pointer"
+          >
+            คัดลอก
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-500">
+      <a href="./" class="hover:text-amber-300">← กลับหน้าหลัก</a>
+      <a href="./privacy.html" class="hover:text-amber-300">นโยบายความเป็นส่วนตัว</a>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'https://telemetry.melodae.com';
+    const params = new URLSearchParams(window.location.search);
+    const platform = params.get('platform') || 'desktop';
+
+    function showError(msg) {
+      document.getElementById('loadingBox').classList.add('hidden');
+      const eb = document.getElementById('errorBox');
+      eb.textContent = msg;
+      eb.classList.remove('hidden');
+    }
+
+    async function handleGoogleCredential(resp) {
+      document.getElementById('errorBox').classList.add('hidden');
+      document.getElementById('loadingBox').textContent = '⏳ กำลังยืนยันตัวตนกับ Google...';
+      document.getElementById('loadingBox').classList.remove('hidden');
+      try {
+        const res = await fetch(API_BASE + '/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: resp.credential, platform }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ');
+
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('googleBtnSlot').classList.add('hidden');
+        document.getElementById('userLabel').textContent = data.user.name + ' (' + data.user.email + ')';
+        const deepLink = 'tnkaraoke://auth?token=' + encodeURIComponent(data.token);
+        document.getElementById('openAppBtn').href = deepLink;
+        document.getElementById('tokenInput').value = data.token;
+        document.getElementById('successBox').classList.remove('hidden');
+
+        // Auto-open back into Desktop or Android app
+        setTimeout(() => { window.location.href = deepLink; }, 400);
+      } catch (err) {
+        showError('❌ ' + err.message);
+      }
+    }
+
+    async function initGoogleSignIn() {
+      try {
+        const res = await fetch(API_BASE + '/api/auth/google/config');
+        const cfg = await res.json();
+        if (!cfg.ok || !cfg.client_id) {
+          showError('ยังไม่ได้ตั้งค่า Google Client ID บนระบบ');
+          return;
+        }
+        const waitGis = () => new Promise((resolve) => {
+          if (window.google?.accounts?.id) return resolve();
+          const id = setInterval(() => {
+            if (window.google?.accounts?.id) { clearInterval(id); resolve(); }
+          }, 150);
+          setTimeout(() => { clearInterval(id); resolve(); }, 8000);
+        });
+        await waitGis();
+        if (!window.google?.accounts?.id) {
+          showError('ไม่สามารถโหลด Google Identity Services ได้ กรุณารีเฟรชหน้านี้');
+          return;
+        }
+        window.google.accounts.id.initialize({
+          client_id: cfg.client_id,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          itp_support: true,
+        });
+        document.getElementById('loadingBox').classList.add('hidden');
+        window.google.accounts.id.renderButton(document.getElementById('googleBtnSlot'), {
+          theme: 'filled_black',
+          size: 'large',
+          shape: 'pill',
+          text: 'signin_with',
+          width: 300,
+          locale: 'th',
+        });
+      } catch (err) {
+        showError('❌ เชื่อมต่อระบบไม่สำเร็จ: ' + err.message);
+      }
+    }
+
+    window.addEventListener('load', initGoogleSignIn);
+  </script>
+</body>
+</html>
