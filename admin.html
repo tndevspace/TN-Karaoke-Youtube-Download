@@ -996,7 +996,7 @@
       if (!file || !configData.products?.[idx]) return;
       try {
         showToast('กำลังย่อและอัปโหลดรูปสินค้า...');
-        const base64Data = await resizeImageToPngBase64(file, 640);
+        const { base64: base64Data } = await imageFileToPngBase64(file);
         const safeId = String(configData.products[idx].id || 'prod_' + idx).replace(/[^a-zA-Z0-9_-]/g, '');
         const filePath = `products/${safeId}.png`;
         let existingSha = null;
