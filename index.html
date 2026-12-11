@@ -1252,9 +1252,10 @@
             '</div>' +
             '<div class="mt-4 pt-3.5 border-t border-amber-500/15 flex items-center justify-between gap-2">' +
               '<span class="text-xs font-extrabold ktv-gold-text">' + esc(p.priceRange) + '</span>' +
-              '<div class="flex items-center gap-1.5">' +
+              '<div class="flex items-center flex-wrap gap-1.5">' +
                 (safeUrl(p.shopeeUrl) ? '<a href="' + esc(safeUrl(p.shopeeUrl)) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#ee4d2d] hover:brightness-110 text-white text-xs font-bold transition">Shopee ↗</a>' : '') +
                 (safeUrl(p.lazadaUrl) ? '<a href="' + esc(safeUrl(p.lazadaUrl)) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-[#0f146d] to-[#f57224] hover:brightness-110 text-white text-xs font-bold transition">Lazada ↗</a>' : '') +
+                (safeUrl(p.tiktokUrl) ? '<a href="' + esc(safeUrl(p.tiktokUrl)) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-slate-900 via-pink-600 to-cyan-500 border border-pink-400/50 hover:brightness-110 text-white text-xs font-bold transition">🎵 TikTok ↗</a>' : '') +
               '</div>' +
             '</div>' +
           '</div>';

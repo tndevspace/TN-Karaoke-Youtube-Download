@@ -1143,9 +1143,10 @@
             <input class="input sm:col-span-2" value="${esc(p.description)}" placeholder="คำอธิบายสั้นๆ" onchange="updateProd(${idx}, 'description', this.value)" />
             <input class="input" value="${esc(p.priceRange)}" placeholder="ช่วงราคา (เช่น ฿690 - ฿1,500)" onchange="updateProd(${idx}, 'priceRange', this.value)" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input class="input" value="${esc(p.shopeeUrl)}" placeholder="ลิงก์ Shopee Affiliate (https://s.shopee.co.th/...)" onchange="updateProd(${idx}, 'shopeeUrl', this.value)" />
             <input class="input" value="${esc(p.lazadaUrl)}" placeholder="ลิงก์ Lazada Affiliate (https://s.lazada.co.th/...)" onchange="updateProd(${idx}, 'lazadaUrl', this.value)" />
+            <input class="input" value="${esc(p.tiktokUrl || '')}" placeholder="🎵 ลิงก์ TikTok Shop (https://vt.tiktok.com/...)" onchange="updateProd(${idx}, 'tiktokUrl', this.value)" />
           </div>
         </div>
       `).join('');
@@ -1220,6 +1221,7 @@
         priceRange: '฿490',
         shopeeUrl: '',
         lazadaUrl: '',
+        tiktokUrl: '',
       });
       renderProducts();
     }
@@ -1877,7 +1879,7 @@
       }
       for (let i = 0; i < (configData.products || []).length; i++) {
         const p = configData.products[i];
-        if (safeHttpUrl(p.shopeeUrl) === null || safeHttpUrl(p.lazadaUrl) === null || safeHttpUrl(p.imageUrl) === null) {
+        if (safeHttpUrl(p.shopeeUrl) === null || safeHttpUrl(p.lazadaUrl) === null || safeHttpUrl(p.tiktokUrl || '') === null || safeHttpUrl(p.imageUrl) === null) {
           showToast(`❌ ลิงก์สินค้า/รูปภาพของสินค้า #${i + 1} ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)`, true);
           return;
         }
