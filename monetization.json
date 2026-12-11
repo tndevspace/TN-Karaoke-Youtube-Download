@@ -1,6 +1,6 @@
 {
   "siteControl": {
-    "maintenanceMode": true,
+    "maintenanceMode": false,
     "maintenanceTitle": "ระบบกำลังปิดปรับปรุงชั่วคราว",
     "maintenanceMessage": "ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ",
     "maintenanceScheduleEnabled": false,
