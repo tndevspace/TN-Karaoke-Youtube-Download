@@ -959,20 +959,44 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-xs pt-1">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2 border-t border-amber-400/15">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <a
+                href="mailto:tn.devspace@gmail.com"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 hover:bg-amber-400/20 font-mono font-bold transition"
+              >
+                ✉️ tn.devspace@gmail.com
+              </a>
+              <button
+                type="button"
+                onclick="navigator.clipboard.writeText('tn.devspace@gmail.com'); this.textContent='คัดลอกอีเมลแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอกอีเมล',1800);"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer transition"
+              >
+                คัดลอกอีเมล
+              </button>
+              <a
+                href="https://line.me/R/ti/p/@674luhas"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-300 text-xs font-extrabold transition"
+              >
+                💬 LINE OA: @674luhas ↗
+              </a>
+            </div>
             <a
-              href="mailto:tn.devspace@gmail.com"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 hover:bg-amber-400/20 font-mono font-bold transition"
+              href="https://line.me/R/ti/p/@674luhas"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950/90 border border-emerald-400/35 hover:border-emerald-400/70 transition shrink-0"
+              title="สแกนหรือคลิกเพื่อเพิ่มเพื่อน LINE Official TN Karaoke KTV"
             >
-              ✉️ tn.devspace@gmail.com
+              <img src="./line-qr.jpg" alt="LINE OA QR @674luhas" class="w-16 h-16 rounded-lg bg-white p-1 shrink-0" />
+              <div class="text-left pr-1">
+                <div class="text-[11px] font-extrabold text-emerald-300">💬 สแกนแอด LINE OA</div>
+                <div class="text-xs font-mono font-bold text-white">@674luhas</div>
+                <div class="text-[10px] text-slate-400">สอบถาม / รับอัปเดตฟรี</div>
+              </div>
             </a>
-            <button
-              type="button"
-              onclick="navigator.clipboard.writeText('tn.devspace@gmail.com'); this.textContent='คัดลอกอีเมลแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอกอีเมล',1800);"
-              class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer transition"
-            >
-              คัดลอกอีเมล
-            </button>
           </div>
         </div>
         <div id="socialLinksBar" class="hidden mt-6 pt-5 border-t border-amber-500/15 flex flex-wrap items-center justify-center gap-2"></div>
