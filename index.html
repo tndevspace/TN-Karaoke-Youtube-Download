@@ -1176,17 +1176,30 @@
     // 3. Load Admin Site Controls, Download Overrides, Affiliate Gear & Support Info
     async function loadMonetization() {
       let cfg = null;
-      try {
-        const res = await fetch(REMOTE_CONFIG_URL + '?t=' + Date.now());
-        if (res.ok) cfg = await res.json();
-      } catch {}
+      let liveMaint = null;
+      const [cfgResult, maintResult] = await Promise.all([
+        fetch(REMOTE_CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        fetch('https://telemetry.melodae.com/api/maintenance?t=' + Date.now(), { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ]);
+      cfg = cfgResult;
+      if (maintResult && maintResult.ok && maintResult.maintenance) {
+        liveMaint = maintResult.maintenance;
+      }
       if (!cfg) {
         try {
-          const res = await fetch('./monetization.json');
+          const res = await fetch('./monetization.json?t=' + Date.now(), { cache: 'no-store' });
           if (res.ok) cfg = await res.json();
         } catch {}
       }
-      if (!cfg) return;
+      if (!cfg) cfg = {};
+      if (liveMaint) {
+        cfg.siteControl = { ...(cfg.siteControl || {}), ...liveMaint };
+      }
+      if (!cfg.siteControl && !cfg.products) return;
 
       if (cfg.siteControl) {
         const sc = cfg.siteControl;
@@ -1487,8 +1500,8 @@
     loadPageViews();
     loadGitHubReleases();
     loadMonetization();
-    // Auto-poll siteControl every 45s so open browser tabs lock/unlock automatically in Maintenance Mode
-    setInterval(loadMonetization, 45000);
+    // Auto-poll siteControl every 15s so open browser tabs lock/unlock almost instantly in Maintenance Mode
+    setInterval(loadMonetization, 15000);
 
     // Bilingual TH / EN Site Switcher (100% Complete Coverage!)
     const SITE_I18N = {

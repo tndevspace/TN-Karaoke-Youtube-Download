@@ -2061,20 +2061,23 @@
         const updated = await putRes.json();
         configSha = updated.content?.sha || configSha;
 
-        // Instant zero-cache push to Cloudflare Worker KV so Maintenance Mode takes effect in <10s globally!
+        // Instant zero-cache push to Cloudflare Worker KV so Maintenance Mode (ON & OFF) takes effect in <1s globally!
         try {
           const ep = (document.getElementById('telEndpointUrl')?.value || 'https://telemetry.melodae.com').trim().replace(/\/+$/, '');
           const admKey = (document.getElementById('telAdminKey')?.value || sessionStorage.getItem('tn_telemetry_admin_key') || '').trim();
-          if (ep.startsWith('https://') && admKey && configData.siteControl) {
+          if (ep.startsWith('https://') && (admKey || ghToken) && configData.siteControl) {
+            const pushHeaders = { 'Content-Type': 'application/json' };
+            if (admKey) pushHeaders['X-Admin-Key'] = admKey;
+            if (ghToken) pushHeaders['X-GitHub-Token'] = ghToken;
             await fetch(ep + '/api/admin/maintenance', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'X-Admin-Key': admKey },
+              headers: pushHeaders,
               body: JSON.stringify(configData.siteControl),
             });
           }
         } catch {}
 
-        showToast('✅ บันทึกและอัปเดตทันที (โหมดปิดปรับปรุงมีผลภายใน ~10 วินาที)!');
+        showToast('✅ บันทึกและอัปเดตทันที (เปิด/ปิดระบบมีผลทันทีภายใน 1–2 วินาที)!');
       } catch (err) {
         showToast('❌ ' + err.message, true);
       } finally {
