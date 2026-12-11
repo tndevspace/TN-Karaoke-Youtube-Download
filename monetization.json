@@ -214,6 +214,13 @@
         "label": "TikTok @hubbymarket",
         "url": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
         "enabled": true
+      },
+      {
+        "id": "soc_shopee1",
+        "platform": "website",
+        "label": "🛍️ ร้าน Shopee แนะนำ (tanongdiyshop)",
+        "url": "https://collshp.com/tanongdiyshop?view=storefront",
+        "enabled": true
       }
     ]
   },
