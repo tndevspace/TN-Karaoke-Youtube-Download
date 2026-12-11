@@ -1,9 +1,15 @@
 {
   "siteControl": {
-    "maintenanceMode": false,
+    "maintenanceMode": true,
     "maintenanceTitle": "ระบบกำลังปิดปรับปรุงชั่วคราว",
     "maintenanceMessage": "ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ",
     "maintenanceScheduleEnabled": false,
+    "maintenanceTargets": {
+      "web": true,
+      "windows": true,
+      "macos": true,
+      "android": true
+    },
     "maintenanceStartAt": "",
     "maintenanceEndAt": "",
     "downloadsEnabled": true,
@@ -126,7 +132,8 @@
     "truePointEnabled": false,
     "truePointNumber": "",
     "truePointNote": "",
-    "supporters": []
+    "supporters": [],
+    "showIdleQr": true
   },
   "recommendedChannels": {
     "enabled": true,
