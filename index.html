@@ -190,6 +190,27 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <!-- Dynamic Top-Bar Social Media Dropdown (Controlled from Admin Panel) -->
+        <div id="navSocialWrap" class="hidden relative">
+          <button
+            type="button"
+            onclick="toggleNavSocialMenu(event)"
+            class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition"
+          >
+            <span>📱</span>
+            <span data-i18n="navSocialBtn" class="hidden sm:inline">ติดตามโซเชียล</span>
+            <span class="text-[10px] opacity-75">▾</span>
+          </button>
+          <div
+            id="navSocialDropdown"
+            class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-[#0e0c18]/95 backdrop-blur-xl border border-amber-400/30 shadow-2xl p-2 z-50 space-y-1"
+          >
+            <div data-i18n="navSocialMenuTitle" class="px-2.5 py-1 text-[10px] font-extrabold text-amber-300/90 uppercase tracking-wider border-b border-amber-400/15 mb-1">
+              🌐 ติดตามข่าวสาร &amp; ชุมชน
+            </div>
+            <div id="navSocialList" class="space-y-1"></div>
+          </div>
+        </div>
         <button
           id="langToggleBtn"
           onclick="toggleSiteLang()"
@@ -1075,7 +1096,7 @@
             I18N.th.newBadge = '✨ ฟีเจอร์ใหม่ล่าสุดใน ' + tag;
             I18N.en.newBadge = '✨ What’s New in ' + tag;
             const fb = document.getElementById('latestFeatureBadge');
-            if (fb) fb.textContent = currentLang === 'en' ? I18N.en.newBadge : I18N.th.newBadge;
+            if (fb) fb.textContent = (typeof currentSiteLang !== 'undefined' && currentSiteLang === 'en') ? I18N.en.newBadge : I18N.th.newBadge;
           }
           const assets = latest.assets || [];
           const winSetup = assets.find((a) => /Setup.*\.exe$/i.test(a.name));
@@ -1195,22 +1216,24 @@
       if (cfg.socialLinks) {
         const sl = cfg.socialLinks;
         const bar = document.getElementById('socialLinksBar');
+        const navWrap = document.getElementById('navSocialWrap');
+        const navList = document.getElementById('navSocialList');
         const active = (sl.items || []).filter((x) => x && x.enabled !== false && safeUrl(x.url));
+        const iconMap = {
+          facebook: '📘',
+          facebook_group: '👥',
+          line: '💬',
+          tiktok: '🎵',
+          youtube: '▶️',
+          instagram: '📸',
+          x: '✖️',
+          website: '🌐',
+        };
         if (bar) {
           if (sl.enabled === false || active.length === 0) {
             bar.classList.add('hidden');
           } else {
             bar.classList.remove('hidden');
-            const iconMap = {
-              facebook: '📘',
-              facebook_group: '👥',
-              line: '💬',
-              tiktok: '🎵',
-              youtube: '▶️',
-              instagram: '📸',
-              x: '✖️',
-              website: '🌐',
-            };
             bar.innerHTML =
               '<span class="text-xs font-bold text-slate-400 mr-1">ติดตามโซเชียล:</span>' +
               active
@@ -1225,6 +1248,26 @@
                     '</a>'
                 )
                 .join('');
+          }
+        }
+        if (navWrap && navList) {
+          if (sl.enabled === false || active.length === 0) {
+            navWrap.classList.add('hidden');
+          } else {
+            navWrap.classList.remove('hidden');
+            navList.innerHTML = active
+              .map(
+                (x) =>
+                  '<a href="' +
+                  esc(safeUrl(x.url)) +
+                  '" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.03] hover:bg-amber-400/15 border border-transparent hover:border-amber-400/35 text-xs font-bold text-slate-200 hover:text-amber-200 transition">' +
+                  '<span class="truncate">' +
+                  (iconMap[x.platform] || '🌐') +
+                  ' ' +
+                  esc(x.label) +
+                  '</span><span class="text-[10px] text-slate-400 shrink-0">↗</span></a>'
+              )
+              .join('');
           }
         }
       }
@@ -1418,6 +1461,8 @@
         navSupport: 'สนับสนุน',
         navCta: 'ดาวน์โหลดฟรี',
         navCoffeeBtn: '☕ เลี้ยงกาแฟ',
+        navSocialBtn: 'ติดตามโซเชียล',
+        navSocialMenuTitle: '🌐 ติดตามข่าวสาร & ชุมชน',
         heroBadge: 'แจกฟรี 100% • รองรับ Windows, macOS & Android • ไม่มีโฆษณากวนใจ',
         heroTitle1: 'เปลี่ยนคอมและทีวีที่บ้าน ให้เป็น',
         heroTitleHighlight: 'ห้องคาราโอเกะ VIP KTV',
@@ -1481,6 +1526,8 @@
         navSupport: 'Support',
         navCta: 'Free Download',
         navCoffeeBtn: '☕ Buy Coffee',
+        navSocialBtn: 'Follow Us',
+        navSocialMenuTitle: '🌐 Follow & Community',
         heroBadge: '100% Free • Windows, macOS & Android • Zero Pop-up Ads',
         heroTitle1: 'Turn Your PC, Mac & Android into a',
         heroTitleHighlight: 'Luxury VIP KTV',
@@ -1568,6 +1615,19 @@
       applySiteLang(currentSiteLang === 'th' ? 'en' : 'th');
     }
     applySiteLang(currentSiteLang);
+
+    function toggleNavSocialMenu(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById('navSocialDropdown');
+      if (dd) dd.classList.toggle('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('navSocialWrap');
+      const dd = document.getElementById('navSocialDropdown');
+      if (dd && !dd.classList.contains('hidden') && wrap && !wrap.contains(e.target)) {
+        dd.classList.add('hidden');
+      }
+    });
 
     // --- Shared Playlist Receiver (#pl=<token> or ?pl=<token>) ---
     (function initSharedPlaylistReceiver() {
