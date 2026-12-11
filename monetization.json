@@ -195,6 +195,13 @@
         "enabled": true
       },
       {
+        "id": "soc_line_openchat",
+        "platform": "line",
+        "label": "กลุ่ม LINE OpenChat (ชุมชนร้องเพลง)",
+        "url": "https://line.me/ti/g2/dixBFep67UmthGDb4BT7Oe0ZhByLN6GCCLQ2JQ?utm_source=invitation&utm_medium=link_copy&utm_campaign=default",
+        "enabled": true
+      },
+      {
         "id": "soc_yt1",
         "platform": "youtube",
         "label": "TN My Melody",
