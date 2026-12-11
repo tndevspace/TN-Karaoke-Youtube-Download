@@ -142,7 +142,7 @@
         "id": "tn-my-melody",
         "name": "TN My Melody",
         "url": "https://www.youtube.com/@TNMyMelody",
-        "logoUrl": "https://yt3.googleusercontent.com/1AXHRJnTMohHgxo0JAk0hYVW0cZzlGCw3E8SmRvVC7pEFaWaTxAUJQCe7lh2_vI4qNMF8QIOfA=s900-c-k-c0x00ffffff-no-rj",
+        "logoUrl": "https://karaoke.melodae.com/channels/tn-my-melody.jpg",
         "description": "รวมเพลงเพราะ ฟังสบาย ปาร์ตี้แดนซ์มันส์ๆ",
         "enabled": true
       },
@@ -150,7 +150,7 @@
         "id": "tn-music-station",
         "name": "TN Music Station",
         "url": "https://www.youtube.com/@TNMusicStation",
-        "logoUrl": "https://yt3.googleusercontent.com/_QLd9w0mz4p3m_0tCEYR07GnxP2hskiEUocwMANcwp06oUoYOhDJdxa4qI3IuAQma0k8yNWnDA=s900-c-k-c0x00ffffff-no-rj",
+        "logoUrl": "https://karaoke.melodae.com/channels/tn-music-station.jpg",
         "description": "สถานีเพลง Nonstop, EDM, Rock & Instrumental",
         "enabled": true
       }
