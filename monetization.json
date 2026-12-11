@@ -190,9 +190,9 @@
       {
         "id": "soc_line_oa",
         "platform": "line",
-        "label": "LINE Official",
-        "url": "",
-        "enabled": false
+        "label": "LINE Official (@674luhas)",
+        "url": "https://line.me/R/ti/p/@674luhas",
+        "enabled": true
       },
       {
         "id": "soc_yt1",
