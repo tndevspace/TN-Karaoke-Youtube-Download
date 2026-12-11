@@ -1415,8 +1415,9 @@
         return;
       }
       const platforms = [
-        ['facebook', '📘 Facebook'],
-        ['line', '💬 LINE'],
+        ['facebook', '📘 เพจ Facebook'],
+        ['facebook_group', '👥 กลุ่ม Facebook'],
+        ['line', '💬 LINE OA / กลุ่ม LINE'],
         ['tiktok', '🎵 TikTok'],
         ['youtube', '▶️ YouTube'],
         ['instagram', '📸 Instagram'],
@@ -1985,8 +1986,16 @@
 
       for (let i = 0; i < (configData.socialLinks?.items || []).length; i++) {
         const s = configData.socialLinks.items[i];
-        if (safeHttpUrl(s.url) === null) {
+        const trimmedUrl = String(s.url || '').trim();
+        if (!trimmedUrl && s.enabled === false) continue;
+        if (trimmedUrl && safeHttpUrl(trimmedUrl) === null) {
           showToast(`❌ ลิงก์โซเชียล #${i + 1} ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)`, true);
+          btn.disabled = false;
+          btn.textContent = '💾 บันทึกและอัปเดตทันที';
+          return;
+        }
+        if (!trimmedUrl && s.enabled !== false) {
+          showToast(`❌ กรุณาใส่ลิงก์โซเชียล #${i + 1} หรือปิดสวิตช์ซ่อนไว้ก่อนครับ`, true);
           btn.disabled = false;
           btn.textContent = '💾 บันทึกและอัปเดตทันที';
           return;
