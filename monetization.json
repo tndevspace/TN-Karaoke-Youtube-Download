@@ -24,7 +24,7 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "1.6.9",
+    "latestVersion": "1.7.0",
     "releaseNotes": "เพิ่มระบบ 2 ภาษา (TH/EN), ขอเพลงผ่านมือถือ QR Code, หน้าปัดไฟ EQ 6 สไตล์, ระบบ Auto-Update และเสริมความปลอดภัย",
     "forceUpdate": false,
     "winSetupUrl": "",
