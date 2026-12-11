@@ -41,6 +41,7 @@
       "priceRange": "฿690 - ฿1,890",
       "shopeeUrl": "https://s.shopee.co.th/1W1QIvqUxh",
       "lazadaUrl": "https://s.lazada.co.th/s.05TjJF?t=p-i4ckULR-sNIU0VB",
+      "tiktokUrl": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
       "imageUrl": "https://karaoke.melodae.com/products/mic-wireless-dual.jpg"
     },
     {
@@ -52,6 +53,7 @@
       "priceRange": "฿450 - ฿1,590",
       "shopeeUrl": "https://s.shopee.co.th/6AnFtsfLcF",
       "lazadaUrl": "https://s.lazada.co.th/s.05TOP9?t=p-iHd00UH-s2Eml8tA",
+      "tiktokUrl": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
       "imageUrl": "https://karaoke.melodae.com/products/mixer-soundcard-v8.jpg"
     },
     {
@@ -63,6 +65,7 @@
       "priceRange": "฿1,290 - ฿9,900",
       "shopeeUrl": "https://s.shopee.co.th/9zzyT7TbgD",
       "lazadaUrl": "https://s.lazada.co.th/s.05TOEp?t=p-iHmH3gX-s2FLkFn5",
+      "tiktokUrl": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
       "imageUrl": "https://karaoke.melodae.com/products/party-speaker.jpg"
     },
     {
@@ -74,6 +77,7 @@
       "priceRange": "฿129 - ฿490",
       "shopeeUrl": "https://s.shopee.co.th/6q2whkw3W5",
       "lazadaUrl": "https://s.lazada.co.th/s.05TmFz?t=p-i4QrbOA-sI58K6N",
+      "tiktokUrl": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
       "imageUrl": "https://karaoke.melodae.com/products/disco-party-light.jpg"
     },
     {
@@ -85,6 +89,7 @@
       "priceRange": "฿99 - ฿299",
       "shopeeUrl": "https://s.shopee.co.th/LpSxtqk2Q",
       "lazadaUrl": "https://s.lazada.co.th/s.05TmBf?t=p-i2jPl0f-sG35MDS",
+      "tiktokUrl": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
       "imageUrl": "https://karaoke.melodae.com/products/hdmi-cable-4k.jpg"
     },
     {
@@ -96,6 +101,7 @@
       "priceRange": "฿199 - ฿490",
       "shopeeUrl": "https://s.shopee.co.th/5VXZ7TV3Ji",
       "lazadaUrl": "https://s.lazada.co.th/s.05TNc2?t=p-i5OkfD6-sQ1YeqJ",
+      "tiktokUrl": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
       "imageUrl": "https://karaoke.melodae.com/products/mic-stand.jpg"
     }
   ],
@@ -179,6 +185,13 @@
         "platform": "youtube",
         "label": "TN Music Station",
         "url": "https://www.youtube.com/@TNMusicStation",
+        "enabled": true
+      },
+      {
+        "id": "soc_tiktok1",
+        "platform": "tiktok",
+        "label": "TikTok @hubbymarket",
+        "url": "https://www.tiktok.com/@hubbymarket?_r=1&_t=ZS-9C81n7FnEZD",
         "enabled": true
       }
     ]
