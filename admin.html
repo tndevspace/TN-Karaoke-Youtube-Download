@@ -1254,6 +1254,10 @@
             <input class="input" value="${esc(ch.name)}" placeholder="ชื่อช่อง (เช่น TN My Melody)" onchange="updateChan(${idx}, 'name', this.value)" />
             <input class="input" value="${esc(ch.url)}" placeholder="ลิงก์ช่อง YouTube (เช่น https://www.youtube.com/@TNMyMelody)" onchange="updateChan(${idx}, 'url', this.value)" />
           </div>
+          <div class="flex items-center gap-2.5">
+            ${ch.logoUrl ? `<img src="${esc(ch.logoUrl)}" alt="" class="w-9 h-9 rounded-full object-cover ring-1 ring-amber-400/50 shrink-0 bg-slate-900" />` : `<div class="w-9 h-9 rounded-full bg-slate-900 border border-slate-700 flex items-center justify-center text-sm shrink-0">🎵</div>`}
+            <input class="input flex-1" value="${esc(ch.logoUrl || '')}" placeholder="ลิงก์รูปโลโก้ช่อง (URL รูปภาพ เช่น https://yt3.googleusercontent.com/...)" onchange="updateChan(${idx}, 'logoUrl', this.value); renderChannels();" />
+          </div>
           <div>
             <input class="input" value="${esc(ch.description || '')}" placeholder="คำอธิบายสั้นๆ (แสดงบนหน้าเว็บ เช่น รวมเพลงเพราะ ฟังสบาย ปาร์ตี้แดนซ์)" onchange="updateChan(${idx}, 'description', this.value)" />
           </div>
@@ -1282,6 +1286,7 @@
         id: 'ch_' + Date.now(),
         name: 'ชื่อช่องเพลงใหม่',
         url: 'https://www.youtube.com/@',
+        logoUrl: '',
         description: 'รวมเพลงเพราะ คาราโอเกะมันส์ๆ',
         enabled: true,
       });
@@ -1951,6 +1956,7 @@
           id: ch.id || 'ch_' + idx,
           name: String(ch.name || '').trim() || `Channel ${idx + 1}`,
           url: String(ch.url || '').trim(),
+          logoUrl: String(ch.logoUrl || '').trim(),
           description: String(ch.description || '').trim(),
           enabled: ch.enabled !== false,
         })),
