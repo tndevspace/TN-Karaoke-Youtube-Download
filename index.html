@@ -39,6 +39,8 @@
     };
   </script>
   <style>
+    html, body { overflow-x: clip; max-width: 100%; }
+    img, svg, video { max-width: 100%; }
     :root {
       --gold-1: #fef08a;
       --gold-2: #d4af37;
@@ -166,17 +168,17 @@
 
   <!-- Luxury Top Navigation -->
   <header class="sticky top-0 z-40 border-b border-amber-500/20 bg-[#07060d]/95 backdrop-blur-xl">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-2.5 shrink-0">
-        <img src="./logo.png" alt="TN Karaoke KTV" class="w-9 h-9 rounded-xl ring-1 ring-amber-400/40 shadow-lg shadow-amber-500/15 shrink-0" />
-        <div class="whitespace-nowrap">
-          <div class="font-extrabold text-sm sm:text-base text-white flex items-center gap-1.5 leading-none">
-            <span>TN Karaoke KTV</span>
-            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/35">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
+        <img src="./logo.png" alt="TN Karaoke KTV" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl ring-1 ring-amber-400/40 shadow-lg shadow-amber-500/15 shrink-0" />
+        <div class="min-w-0">
+          <div class="font-extrabold text-xs sm:text-base text-white flex items-center gap-1.5 leading-none truncate">
+            <span class="truncate">TN Karaoke KTV</span>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-extrabold tracking-widest uppercase bg-amber-400/15 text-amber-300 border border-amber-400/35 shrink-0">
               VIP
             </span>
           </div>
-          <div class="text-[10px] text-amber-200/60 mt-0.5 leading-none">Luxury Home Karaoke</div>
+          <div class="hidden sm:block text-[10px] text-amber-200/60 mt-0.5 leading-none">Luxury Home Karaoke</div>
         </div>
       </a>
 
@@ -189,13 +191,13 @@
         <a href="#support" data-i18n="navSupport" class="hover:text-amber-300 transition">สนับสนุน</a>
       </nav>
 
-      <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
         <!-- Dynamic Top-Bar Social Media Dropdown (Controlled from Admin Panel) -->
         <div id="navSocialWrap" class="hidden relative">
           <button
             type="button"
             onclick="toggleNavSocialMenu(event)"
-            class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition"
+            class="px-2 sm:px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition"
           >
             <span>📱</span>
             <span data-i18n="navSocialBtn" class="hidden sm:inline">ติดตามโซเชียล</span>
@@ -203,7 +205,7 @@
           </button>
           <div
             id="navSocialDropdown"
-            class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-[#0e0c18]/95 backdrop-blur-xl border border-amber-400/30 shadow-2xl p-2 z-50 space-y-1"
+            class="hidden absolute right-0 mt-2 w-56 sm:w-60 max-w-[85vw] rounded-2xl bg-[#0e0c18]/95 backdrop-blur-xl border border-amber-400/30 shadow-2xl p-2 z-50 space-y-1"
           >
             <div data-i18n="navSocialMenuTitle" class="px-2.5 py-1 text-[10px] font-extrabold text-amber-300/90 uppercase tracking-wider border-b border-amber-400/15 mb-1">
               🌐 ติดตามข่าวสาร &amp; ชุมชน
@@ -214,14 +216,14 @@
         <button
           id="langToggleBtn"
           onclick="toggleSiteLang()"
-          class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/25 text-amber-100 text-xs font-bold cursor-pointer transition"
+          class="px-2 sm:px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/25 text-amber-100 text-[11px] sm:text-xs font-bold cursor-pointer transition"
         >
-          🌐 TH/EN
+          EN
         </button>
         <a
           href="#support"
           data-i18n="navCoffeeBtn"
-          class="px-3.5 py-1.5 rounded-xl ktv-gold-btn text-xs font-extrabold transition"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-xl ktv-gold-btn text-[11px] sm:text-xs font-extrabold transition"
         >
           ☕ เลี้ยงกาแฟ
         </a>
@@ -533,7 +535,7 @@
               🍎 วิธีเปิดบน Mac ครั้งแรก (ลากแอปใส่ Applications แล้วเปิด Terminal วางคำสั่งนี้ 1 ครั้ง):
             </p>
             <div class="flex items-center gap-2 p-2 rounded-lg bg-black/70 border border-slate-700/80 font-mono text-[11px] text-emerald-300">
-              <code class="flex-1 overflow-x-auto whitespace-nowrap">xattr -cr &quot;/Applications/TN Karaoke KTV.app&quot;</code>
+              <code class="flex-1 min-w-0 overflow-x-auto whitespace-nowrap">xattr -cr &quot;/Applications/TN Karaoke KTV.app&quot;</code>
               <button
                 type="button"
                 onclick="navigator.clipboard.writeText('xattr -cr &quot;/Applications/TN Karaoke KTV.app&quot;'); this.textContent='คัดลอกแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอก',1800);"
@@ -771,7 +773,7 @@
             <li>
               <strong>สำคัญ (สำหรับ Mac ชิป M1–M4):</strong> หากเปิดครั้งแรกขึ้นแจ้งเตือน <em>&quot;is damaged and can&apos;t be opened&quot;</em> (เกิดจาก macOS Gatekeeper สำหรับแอปแจกฟรี) ให้เปิดแอป <strong>Terminal</strong> แล้ววางคำสั่งนี้กด Enter ครั้งเดียว:
               <div class="mt-2 flex items-center gap-2 p-2.5 rounded-xl bg-slate-950 border border-amber-400/30 font-mono text-xs text-amber-200">
-                <code class="flex-1 overflow-x-auto">xattr -cr &quot;/Applications/TN Karaoke KTV.app&quot;</code>
+                <code class="flex-1 min-w-0 overflow-x-auto">xattr -cr &quot;/Applications/TN Karaoke KTV.app&quot;</code>
                 <button
                   type="button"
                   onclick="navigator.clipboard.writeText('xattr -cr &quot;/Applications/TN Karaoke KTV.app&quot;'); this.textContent='คัดลอกแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอก',1800);"
@@ -1662,7 +1664,7 @@
         if (dict[key]) el.textContent = dict[key];
       });
       const btn = document.getElementById('langToggleBtn');
-      if (btn) btn.textContent = lang === 'th' ? '🌐 TH → EN' : '🌐 EN → TH';
+      if (btn) btn.textContent = lang === 'th' ? 'EN' : 'ไทย';
     }
     function toggleSiteLang() {
       applySiteLang(currentSiteLang === 'th' ? 'en' : 'th');
