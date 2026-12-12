@@ -25,6 +25,9 @@
       <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
         ✅ เข้าสู่ระบบสำเร็จแล้ว! (<span id="userLabel"></span>)
       </div>
+      <div id="handoffNote" class="hidden p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/30 text-[11px] text-cyan-100 font-bold">
+        🔄 แอปจะเข้าสู่ระบบให้อัตโนมัติภายในไม่กี่วินาที — ปิดหน้านี้แล้วกลับไปที่แอปได้เลย
+      </div>
       <a
         id="openAppBtn"
         href="#"
@@ -71,6 +74,9 @@
     const API_BASE = 'https://telemetry.melodae.com';
     const params = new URLSearchParams(window.location.search);
     const platform = params.get('platform') || 'desktop';
+    // Random id from the desktop app: the app polls the server with it, so sign-in completes
+    // even if the browser never hands the tnkaraoke:// link back to the app.
+    const handoff = /^[a-f0-9]{32,64}$/.test(params.get('handoff') || '') ? params.get('handoff') : '';
 
     function showError(msg) {
       document.getElementById('loadingBox').classList.add('hidden');
@@ -87,7 +93,7 @@
         const res = await fetch(API_BASE + '/api/auth/google', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential: resp.credential, platform }),
+          body: JSON.stringify({ credential: resp.credential, platform, handoff }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ');
@@ -101,6 +107,9 @@
         document.getElementById('tokenInput').value = data.token;
         document.getElementById('successBox').classList.remove('hidden');
 
+        if (handoff) {
+          document.getElementById('handoffNote').classList.remove('hidden');
+        }
         // Auto-open back into Desktop or Android app
         setTimeout(() => { window.location.href = deepLink; }, 400);
       } catch (err) {
