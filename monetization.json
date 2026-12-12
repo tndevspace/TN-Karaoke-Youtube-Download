@@ -40,8 +40,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "1.8.2",
-    "releaseNotes": "เพิ่มปุ่มลัด เพจ FB และ LINE OpenChat ในโปรแกรมคอม (ข้างปุ่มหน้าเว็บ) พร้อมสวิตช์เปิด-ปิดการแสดงปุ่มต่างๆ บนหน้าเว็บและแอปผ่านหน้า Admin",
+    "latestVersion": "1.8.3",
+    "releaseNotes": "แก้ไขไอคอนแอป Windows (.exe / Desktop / Taskbar) ให้เป็นโลโก้ไมค์ทองคำตัวใหม่สมบูรณ์ และรีเฟรชไอคอนแคชอัตโนมัติหลังติดตั้ง",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
