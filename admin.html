@@ -308,7 +308,7 @@
           </div>
           <div class="card p-5 sm:p-6">
             <h3 class="text-sm font-extrabold text-white">เครื่องที่ออนไลน์ตอนนี้</h3>
-            <p class="text-xs text-slate-400 mt-0.5 mb-4">ส่งสัญญาณภายใน 3 นาทีล่าสุด</p>
+            <p class="text-xs text-slate-400 mt-0.5 mb-4">ส่งสัญญาณภายใน 3 นาทีล่าสุด • ตำแหน่งเมืองเป็นค่าประมาณจาก IP เครือข่าย</p>
             <div id="onlineList" class="space-y-2 max-h-[28rem] overflow-y-auto"></div>
           </div>
         </div>
@@ -2530,6 +2530,12 @@
         : '<li class="text-xs text-slate-500">ยังไม่มีสถิติเพลง</li>';
 
       const online = stats.onlineDevices || [];
+      // Location is Cloudflare's IP geolocation: the country is reliable, the city often is not
+      // (Thai ISPs route through exchanges in other provinces), so the city is shown as approximate.
+      const countryName = (code) => {
+        if (!code) return '';
+        try { return new Intl.DisplayNames(['th'], { type: 'region' }).of(code) || code; } catch { return code; }
+      };
       const onlineEl = document.getElementById('onlineList');
       // only scroll when there is a list; an empty overflow box can show a stray scrollbar
       onlineEl.classList.toggle('overflow-y-auto', online.length > 0);
@@ -2541,10 +2547,10 @@
           <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-100">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">📍 ${esc([d.city, d.country].filter(Boolean).join(', ') || 'ไม่ทราบตำแหน่ง')} • ${esc(relTime(d.lastSeen))}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500" title="เดาจาก IP ของผู้ให้บริการอินเทอร์เน็ต อาจคลาดเคลื่อนหลายร้อยกิโลเมตร">(ประมาณ ${esc(d.city)})</span>` : ''} • ${esc(relTime(d.lastSeen))}</div>
               <div class="text-[11px] text-slate-300 mt-0.5 truncate">🎵 ${esc(d.currentSong || 'ยังไม่ได้เปิดเพลง')}</div>
             </div>
-            ${d.googleMapsUrl ? `<a href="${esc(d.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-300 hover:text-sky-200 underline shrink-0">แผนที่ ↗</a>` : ''}
+            ${d.googleMapsUrl ? `<a href="${esc(d.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" title="จุดโดยประมาณจาก IP ไม่ใช่ GPS" class="text-[11px] text-sky-300 hover:text-sky-200 underline shrink-0">แผนที่ (ประมาณ) ↗</a>` : ''}
           </div>`
             )
             .join('')
