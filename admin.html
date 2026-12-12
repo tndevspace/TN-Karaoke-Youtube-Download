@@ -2445,7 +2445,7 @@
         ? `วันนี้ ${esc(d.usageDay === todayKey && (d.online || Number(d.usageTodayMs) > 0) ? fmtDuration(d.usageTodayMs) : 'ยังไม่ได้ใช้')} • รวม ${esc(fmtDuration(d.usageTotalMs))} • ${fmtN(d.sessionCount || 1)} ครั้ง`
         : '';
       const head = `<div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-bold text-slate-100 truncate">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span></div>
+          <div class="text-xs font-bold text-slate-100 truncate">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span>${d.userName ? ` <span class="font-semibold text-sky-300" title="${esc(d.userEmail || '')}">👤 ${esc(d.userName)}</span>` : ''}</div>
           <div class="text-[10px] text-slate-400 shrink-0">${place}</div>
         </div>`;
       if (d.online) {
@@ -2712,6 +2712,22 @@
       document.getElementById('visitsTableBtn').textContent = showTable ? 'ดูเป็นกราฟ' : 'ดูเป็นตาราง';
     }
 
+    // Online = one of the member's apps sent a heartbeat in the last 3 minutes (apps v1.9.2+ report who is signed in).
+    function memberPresence(u) {
+      if (u.online) {
+        const since = Number(u.session_start_ms) ? ` • ใช้มาแล้ว ${esc(fmtDuration(Date.now() - Number(u.session_start_ms)))}` : '';
+        return `<div class="whitespace-nowrap"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-bold"><span class="w-1.5 h-1.5 rounded-full" style="background:#0aac23"></span>ออนไลน์</span></div>
+          <div class="text-[10px] text-slate-400 mt-0.5 whitespace-nowrap">${esc(u.device || '')}${since}</div>
+          ${u.current_song ? `<div class="text-[10px] text-slate-300 mt-0.5 max-w-[220px] truncate" title="${esc(u.current_song)}">🎵 ${esc(u.current_song)}</div>` : ''}`;
+      }
+      if (Number(u.last_seen_ms)) {
+        return `<div class="text-slate-300 whitespace-nowrap">ใช้ล่าสุด <strong class="text-slate-100">${esc(relTime(new Date(Number(u.last_seen_ms)).toISOString()))}</strong></div>
+          <div class="text-[10px] text-slate-500 mt-0.5 whitespace-nowrap">${esc(fmtClock(Number(u.last_seen_ms)))} • ${esc(u.device || '')}</div>`;
+      }
+      return `<div class="text-slate-400 whitespace-nowrap">เข้าสู่ระบบล่าสุด ${esc(relTime(u.last_login_at))}</div>
+        <div class="text-[10px] text-slate-500 mt-0.5">ยังไม่มีข้อมูลการใช้งาน (แอปเวอร์ชันเก่า)</div>`;
+    }
+
     function renderMembersTable() {
       const el = document.getElementById('membersTable');
       const q = (document.getElementById('memberSearch')?.value || '').trim().toLowerCase();
@@ -2733,7 +2749,7 @@
               <th class="py-2 px-2 font-semibold">สถานะ</th>
               <th class="py-2 px-2 font-semibold">ซิงก์คลาวด์</th>
               <th class="py-2 px-2 font-semibold">สมัครเมื่อ</th>
-              <th class="py-2 px-2 font-semibold">ใช้งานล่าสุด</th>
+              <th class="py-2 px-2 font-semibold">ออนไลน์ / ใช้งานล่าสุด</th>
               <th class="py-2 px-2"></th>
             </tr>
           </thead>
@@ -2746,7 +2762,7 @@
                 <td class="py-2 px-2">${isVip ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 font-bold whitespace-nowrap">💎 VIP</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Free</span>'}</td>
                 <td class="py-2 px-2 text-slate-300 whitespace-nowrap">${Number(u.pl_bytes) > 4 ? '✓ มีเพลย์ลิสต์' : '—'}</td>
                 <td class="py-2 px-2 text-slate-400 whitespace-nowrap">${esc(relTime(u.created_at))}</td>
-                <td class="py-2 px-2 text-slate-400 whitespace-nowrap">${esc(relTime(u.last_login_at))}</td>
+                <td class="py-2 px-2">${memberPresence(u)}</td>
                 <td class="py-2 px-2 text-right"><button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
               </tr>`;
             })
