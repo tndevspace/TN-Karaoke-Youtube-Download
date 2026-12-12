@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev; object-src 'none'; base-uri 'self';"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev; object-src 'none'; base-uri 'self';"
   />
   <meta name="referrer" content="no-referrer" />
   <title>Admin Panel — TN Karaoke KTV</title>
@@ -57,28 +57,47 @@
         </div>
       </div>
 
-      <form onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">
-            GitHub Personal Access Token (PAT)
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-4" autocomplete="on">
+        <div id="loginFields" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="adminUserInput">ชื่อผู้ใช้ Admin</label>
+            <input id="adminUserInput" type="text" autocomplete="username" placeholder="ชื่อผู้ใช้" class="input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="adminPassInput">รหัสผ่าน</label>
+            <input id="adminPassInput" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" class="input" />
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="rememberLogin" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500" />
+            <span>จำการเข้าสู่ระบบบนเครื่องนี้ 30 วัน (ไม่ต้องใส่รหัสซ้ำ)</span>
           </label>
-          <input
-            id="tokenInput"
-            type="password"
-            required
-            placeholder="github_pat_... หรือ ghp_..."
-            class="input font-mono"
-          />
-          <p class="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
-            ใช้ Token ที่มีสิทธิ์ <strong>Contents: Read and write</strong> บน Repo
-            <code>TN-Karaoke-Youtube-Download</code> เท่านั้น (ปลอดภัย ไม่เก็บไว้ในโค้ดสาธารณะ)
-          </p>
         </div>
 
-        <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-          <input id="rememberToken" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500" />
-          <span>จำ Token ชั่วคราวเฉพาะแท็บนี้ (ล้างอัตโนมัติเมื่อปิดหน้าต่าง / ไม่ใช้งาน 15 นาที)</span>
-        </label>
+        <!-- Forgot password: recovery key -> new password -->
+        <div id="forgotFields" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-100 leading-relaxed">
+            🔑 ใส่ <strong>รหัสกู้คืน (Recovery Key)</strong> ที่ได้ตอนตั้งค่าระบบ แล้วตั้งรหัสผ่านใหม่ — ทุกเครื่องที่ล็อกอินค้างไว้จะถูกออกจากระบบ
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="recoveryKeyInput">รหัสกู้คืน</label>
+            <input id="recoveryKeyInput" type="text" autocomplete="off" spellcheck="false" placeholder="TNRK-XXXX-XXXX-XXXX-XXXX-XXXX" class="input font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="resetUserInput">ชื่อผู้ใช้ใหม่ <span class="font-normal text-slate-500">(เว้นว่าง = ใช้ชื่อเดิม)</span></label>
+            <input id="resetUserInput" type="text" autocomplete="username" placeholder="ชื่อผู้ใช้" class="input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="resetPassInput">รหัสผ่านใหม่</label>
+            <input id="resetPassInput" type="password" autocomplete="new-password" placeholder="อย่างน้อย 10 ตัว มีตัวอักษรและตัวเลข" class="input" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" for="resetPass2Input">ยืนยันรหัสผ่านใหม่</label>
+            <input id="resetPass2Input" type="password" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง" class="input" />
+          </div>
+        </div>
+
+        <div id="turnstileBox" class="hidden min-h-[65px]"></div>
 
         <div id="loginError" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200"></div>
 
@@ -89,21 +108,55 @@
         >
           🔐 เข้าสู่ระบบ Admin
         </button>
+        <div class="text-center">
+          <button id="forgotToggle" type="button" onclick="toggleForgotMode()" class="text-xs text-fuchsia-300 hover:text-fuchsia-200 underline cursor-pointer">
+            ลืมรหัสผ่าน?
+          </button>
+        </div>
       </form>
 
-      <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-400 space-y-1.5">
-        <div class="font-bold text-amber-300">วิธีสร้าง Token ใน 30 วินาที:</div>
-        <ol class="list-decimal list-inside space-y-1">
-          <li>ไปที่ <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" class="text-cyan-400 underline">GitHub Fine-grained Token</a></li>
-          <li>เลือก Repository: <strong>Only select repositories → TN-Karaoke-Youtube-Download</strong></li>
-          <li>ตรง Permissions → <strong>Contents: Read and write</strong> → กด Generate แล้วนำมาวางด้านบน</li>
-        </ol>
+      <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+        🛡️ ใส่รหัสผิด 5 ครั้งจะถูกล็อก 15 นาที • ใช้เครื่องสาธารณะให้เอาเครื่องหมาย "จำการเข้าสู่ระบบ" ออก และกดออกจากระบบทุกครั้ง
       </div>
 
       <div class="text-center">
         <a href="./index.html" class="text-xs text-slate-400 hover:text-white underline">← กลับไปหน้าเว็บดาวน์โหลด</a>
       </div>
     </div>
+  </div>
+
+  <!-- Change username / password -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) closeAccountModal()">
+    <form onsubmit="handleChangePassword(event)" class="w-full max-w-md card p-6 space-y-4 shadow-2xl" autocomplete="on">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-white">🔑 บัญชี Admin</h2>
+          <p class="text-xs text-slate-400 mt-0.5">เปลี่ยนชื่อผู้ใช้หรือรหัสผ่าน — เครื่องอื่นที่ล็อกอินค้างไว้จะถูกออกจากระบบ</p>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer" aria-label="ปิด">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1.5" for="acctUserInput">ชื่อผู้ใช้</label>
+        <input id="acctUserInput" type="text" autocomplete="username" class="input" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1.5" for="acctCurrentPass">รหัสผ่านปัจจุบัน</label>
+        <input id="acctCurrentPass" type="password" autocomplete="current-password" class="input" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1.5" for="acctNewPass">รหัสผ่านใหม่</label>
+        <input id="acctNewPass" type="password" autocomplete="new-password" placeholder="อย่างน้อย 10 ตัว มีตัวอักษรและตัวเลข" class="input" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-300 mb-1.5" for="acctNewPass2">ยืนยันรหัสผ่านใหม่</label>
+        <input id="acctNewPass2" type="password" autocomplete="new-password" class="input" />
+      </div>
+      <div id="acctError" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200"></div>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeAccountModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">ยกเลิก</button>
+        <button id="acctSaveBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:brightness-110 text-white text-xs font-extrabold cursor-pointer">บันทึก</button>
+      </div>
+    </form>
   </div>
 
   <!-- Admin Dashboard -->
@@ -149,6 +202,13 @@
             💾 บันทึกและอัปเดตทันที
           </button>
           <button
+            onclick="openAccountModal()"
+            title="เปลี่ยนชื่อผู้ใช้ / รหัสผ่าน"
+            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer shrink-0"
+          >
+            🔑 <span class="hidden sm:inline">บัญชี</span>
+          </button>
+          <button
             onclick="handleLogout()"
             class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/30 text-xs font-bold transition cursor-pointer shrink-0"
           >
@@ -162,7 +222,10 @@
     <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 flex-1">
       <!-- Responsive Mobile-Friendly Tabs (2-col grid on phones, flex-wrap on desktop) -->
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-        <button data-tab="control" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-fuchsia-600 text-white cursor-pointer text-left sm:text-center truncate">
+        <button data-tab="stats" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-fuchsia-600 text-white cursor-pointer text-left sm:text-center truncate">
+          📊 สถิติ
+        </button>
+        <button data-tab="control" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🚦 ควบคุมเว็บ & ระบบ
         </button>
         <button data-tab="downloads" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
@@ -181,12 +244,156 @@
           📢 Pop-Up ข่าว (<span id="campCount">0</span>)
         </button>
         <button data-tab="trending" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
-          🔥 เพลงฮิต & 📡 ออนไลน์ (<span id="trendCount">0</span>)
+          🔥 เพลงฮิต (<span id="trendCount">0</span>)
         </button>
       </div>
 
+      <!-- TAB 0: Statistics dashboard -->
+      <section id="panel-stats" class="admin-panel space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">ภาพรวมสถิติ</h2>
+            <p id="statsUpdatedAt" class="text-xs text-slate-400 mt-0.5">กำลังโหลดข้อมูล…</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="statsAutoRefresh" type="checkbox" checked class="w-4 h-4 accent-sky-500" />
+              รีเฟรชอัตโนมัติทุก 1 นาที
+            </label>
+            <button
+              type="button"
+              id="statsRefreshBtn"
+              onclick="loadStatsDashboard()"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-bold cursor-pointer transition"
+            >
+              ↻ รีเฟรช
+            </button>
+          </div>
+        </div>
+
+        <div id="statsError" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs text-rose-200"></div>
+
+        <div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+        <div class="card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">ผู้เข้าชมหน้าเว็บ — 30 วันล่าสุด</h3>
+              <p id="visitsSummary" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="toggleVisitsTable()" id="visitsTableBtn" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">ดูเป็นตาราง</button>
+          </div>
+          <div id="visitsChart" class="relative"></div>
+          <div id="visitsTable" class="hidden overflow-x-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card p-5 sm:p-6">
+            <h3 class="text-sm font-extrabold text-white">แพลตฟอร์มที่ใช้งาน</h3>
+            <p id="platformNote" class="text-xs text-slate-400 mt-0.5 mb-4"></p>
+            <div id="platformBars" class="space-y-3"></div>
+          </div>
+          <div class="card p-5 sm:p-6">
+            <h3 class="text-sm font-extrabold text-white">เวอร์ชันแอปที่ใช้งาน</h3>
+            <p id="versionNote" class="text-xs text-slate-400 mt-0.5 mb-4"></p>
+            <div id="versionBars" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card p-5 sm:p-6">
+            <h3 class="text-sm font-extrabold text-white">10 อันดับเพลงที่เปิดร้องมากที่สุด</h3>
+            <p class="text-xs text-slate-400 mt-0.5 mb-4">ยอดสะสมจากทุกแพลตฟอร์ม</p>
+            <ol id="topSongsList" class="space-y-2.5"></ol>
+          </div>
+          <div class="card p-5 sm:p-6">
+            <h3 class="text-sm font-extrabold text-white">เครื่องที่ออนไลน์ตอนนี้</h3>
+            <p class="text-xs text-slate-400 mt-0.5 mb-4">ส่งสัญญาณภายใน 3 นาทีล่าสุด</p>
+            <div id="onlineList" class="space-y-2 max-h-[28rem] overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">สมาชิก</h3>
+              <p id="membersSummary" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <input id="memberSearch" type="search" oninput="renderMembersTable()" placeholder="ค้นหาชื่อหรืออีเมล" class="input max-w-xs text-xs" />
+          </div>
+          <div id="membersTable" class="overflow-x-auto"></div>
+        </div>
+
+        <details class="card p-5 sm:p-6">
+          <summary class="cursor-pointer text-sm font-extrabold text-white select-none">ข้อมูลที่ระบบจัดเก็บ &amp; PDPA</summary>
+          <div class="mt-4 space-y-4">
+          <!-- Static Schema / Data Inventory Table -->
+          <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-900/80 text-slate-300">
+                  <th class="py-2.5 px-3 font-bold">หมวดข้อมูล</th>
+                  <th class="py-2.5 px-3 font-bold">ข้อมูลที่เก็บจริง</th>
+                  <th class="py-2.5 px-3 font-bold">แหล่งจัดเก็บ</th>
+                  <th class="py-2.5 px-3 font-bold">นำไปต่อยอด</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70 text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-emerald-300 whitespace-nowrap">📡 อุปกรณ์ออนไลน์สด</td>
+                  <td class="py-2.5 px-3 text-slate-400">Device ID แบบสุ่ม (ไม่ระบุตัวตน), ระบบปฏิบัติการ (Windows/macOS/Android), เวอร์ชันแอป, ชื่อเพลงที่กำลังเปิด, เมือง/ประเทศโดยประมาณ, เวลาออนไลน์ล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">ดูยอดผู้ใช้งานพร้อมกันสดๆ + สัดส่วน OS/เวอร์ชัน</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-amber-300 whitespace-nowrap">🔥 สถิติเพลงที่เปิดร้อง</td>
+                  <td class="py-2.5 px-3 text-slate-400">YouTube Video ID, ชื่อเพลง, ช่อง/ศิลปิน, จำนวนครั้งที่เปิดร้องสะสม, เวลาร้องล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">Cloudflare KV</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">สร้างชาร์ต TOP HOT หน้าเว็บ + แถบเพลงฮิตวิ่งในแอป</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-sky-300 whitespace-nowrap">🌐 ผู้เข้าชมหน้าเว็บ</td>
+                  <td class="py-2.5 px-3 text-slate-400">ยอดเข้าชมรายวัน + จำนวนคนไม่ซ้ำ (นับจาก hash ของ IP+เบราว์เซอร์+วันที่ ไม่เก็บ IP จริง ลบทิ้งภายใน 3 วัน)</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">ตัวนับผู้เข้าชมหน้าเว็บ + กราฟ 30 วันในหน้าสถิติ</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-cyan-300 whitespace-nowrap">👤 บัญชีสมาชิก</td>
+                  <td class="py-2.5 px-3 text-slate-400">User ID, อีเมล, ชื่อที่แสดง, รูปโปรไฟล์, ช่องทางล็อกอิน (Google / Email), รหัสผ่านแบบ Hash PBKDF2, ระดับสิทธิ์ (Free / VIP), วันสมัคร, ล็อกอินล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">ปลดล็อคฟีเจอร์สมาชิก (EQ, ไมค์สด, QR, AI เนียน, ฟังต้นฉบับ) &amp; อัปเกรด VIP</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-fuchsia-300 whitespace-nowrap">☁️ เพลย์ลิสต์คลาวด์</td>
+                  <td class="py-2.5 px-3 text-slate-400">รายการเพลย์ลิสต์ที่ผู้ใช้บันทึก + หมวดหมู่เพลง (JSON) + เวลาอัปเดตล่าสุด</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">ซิงก์เพลย์ลิสต์ข้ามเครื่อง Windows / macOS / Android</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-sky-300 whitespace-nowrap">🔐 Session ล็อกอิน</td>
+                  <td class="py-2.5 px-3 text-slate-400">Session Token, User ID, แพลตฟอร์ม, วันหมดอายุ (90 วัน) + แคชในเครื่อง (<code class="text-sky-300">auth-session.json</code> / <code class="text-sky-300">SharedPreferences</code>)</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">D1 + Local</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">จำการล็อกอินข้ามการอัปเดตเวอร์ชัน ไม่ต้องล็อกอินซ้ำ</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-rose-300 whitespace-nowrap">🛠️ สถานะระบบส่วนกลาง</td>
+                  <td class="py-2.5 px-3 text-slate-400">สถานะเปิด/ปิดปรับปรุงแยกแพลตฟอร์ม, เวลาเริ่ม-สิ้นสุด, รายชื่ออุปกรณ์แนะนำ, รายชื่อผู้สนับสนุน VIP</td>
+                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">KV + GitHub</span></td>
+                  <td class="py-2.5 px-3 text-slate-400">สั่งปิด/เปิดระบบได้ทันทีภายใน &lt;10 วินาทีทั่วทุกเครื่อง</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-200 leading-relaxed">
+            <strong>🛡️ ความปลอดภัย &amp; PDPA (สิ่งที่ระบบไม่เก็บ):</strong> ไม่เก็บบันทึกเสียงไมโครโฟน, ไม่เก็บประวัติการค้นหาส่วนตัว, ไม่เก็บไฟล์เสียง AI บนเซิร์ฟเวอร์ (รัน Local ในเครื่องผู้ใช้ 100%), และไม่เก็บข้อมูลบัตรเครดิต/บัญชีธนาคารของผู้ใช้
+          </div>
+          </div>
+        </details>
+      </section>
+
       <!-- TAB 1: Site Control & Maintenance -->
-      <section id="panel-control" class="admin-panel space-y-4">
+      <section id="panel-control" class="admin-panel hidden space-y-4">
         <div class="card p-5 sm:p-6 space-y-5">
           <h2 class="text-base font-extrabold text-white">🚦 สถานะการทำงานของเว็บไซต์และการดาวน์โหลด</h2>
 
@@ -721,148 +928,24 @@
           <div id="trendingList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Live Online Devices & Google Maps (Admin Only) -->
+        <!-- Telemetry collection settings (the dashboard itself lives in the 📊 สถิติ tab) -->
         <div class="card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white">📡 เช็กเครื่องที่กำลังออนไลน์ + พิกัด Google Maps (เฉพาะ Admin)</h2>
-              <p class="text-xs text-slate-400 mt-0.5">
-                ดูจำนวนเครื่องที่กำลังเปิดแอป, เพลงที่กำลังร้องอยู่, จังหวัด/เขตคร่าวๆ พร้อมปุ่มเปิด Google Maps (เปิด/ปิดระบบเก็บสถิติได้ตลอด)
-              </p>
-            </div>
-            <button
-              onclick="loadLiveTelemetryStats()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer transition"
-            >
-              🔄 รีเฟรชดูเครื่องออนไลน์ตอนนี้
-            </button>
+          <div>
+            <h2 class="text-base font-extrabold text-white">📡 ตั้งค่าการเก็บสถิติ</h2>
+            <p class="text-xs text-slate-400 mt-0.5">ดูตัวเลขทั้งหมดได้ที่แท็บ <strong>📊 สถิติ</strong></p>
           </div>
-
           <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
             <label class="flex items-center justify-between gap-4 cursor-pointer">
               <div>
-                <div class="text-sm font-bold text-emerald-300">📡 เปิดระบบเก็บสถิติออนไลน์ & เพลงที่ร้อง</div>
-                <div class="text-xs text-slate-400">
-                  เมื่อปิดสวิตช์นี้ แอปทั้งหมดจะหยุดส่งสัญญาณออนไลน์และสถิติเพลงทันที 100%
-                </div>
+                <div class="text-sm font-bold text-emerald-300">เปิดระบบเก็บสถิติออนไลน์ & เพลงที่ร้อง</div>
+                <div class="text-xs text-slate-400">เมื่อปิดสวิตช์นี้ แอปทั้งหมดจะหยุดส่งสัญญาณออนไลน์และสถิติเพลงทันที</div>
               </div>
               <input id="telEnabled" type="checkbox" class="w-5 h-5 accent-emerald-500 cursor-pointer shrink-0" />
             </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Cloudflare Worker API URL</label>
-                <input id="telEndpointUrl" type="url" class="input" placeholder="https://tn-karaoke-telemetry.xxxx.workers.dev" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">Admin Secret Key (เก็บใน session เท่านั้น)</label>
-                <input id="telAdminKey" type="password" class="input" placeholder="รหัสลับ Admin ที่ตั้งไว้บน Worker" />
-              </div>
+            <div class="pt-2 border-t border-slate-800/80">
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Cloudflare Worker API URL</label>
+              <input id="telEndpointUrl" type="url" class="input" placeholder="https://telemetry.melodae.com" />
             </div>
-          </div>
-
-          <div id="liveStatsBox" class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
-            กรอก Worker API URL และ Admin Secret Key แล้วกด <strong>🔄 รีเฟรชดูเครื่องออนไลน์ตอนนี้</strong> เพื่อดูสถานะสดครับ
-          </div>
-        </div>
-
-        <!-- Registered Members & VIP Tier Management (Cloudflare D1) -->
-        <div class="card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white">👥 สมาชิก & จัดการสิทธิ์ VIP (Cloudflare D1)</h2>
-              <p class="text-xs text-slate-400 mt-0.5">
-                ดูรายชื่อสมาชิกที่ลงทะเบียนซิงก์เพลย์ลิสต์ข้ามเครื่อง และกดอัปเกรด/ปรับสถานะ <strong>💎 VIP</strong> ได้ใน 1 คลิก
-              </p>
-            </div>
-            <button
-              onclick="loadAdminUsers()"
-              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition"
-            >
-              👥 โหลดรายชื่อสมาชิก
-            </button>
-          </div>
-
-          <div id="adminUsersBox" class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
-            กดปุ่ม <strong>👥 โหลดรายชื่อสมาชิก</strong> เพื่อดูรายชื่อสมาชิกและจัดการสิทธิ์ VIP (ใช้ Worker URL + Admin Secret Key เดียวกันด้านบน)
-          </div>
-        </div>
-
-        <!-- Complete Data Inventory & Live Analytics Insights -->
-        <div class="card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white">🗄️ คลังข้อมูลที่ระบบจัดเก็บทั้งหมด (Data Inventory &amp; Insights)</h2>
-              <p class="text-xs text-slate-400 mt-0.5">
-                ดูรายการข้อมูลทุกประเภทที่ TN Karaoke KTV จัดเก็บจริงบน Cloudflare D1 / KV พร้อมสรุปสถิติแยกตามระบบ เวอร์ชัน สมาชิก และเพลย์ลิสต์
-              </p>
-            </div>
-            <button
-              onclick="loadDataInventorySummary()"
-              class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:brightness-110 text-slate-950 text-xs font-extrabold cursor-pointer transition"
-            >
-              📊 โหลดสรุปคลังข้อมูลทั้งหมด
-            </button>
-          </div>
-
-          <!-- Live Aggregated KPIs -->
-          <div id="dataInsightsBox" class="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
-            กดปุ่ม <strong>📊 โหลดสรุปคลังข้อมูลทั้งหมด</strong> เพื่อดึงยอดจริงจาก Cloudflare D1 &amp; KV (ใช้ Worker URL + Admin Secret Key ด้านบน)
-          </div>
-
-          <!-- Static Schema / Data Inventory Table -->
-          <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950/60">
-            <table class="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr class="border-b border-slate-800 bg-slate-900/80 text-slate-300">
-                  <th class="py-2.5 px-3 font-bold">หมวดข้อมูล</th>
-                  <th class="py-2.5 px-3 font-bold">ข้อมูลที่เก็บจริง</th>
-                  <th class="py-2.5 px-3 font-bold">แหล่งจัดเก็บ</th>
-                  <th class="py-2.5 px-3 font-bold">นำไปต่อยอด</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70 text-slate-300">
-                <tr>
-                  <td class="py-2.5 px-3 font-bold text-emerald-300 whitespace-nowrap">📡 อุปกรณ์ออนไลน์สด</td>
-                  <td class="py-2.5 px-3 text-slate-400">Device ID แบบสุ่ม (ไม่ระบุตัวตน), ระบบปฏิบัติการ (Windows/macOS/Android), เวอร์ชันแอป, ชื่อเพลงที่กำลังเปิด, เวลาออนไลน์ล่าสุด</td>
-                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">Cloudflare KV</span></td>
-                  <td class="py-2.5 px-3 text-slate-400">ดูยอดผู้ใช้งานพร้อมกันสดๆ + สัดส่วน OS/เวอร์ชัน</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 px-3 font-bold text-amber-300 whitespace-nowrap">🔥 สถิติเพลงที่เปิดร้อง</td>
-                  <td class="py-2.5 px-3 text-slate-400">YouTube Video ID, ชื่อเพลง, ช่อง/ศิลปิน, จำนวนครั้งที่เปิดร้องสะสม, เวลาร้องล่าสุด</td>
-                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">Cloudflare KV</span></td>
-                  <td class="py-2.5 px-3 text-slate-400">สร้างชาร์ต TOP HOT หน้าเว็บ + แถบเพลงฮิตวิ่งในแอป</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 px-3 font-bold text-cyan-300 whitespace-nowrap">👤 บัญชีสมาชิก</td>
-                  <td class="py-2.5 px-3 text-slate-400">User ID, อีเมล, ชื่อที่แสดง, รูปโปรไฟล์, ช่องทางล็อกอิน (Google / Email), รหัสผ่านแบบ Hash PBKDF2, ระดับสิทธิ์ (Free / VIP), วันสมัคร, ล็อกอินล่าสุด</td>
-                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
-                  <td class="py-2.5 px-3 text-slate-400">ปลดล็อคฟีเจอร์สมาชิก (EQ, ไมค์สด, QR, AI เนียน, ฟังต้นฉบับ) &amp; อัปเกรด VIP</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 px-3 font-bold text-fuchsia-300 whitespace-nowrap">☁️ เพลย์ลิสต์คลาวด์</td>
-                  <td class="py-2.5 px-3 text-slate-400">รายการเพลย์ลิสต์ที่ผู้ใช้บันทึก + หมวดหมู่เพลง (JSON) + เวลาอัปเดตล่าสุด</td>
-                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">Cloudflare D1</span></td>
-                  <td class="py-2.5 px-3 text-slate-400">ซิงก์เพลย์ลิสต์ข้ามเครื่อง Windows / macOS / Android</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 px-3 font-bold text-sky-300 whitespace-nowrap">🔐 Session ล็อกอิน</td>
-                  <td class="py-2.5 px-3 text-slate-400">Session Token, User ID, แพลตฟอร์ม, วันหมดอายุ (90 วัน) + แคชในเครื่อง (<code class="text-sky-300">auth-session.json</code> / <code class="text-sky-300">SharedPreferences</code>)</td>
-                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono text-[10px]">D1 + Local</span></td>
-                  <td class="py-2.5 px-3 text-slate-400">จำการล็อกอินข้ามการอัปเดตเวอร์ชัน ไม่ต้องล็อกอินซ้ำ</td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 px-3 font-bold text-rose-300 whitespace-nowrap">🛠️ สถานะระบบส่วนกลาง</td>
-                  <td class="py-2.5 px-3 text-slate-400">สถานะเปิด/ปิดปรับปรุงแยกแพลตฟอร์ม, เวลาเริ่ม-สิ้นสุด, รายชื่ออุปกรณ์แนะนำ, รายชื่อผู้สนับสนุน VIP</td>
-                  <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">KV + GitHub</span></td>
-                  <td class="py-2.5 px-3 text-slate-400">สั่งปิด/เปิดระบบได้ทันทีภายใน &lt;10 วินาทีทั่วทุกเครื่อง</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-200 leading-relaxed">
-            <strong>🛡️ ความปลอดภัย &amp; PDPA (สิ่งที่ระบบไม่เก็บ):</strong> ไม่เก็บบันทึกเสียงไมโครโฟน, ไม่เก็บประวัติการค้นหาส่วนตัว, ไม่เก็บไฟล์เสียง AI บนเซิร์ฟเวอร์ (รัน Local ในเครื่องผู้ใช้ 100%), และไม่เก็บข้อมูลบัตรเครดิต/บัญชีธนาคารของผู้ใช้
           </div>
         </div>
       </section>
@@ -966,7 +1049,10 @@
     const REPO = 'tndevspace/TN-Karaoke-Youtube-Download';
     const CONFIG_PATH = 'monetization.json';
 
-    let ghToken = '';
+    const ADMIN_API = 'https://telemetry.melodae.com';
+    const SESSION_KEY = 'tn_admin_session';
+    let adminToken = '';
+    let rememberedLogin = false;
     let configSha = '';
     let configData = null;
     let idleLockTimer = null;
@@ -983,7 +1069,8 @@
     }
 
     function resetIdleLock() {
-      if (!ghToken) return;
+      // Auto-lock only for sessions that are NOT remembered on this device
+      if (!adminToken || rememberedLogin) return;
       clearTimeout(idleLockTimer);
       idleLockTimer = setTimeout(() => {
         handleLogout();
@@ -1031,80 +1118,287 @@
         document.querySelectorAll('.admin-panel').forEach((p) => {
           p.classList.toggle('hidden', p.id !== 'panel-' + target);
         });
+        if (target === 'stats' && Date.now() - statsLoadedAt > 30000) loadStatsDashboard();
       });
     });
 
+    function adminAuthHeaders(extra = {}) {
+      return { ...extra, Authorization: 'Bearer ' + adminToken };
+    }
+
+    // All Admin -> Worker calls go through here; an expired/revoked session returns to the login screen.
+    async function adminFetch(url, opts = {}) {
+      const res = await fetch(url, { ...opts, headers: adminAuthHeaders(opts.headers || {}) });
+      if (res.status === 401 && adminToken) {
+        clearStoredSession();
+        adminToken = '';
+        showLoginView('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+        throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+      }
+      return res;
+    }
+
+    // GitHub contents via the Worker proxy (the GitHub token never touches the browser)
     async function fetchGitHubFile(path) {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?t=${Date.now()}`, {
-        headers: {
-          Authorization: `Bearer ${ghToken}`,
-          Accept: 'application/vnd.github+json',
-        },
-      });
-      if (!res.ok) throw new Error('ไม่สามารถเข้าถึง Repo ได้ (ตรวจสอบ Token และสิทธิ์ Contents: Read & Write)');
+      const res = await adminFetch(`${ADMIN_API}/api/admin/github/contents?path=${encodeURIComponent(path)}`);
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.message || j.error || 'ไม่สามารถอ่านไฟล์จาก GitHub ได้ (HTTP ' + res.status + ')');
+      }
       return res.json();
+    }
+
+    function githubPut(path, payload) {
+      return adminFetch(`${ADMIN_API}/api/admin/github/contents`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, path }),
+      });
+    }
+
+    function clearStoredSession() {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    function showLoginView(msg = '') {
+      clearTimeout(idleLockTimer);
+      setupTurnstile();
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('adminPassInput').value = '';
+      const errEl = document.getElementById('loginError');
+      if (msg) {
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+    }
+
+    async function enterDashboard() {
+      const file = await fetchGitHubFile(CONFIG_PATH);
+      configSha = file.sha;
+      configData = JSON.parse(base64ToUtf8(file.content));
+      populateForm();
+      loadCampaignStats();
+      loadStatsDashboard();
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      resetIdleLock();
+    }
+
+    // Cloudflare Turnstile (bot protection) — shown only when the Worker has it configured
+    let turnstileToken = '';
+    let turnstileWidgetId = null;
+    let turnstileRequired = false;
+    async function setupTurnstile() {
+      if (turnstileWidgetId !== null || turnstileRequired) return;
+      try {
+        const cfg = await fetch(ADMIN_API + '/api/admin/login-config', { cache: 'no-store' }).then((r) => r.json());
+        const siteKey = cfg?.turnstileSiteKey;
+        if (!siteKey) return;
+        turnstileRequired = true;
+        await new Promise((resolve, reject) => {
+          if (window.turnstile) return resolve();
+          const sc = document.createElement('script');
+          sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+          sc.async = true;
+          sc.onload = resolve;
+          sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+        const box = document.getElementById('turnstileBox');
+        box.classList.remove('hidden');
+        turnstileWidgetId = window.turnstile.render(box, {
+          sitekey: siteKey,
+          theme: 'dark',
+          language: 'th',
+          callback: (t) => { turnstileToken = t; },
+          'expired-callback': () => { turnstileToken = ''; },
+          'error-callback': () => { turnstileToken = ''; },
+        });
+      } catch {
+        // Worker unreachable or script blocked: login still works when Turnstile is not enforced
+      }
+    }
+    function resetTurnstile() {
+      turnstileToken = '';
+      if (turnstileWidgetId !== null && window.turnstile) window.turnstile.reset(turnstileWidgetId);
+    }
+
+    // Login card has two modes: sign in, or reset the password with the recovery key
+    let forgotMode = false;
+    let adminUsername = '';
+    function toggleForgotMode(on = !forgotMode) {
+      forgotMode = on;
+      document.getElementById('loginFields').classList.toggle('hidden', on);
+      document.getElementById('forgotFields').classList.toggle('hidden', !on);
+      document.getElementById('loginBtn').textContent = on ? '🔑 ตั้งรหัสผ่านใหม่' : '🔐 เข้าสู่ระบบ Admin';
+      document.getElementById('forgotToggle').textContent = on ? '← กลับไปหน้าเข้าสู่ระบบ' : 'ลืมรหัสผ่าน?';
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e?.preventDefault();
+      return forgotMode ? handleResetPassword() : handleLogin();
+    }
+
+    function showFormError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.toggle('hidden', !msg);
+    }
+
+    async function handleResetPassword() {
+      const recoveryKey = document.getElementById('recoveryKeyInput').value.trim();
+      const newUsername = document.getElementById('resetUserInput').value.trim();
+      const newPassword = document.getElementById('resetPassInput').value;
+      const confirmPw = document.getElementById('resetPass2Input').value;
+      if (!recoveryKey) return showFormError('loginError', 'กรุณาใส่รหัสกู้คืน');
+      if (newPassword.length < 10) return showFormError('loginError', 'รหัสผ่านใหม่ต้องยาวอย่างน้อย 10 ตัวอักษร');
+      if (newPassword !== confirmPw) return showFormError('loginError', 'ยืนยันรหัสผ่านใหม่ไม่ตรงกัน');
+      if (turnstileRequired && !turnstileToken) return showFormError('loginError', 'กรุณายืนยันว่าไม่ใช่บอท (ช่องด้านบน) ก่อน');
+      const btn = document.getElementById('loginBtn');
+      showFormError('loginError', '');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตั้งรหัสใหม่...';
+      try {
+        const res = await fetch(ADMIN_API + '/api/admin/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ recoveryKey, newUsername, newPassword, turnstileToken }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'ตั้งรหัสผ่านใหม่ไม่สำเร็จ (HTTP ' + res.status + ')');
+        ['recoveryKeyInput', 'resetUserInput', 'resetPassInput', 'resetPass2Input'].forEach((id) => { document.getElementById(id).value = ''; });
+        toggleForgotMode(false);
+        document.getElementById('adminUserInput').value = data.username || '';
+        document.getElementById('adminPassInput').focus();
+        showToast('ตั้งรหัสผ่านใหม่แล้ว — เข้าสู่ระบบด้วยรหัสใหม่ได้เลย');
+      } catch (err) {
+        showFormError('loginError', err.message);
+      } finally {
+        resetTurnstile();
+        btn.disabled = false;
+        btn.textContent = forgotMode ? '🔑 ตั้งรหัสผ่านใหม่' : '🔐 เข้าสู่ระบบ Admin';
+      }
+    }
+
+    function openAccountModal() {
+      document.getElementById('acctUserInput').value = adminUsername;
+      ['acctCurrentPass', 'acctNewPass', 'acctNewPass2'].forEach((id) => { document.getElementById(id).value = ''; });
+      showFormError('acctError', '');
+      document.getElementById('accountModal').classList.remove('hidden');
+      document.getElementById('acctCurrentPass').focus();
+    }
+    function closeAccountModal() {
+      document.getElementById('accountModal').classList.add('hidden');
+    }
+
+    async function handleChangePassword(e) {
+      e?.preventDefault();
+      const newUsername = document.getElementById('acctUserInput').value.trim();
+      const currentPassword = document.getElementById('acctCurrentPass').value;
+      const newPassword = document.getElementById('acctNewPass').value;
+      const confirmPw = document.getElementById('acctNewPass2').value;
+      if (!currentPassword) return showFormError('acctError', 'กรุณาใส่รหัสผ่านปัจจุบัน');
+      if (newPassword.length < 10) return showFormError('acctError', 'รหัสผ่านใหม่ต้องยาวอย่างน้อย 10 ตัวอักษร');
+      if (newPassword !== confirmPw) return showFormError('acctError', 'ยืนยันรหัสผ่านใหม่ไม่ตรงกัน');
+      const btn = document.getElementById('acctSaveBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      try {
+        const res = await adminFetch(ADMIN_API + '/api/admin/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newPassword, newUsername }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'บันทึกไม่สำเร็จ (HTTP ' + res.status + ')');
+        adminUsername = data.username || newUsername;
+        closeAccountModal();
+        showToast('เปลี่ยนรหัสผ่านเรียบร้อย — เครื่องอื่นถูกออกจากระบบแล้ว');
+      } catch (err) {
+        showFormError('acctError', err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึก';
+      }
     }
 
     async function handleLogin(e) {
       e?.preventDefault();
-      const inputToken = document.getElementById('tokenInput').value.trim();
-      if (!inputToken) return;
+      const username = document.getElementById('adminUserInput').value.trim();
+      const password = document.getElementById('adminPassInput').value;
+      if (!username || !password) return showFormError('loginError', 'กรุณาใส่ชื่อผู้ใช้และรหัสผ่าน');
+      const remember = document.getElementById('rememberLogin').checked;
       const errEl = document.getElementById('loginError');
+      if (turnstileRequired && !turnstileToken) {
+        errEl.textContent = 'กรุณายืนยันว่าไม่ใช่บอท (ช่องด้านบน) ก่อนเข้าสู่ระบบ';
+        errEl.classList.remove('hidden');
+        return;
+      }
       const btn = document.getElementById('loginBtn');
       errEl.classList.add('hidden');
       btn.disabled = true;
-      btn.textContent = 'กำลังตรวจสอบ Token...';
-
+      btn.textContent = 'กำลังเข้าสู่ระบบ...';
       try {
-        ghToken = inputToken;
-        // Verify write (push) permission on the target repository before entering dashboard
-        const repoRes = await fetch(`https://api.github.com/repos/${REPO}`, {
-          headers: {
-            Authorization: `Bearer ${ghToken}`,
-            Accept: 'application/vnd.github+json',
-          },
+        const res = await fetch(ADMIN_API + '/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, remember, turnstileToken }),
         });
-        if (!repoRes.ok) throw new Error('Token ไม่ถูกต้อง หรือไม่มีสิทธิ์เข้าถึง Repo');
-        const repoMeta = await repoRes.json();
-        if (!repoMeta?.permissions?.push) {
-          throw new Error('Token นี้มีสิทธิ์แค่อ่าน (Read-only) กรุณาให้สิทธิ์ Contents: Read and write');
-        }
-
-        const file = await fetchGitHubFile(CONFIG_PATH);
-        configSha = file.sha;
-        configData = JSON.parse(base64ToUtf8(file.content));
-
-        // Clear any legacy localStorage token for higher security; use sessionStorage only
-        localStorage.removeItem('tn_admin_pat');
-        if (document.getElementById('rememberToken').checked) {
-          sessionStorage.setItem('tn_admin_pat', ghToken);
-        } else {
-          sessionStorage.removeItem('tn_admin_pat');
-        }
-
-        populateForm();
-        loadCampaignStats();
-        document.getElementById('loginView').classList.add('hidden');
-        document.getElementById('dashboardView').classList.remove('hidden');
-        resetIdleLock();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.token) throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ (HTTP ' + res.status + ')');
+        adminToken = data.token;
+        adminUsername = data.username || username;
+        rememberedLogin = remember;
+        clearStoredSession();
+        (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, adminToken);
+        document.getElementById('adminPassInput').value = '';
+        await enterDashboard();
         showToast('เข้าสู่ระบบ Admin สำเร็จ!');
       } catch (err) {
         errEl.textContent = err.message;
         errEl.classList.remove('hidden');
+        resetTurnstile(); // a Turnstile token is single-use
       } finally {
         btn.disabled = false;
         btn.textContent = '🔐 เข้าสู่ระบบ Admin';
       }
     }
 
-    function handleLogout() {
+    async function handleLogout() {
       clearTimeout(idleLockTimer);
-      localStorage.removeItem('tn_admin_pat');
-      sessionStorage.removeItem('tn_admin_pat');
-      ghToken = '';
-      document.getElementById('dashboardView').classList.add('hidden');
-      document.getElementById('loginView').classList.remove('hidden');
-      document.getElementById('tokenInput').value = '';
+      const tok = adminToken;
+      adminToken = '';
+      clearStoredSession();
+      if (tok) {
+        fetch(ADMIN_API + '/api/admin/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + tok } }).catch(() => {});
+      }
+      showLoginView();
+    }
+
+    // Resume a remembered session without asking for the password again
+    async function autoLogin() {
+      const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+      // Drop credentials from the old GitHub-token / admin-key login
+      ['tn_admin_pat', 'tn_telemetry_admin_key'].forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+      if (!saved) {
+        setupTurnstile();
+        return;
+      }
+      adminToken = saved;
+      rememberedLogin = Boolean(localStorage.getItem(SESSION_KEY));
+      try {
+        const res = await adminFetch(ADMIN_API + '/api/admin/me');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        adminUsername = (await res.json().catch(() => ({}))).username || '';
+        await enterDashboard();
+      } catch (err) {
+        if (adminToken) showLoginView('โหลดข้อมูลไม่สำเร็จ: ' + err.message);
+      }
     }
 
     function updateQrPreview(url) {
@@ -1289,7 +1583,6 @@
       const tel = configData.telemetry || { enabled: false, endpointUrl: '' };
       document.getElementById('telEnabled').checked = Boolean(tel.enabled);
       document.getElementById('telEndpointUrl').value = tel.endpointUrl || '';
-      document.getElementById('telAdminKey').value = sessionStorage.getItem('tn_telemetry_admin_key') || '';
 
       const soc = configData.socialLinks || {
         enabled: true,
@@ -1511,15 +1804,7 @@
         };
         if (existingSha) payload.sha = existingSha;
 
-        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${ghToken}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
+        const putRes = await githubPut(filePath, payload);
         if (!putRes.ok) {
           const errJson = await putRes.json().catch(() => ({}));
           throw new Error(errJson.message || `HTTP ${putRes.status}`);
@@ -1575,12 +1860,8 @@
     async function loadCampaignStats() {
       try {
         const ep = (document.getElementById('telEndpointUrl')?.value || 'https://telemetry.melodae.com').trim().replace(/\/+$/, '');
-        const admKey = (document.getElementById('telAdminKey')?.value || sessionStorage.getItem('tn_telemetry_admin_key') || '').trim();
-        if (!ep.startsWith('https://') || (!admKey && !ghToken)) return;
-        const hdrs = {};
-        if (admKey) hdrs['X-Admin-Key'] = admKey;
-        if (ghToken) hdrs['X-GitHub-Token'] = ghToken;
-        const res = await fetch(ep + '/api/campaign-stats?t=' + Date.now(), { headers: hdrs, cache: 'no-store' });
+        if (!ep.startsWith('https://') || !adminToken) return;
+        const res = await adminFetch(ep + '/api/campaign-stats?t=' + Date.now(), { cache: 'no-store' });
         const json = await res.json().catch(() => null);
         if (json?.ok && json.campaignStats) {
           campaignStatsMap = json.campaignStats;
@@ -1668,15 +1949,7 @@
         };
         if (existingSha) payload.sha = existingSha;
 
-        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${ghToken}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
+        const putRes = await githubPut(filePath, payload);
         if (!putRes.ok) {
           const errJson = await putRes.json().catch(() => ({}));
           throw new Error(errJson.message || `HTTP ${putRes.status}`);
@@ -2006,270 +2279,338 @@
       }
     }
 
-    async function loadLiveTelemetryStats() {
-      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
-      const key = document.getElementById('telAdminKey').value.trim();
-      const box = document.getElementById('liveStatsBox');
-      if (!ep || !key) {
-        showToast('❌ กรุณากรอก Worker API URL และ Admin Secret Key', true);
+    // ================= 📊 Statistics dashboard =================
+    const SERIES_BLUE = '#338ced'; // dataviz dark-mode series slot 1 (validated on #0f172a)
+    let membersCache = [];
+    let statsLoadedAt = 0;
+    let statsLoading = false;
+    const fmtN = (n) => Number(n || 0).toLocaleString('th-TH');
+    const statsEp = () =>
+      ((document.getElementById('telEndpointUrl')?.value || '').trim() || ADMIN_API).replace(/\/+$/, '');
+
+    function bkkDayKeys(n) {
+      const out = [];
+      const base = Date.now() + 7 * 3600000;
+      for (let i = n - 1; i >= 0; i--) out.push(new Date(base - i * 86400000).toISOString().slice(0, 10));
+      return out;
+    }
+    const shortDay = (key) => {
+      const [, m, d] = key.split('-');
+      return `${Number(d)}/${Number(m)}`;
+    };
+    const relTime = (iso) => {
+      const t = Date.parse(iso || '');
+      if (!t) return '-';
+      const sec = Math.max(0, Math.round((Date.now() - t) / 1000));
+      if (sec < 60) return `${sec} วินาทีที่แล้ว`;
+      if (sec < 3600) return `${Math.round(sec / 60)} นาทีที่แล้ว`;
+      if (sec < 86400) return `${Math.round(sec / 3600)} ชั่วโมงที่แล้ว`;
+      return new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+    };
+
+    function kpiTile(label, value, unit, sub = '') {
+      return `
+        <div class="card p-4">
+          <div class="text-[11px] font-semibold text-slate-400">${esc(label)}</div>
+          <div class="mt-1.5 flex items-baseline gap-1.5">
+            <span class="text-2xl font-extrabold text-white tabular-nums">${value}</span>
+            <span class="text-xs text-slate-400">${esc(unit)}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1 min-h-[1rem]">${sub}</div>
+        </div>`;
+    }
+
+    function hBars(el, entries, emptyText) {
+      if (!entries.length) {
+        el.innerHTML = `<div class="text-xs text-slate-500">${esc(emptyText)}</div>`;
         return;
       }
-      sessionStorage.setItem('tn_telemetry_admin_key', key);
-      box.innerHTML = '<div class="text-cyan-300">กำลังโหลดข้อมูลเครื่องออนไลน์สด...</div>';
-      try {
-        const res = await fetch(ep + '/api/admin/stats', {
-          headers: { 'X-Admin-Key': key },
+      const max = Math.max(...entries.map((e) => e.value), 1);
+      const total = entries.reduce((a, e) => a + e.value, 0) || 1;
+      el.innerHTML = entries
+        .map(
+          (e) => `
+        <div>
+          <div class="flex items-baseline justify-between gap-2 text-xs mb-1">
+            <span class="text-slate-200 font-semibold truncate">${esc(e.label)}</span>
+            <span class="text-slate-300 tabular-nums shrink-0">${fmtN(e.value)} <span class="text-slate-500">(${Math.round((e.value / total) * 100)}%)</span></span>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-800/80">
+            <div class="h-2.5 rounded-full" style="width:${Math.max(2, (e.value / max) * 100)}%;background:${SERIES_BLUE}"></div>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    function countBy(list, keyFn) {
+      const m = new Map();
+      for (const x of list) {
+        const k = keyFn(x);
+        m.set(k, (m.get(k) || 0) + 1);
+      }
+      return [...m.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+    }
+
+    function renderVisitsChart(daily) {
+      const days = bkkDayKeys(30);
+      const rows = days.map((d) => ({ day: d, views: Number(daily?.[d]?.views || 0), uniques: Number(daily?.[d]?.uniques || 0) }));
+      const W = 900, H = 220, padL = 40, padR = 8, padT = 10, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxV = Math.max(...rows.map((r) => r.views), 1);
+      const nice = (v) => {
+        const p = Math.pow(10, Math.floor(Math.log10(v)));
+        return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= v) || v;
+      };
+      const top = nice(maxV < 4 ? 4 : maxV);
+      const slot = plotW / rows.length;
+      const bw = Math.max(4, slot - 2); // 2px surface gap between bars
+      const y = (v) => padT + plotH - (v / top) * plotH;
+      const barPath = (x, yTop, w, h) => {
+        if (h <= 0) return '';
+        const r = Math.min(4, w / 2, h);
+        return `M${x},${yTop + h}V${yTop + r}Q${x},${yTop} ${x + r},${yTop}H${x + w - r}Q${x + w},${yTop} ${x + w},${yTop + r}V${yTop + h}Z`;
+      };
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="กราฟผู้เข้าชมหน้าเว็บ 30 วันล่าสุด">`;
+      for (const t of [0, top / 2, top]) {
+        svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="#1e293b" stroke-width="1"/>`;
+        svg += `<text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#94a3b8">${fmtN(t)}</text>`;
+      }
+      rows.forEach((r, i) => {
+        const x = padL + i * slot + (slot - bw) / 2;
+        const yy = y(r.views);
+        svg += `<path d="${barPath(x, yy, bw, padT + plotH - yy)}" fill="${SERIES_BLUE}"/>`;
+        if (i % 5 === 4 || i === 0) {
+          svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#94a3b8">${shortDay(r.day)}</text>`;
+        }
+        // full-height hit target, bigger than the mark itself
+        svg += `<rect class="vbar-hit" data-i="${i}" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${plotH}" fill="transparent"/>`;
+      });
+      svg += '</svg>';
+      const wrap = document.getElementById('visitsChart');
+      wrap.innerHTML = svg + '<div id="visitsTip" class="hidden absolute pointer-events-none px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 shadow-xl whitespace-nowrap"></div>';
+      const tip = document.getElementById('visitsTip');
+      wrap.querySelectorAll('.vbar-hit').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          const r = rows[Number(el.dataset.i)];
+          const d = new Date(r.day + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+          tip.innerHTML = `<div class="font-bold text-white mb-0.5">${esc(d)}</div><div>เข้าชม <strong class="tabular-nums">${fmtN(r.views)}</strong> ครั้ง</div><div class="text-slate-400">${fmtN(r.uniques)} คน (ไม่ซ้ำ)</div>`;
+          tip.classList.remove('hidden');
+          el.setAttribute('fill', 'rgba(148,163,184,0.08)');
         });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'HTTP ' + res.status);
-
-        const fmtSpecs = (sp) => {
-          if (!sp) return '';
-          const parts = [];
-          if (sp.cpuModel) parts.push(sp.cpuModel);
-          else if (sp.deviceModel) parts.push(sp.deviceModel);
-          if (sp.cpuCores) parts.push(sp.cpuCores + 'C');
-          if (sp.ramGb) parts.push(sp.ramGb + 'GB RAM');
-          if (sp.arch) parts.push(sp.arch);
-          if (sp.screenRes) parts.push(sp.screenRes);
-          return parts.join(' • ');
-        };
-
-        const devicesHtml = (data.onlineDevices || []).length
-          ? data.onlineDevices.map((d, i) => `
-              <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white flex items-center gap-2 flex-wrap">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>#${i + 1} ${esc(d.os)} (v${esc(d.version || '?')})</span>
-                    <span class="text-amber-300 font-normal">📍 ${esc([d.city, d.region, d.country].filter(Boolean).join(', ') || 'ไม่ทราบตำแหน่ง')}</span>
-                  </div>
-                  ${d.specs ? `<div class="text-[11px] text-cyan-300/90 mt-0.5 truncate">💻 สเปก: ${esc(fmtSpecs(d.specs))}</div>` : ''}
-                  <div class="text-[11px] text-slate-400 mt-0.5 truncate">
-                    🎵 กำลังร้อง: <span class="text-fuchsia-300">${esc(d.currentSong || 'ยังไม่ได้เปิดเพลง')}</span>
-                  </div>
-                </div>
-                ${d.googleMapsUrl ? `<a href="${esc(d.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0">📍 เปิด Google Maps ↗</a>` : ''}
-              </div>
-            `).join('')
-          : '<div class="text-slate-500">ยังไม่มีเครื่องที่ออนไลน์ในช่วง 3 นาทีนี้</div>';
-
-        const songsHtml = (data.topSongs || []).slice(0, 10).map((s, i) => `
-          <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800/60 text-xs">
-            <span class="truncate text-slate-200"><strong class="text-amber-300">#${i + 1}</strong> ${esc(s.title)}</span>
-            <span class="text-emerald-300 font-bold shrink-0">${s.playCount || 0} ครั้ง</span>
-          </div>
-        `).join('');
-
-        box.innerHTML = `
-          <div class="space-y-4">
-            <div class="flex items-center gap-2 text-sm font-extrabold text-emerald-300">
-              <span>🟢 กำลังออนไลน์ตอนนี้: ${data.onlineCount || 0} เครื่อง</span>
-            </div>
-            <div class="space-y-2">${devicesHtml}</div>
-            ${songsHtml ? `<div class="pt-3 border-t border-slate-800"><div class="text-xs font-extrabold text-amber-300 mb-2">🏆 10 อันดับเพลงที่ถูกเปิดร้องมากที่สุด</div>${songsHtml}</div>` : ''}
-          </div>
-        `;
-      } catch (err) {
-        box.innerHTML = '<div class="text-rose-300">❌ โหลดไม่สำเร็จ: ' + esc(err.message) + '</div>';
-      }
+        el.addEventListener('mousemove', (ev) => {
+          const box = wrap.getBoundingClientRect();
+          const tx = Math.min(ev.clientX - box.left + 12, box.width - tip.offsetWidth - 4);
+          tip.style.left = Math.max(0, tx) + 'px';
+          tip.style.top = Math.max(0, ev.clientY - box.top - tip.offsetHeight - 10) + 'px';
+        });
+        el.addEventListener('mouseleave', () => {
+          tip.classList.add('hidden');
+          el.setAttribute('fill', 'transparent');
+        });
+      });
+      // table view (exact numbers / accessibility)
+      document.getElementById('visitsTable').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400"><tr><th class="py-1.5 px-2">วันที่</th><th class="py-1.5 px-2 text-right">เข้าชม (ครั้ง)</th><th class="py-1.5 px-2 text-right">คนไม่ซ้ำ</th></tr></thead>
+          <tbody class="text-slate-200">${rows
+            .slice()
+            .reverse()
+            .map((r) => `<tr class="border-t border-slate-800/70"><td class="py-1.5 px-2">${esc(r.day)}</td><td class="py-1.5 px-2 text-right tabular-nums">${fmtN(r.views)}</td><td class="py-1.5 px-2 text-right tabular-nums">${fmtN(r.uniques)}</td></tr>`)
+            .join('')}</tbody>
+        </table>`;
+      const sum30 = rows.reduce((a, r) => a + r.views, 0);
+      const best = rows.reduce((a, r) => (r.views > a.views ? r : a), rows[0]);
+      document.getElementById('visitsSummary').textContent =
+        `รวม 30 วัน ${fmtN(sum30)} ครั้ง • เฉลี่ย ${fmtN(Math.round(sum30 / 30))} ครั้ง/วัน` +
+        (best.views ? ` • สูงสุด ${shortDay(best.day)} (${fmtN(best.views)} ครั้ง)` : '');
     }
 
-    async function loadAdminUsers() {
-      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
-      const key = document.getElementById('telAdminKey').value.trim();
-      const box = document.getElementById('adminUsersBox');
-      if (!ep || !key) {
-        showToast('❌ กรุณากรอก Worker API URL และ Admin Secret Key ด้านบนก่อนครับ', true);
+    function toggleVisitsTable() {
+      const t = document.getElementById('visitsTable');
+      const c = document.getElementById('visitsChart');
+      const showTable = t.classList.contains('hidden');
+      t.classList.toggle('hidden', !showTable);
+      c.classList.toggle('hidden', showTable);
+      document.getElementById('visitsTableBtn').textContent = showTable ? 'ดูเป็นกราฟ' : 'ดูเป็นตาราง';
+    }
+
+    function renderMembersTable() {
+      const el = document.getElementById('membersTable');
+      const q = (document.getElementById('memberSearch')?.value || '').trim().toLowerCase();
+      const list = membersCache.filter((u) => !q || String(u.name || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q));
+      if (!membersCache.length) {
+        el.innerHTML = '<div class="text-xs text-slate-500">ยังไม่มีสมาชิกในระบบ</div>';
         return;
       }
-      sessionStorage.setItem('tn_telemetry_admin_key', key);
-      box.innerHTML = '<div class="text-amber-300">กำลังโหลดรายชื่อสมาชิกจาก Cloudflare D1...</div>';
-      try {
-        const res = await fetch(ep + '/api/admin/users', { headers: { 'X-Admin-Key': key } });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'HTTP ' + res.status);
-        const list = data.users || [];
-        const rows = list.length
-          ? list.map((u) => {
+      if (!list.length) {
+        el.innerHTML = '<div class="text-xs text-slate-500">ไม่พบสมาชิกที่ตรงกับคำค้นหา</div>';
+        return;
+      }
+      el.innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="py-2 px-2 font-semibold">สมาชิก</th>
+              <th class="py-2 px-2 font-semibold">ช่องทาง</th>
+              <th class="py-2 px-2 font-semibold">สถานะ</th>
+              <th class="py-2 px-2 font-semibold">ซิงก์คลาวด์</th>
+              <th class="py-2 px-2 font-semibold">สมัครเมื่อ</th>
+              <th class="py-2 px-2 font-semibold">ใช้งานล่าสุด</th>
+              <th class="py-2 px-2"></th>
+            </tr>
+          </thead>
+          <tbody>${list
+            .map((u) => {
               const isVip = u.tier === 'vip';
-              const nextTier = isVip ? 'free' : 'vip';
-              return `
-                <div class="p-3 rounded-xl bg-slate-900 border ${isVip ? 'border-amber-400/50' : 'border-slate-800'} flex flex-wrap items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-white flex items-center gap-2 flex-wrap">
-                      <span>${esc(u.name)}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isVip ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40' : 'bg-slate-800 text-slate-400'}">
-                        ${isVip ? '💎 VIP' : 'FREE'}
-                      </span>
-                      <span class="text-[10px] text-slate-500">(${esc(u.provider)})</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">${esc(u.email)} • ซิงก์คลาวด์: ${u.pl_bytes > 4 ? '✅ มีเพลย์ลิสต์' : '—'}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onclick="toggleUserTier('${esc(u.id)}', '${nextTier}')"
-                    class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950'}"
-                  >
-                    ${isVip ? 'ปรับเป็น Free' : '💎 อัปเกรดเป็น VIP'}
-                  </button>
-                </div>
-              `;
-            }).join('')
-          : '<div class="text-slate-500">ยังไม่มีสมาชิกที่ลงทะเบียนในระบบครับ</div>';
-        box.innerHTML = `
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-3 text-xs font-extrabold">
-              <span class="text-cyan-300">👥 สมาชิกทั้งหมด: ${data.totalUsers || 0} คน</span>
-              <span class="text-amber-300">💎 สมาชิก VIP: ${data.vipUsers || 0} คน</span>
-            </div>
-            <div class="space-y-2">${rows}</div>
-          </div>
-        `;
-      } catch (err) {
-        box.innerHTML = '<div class="text-rose-300">❌ โหลดไม่สำเร็จ: ' + esc(err.message) + '</div>';
-      }
+              return `<tr class="border-t border-slate-800/70">
+                <td class="py-2 px-2"><div class="font-bold text-slate-100">${esc(u.name)}</div><div class="text-slate-400">${esc(u.email)}</div></td>
+                <td class="py-2 px-2 text-slate-300">${u.provider === 'google' ? 'Google' : 'อีเมล'}</td>
+                <td class="py-2 px-2">${isVip ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 font-bold whitespace-nowrap">💎 VIP</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Free</span>'}</td>
+                <td class="py-2 px-2 text-slate-300 whitespace-nowrap">${Number(u.pl_bytes) > 4 ? '✓ มีเพลย์ลิสต์' : '—'}</td>
+                <td class="py-2 px-2 text-slate-400 whitespace-nowrap">${esc(relTime(u.created_at))}</td>
+                <td class="py-2 px-2 text-slate-400 whitespace-nowrap">${esc(relTime(u.last_login_at))}</td>
+                <td class="py-2 px-2 text-right"><button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
+              </tr>`;
+            })
+            .join('')}</tbody>
+        </table>`;
     }
 
-    async function loadDataInventorySummary() {
-      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
-      const key = document.getElementById('telAdminKey').value.trim();
-      const box = document.getElementById('dataInsightsBox');
-      if (!ep || !key) {
-        showToast('❌ กรุณากรอก Worker API URL และ Admin Secret Key ด้านบนก่อนครับ', true);
-        return;
-      }
-      sessionStorage.setItem('tn_telemetry_admin_key', key);
-      box.innerHTML = '<div class="text-cyan-300">กำลังรวบรวมสถิติจาก Cloudflare D1 &amp; KV...</div>';
+    function renderStatsDashboard(stats, usersData) {
+      const web = stats.webViews || { totalViews: 0, totalUniques: 0, daily: {} };
+      const today = web.daily?.[bkkDayKeys(1)[0]] || { views: 0, uniques: 0 };
+      const topSongs = stats.topSongs || [];
+      const totalPlays = topSongs.reduce((a, s) => a + (Number(s.playCount) || 0), 0);
+      const users = usersData?.users || [];
+      membersCache = users;
+      const synced = users.filter((u) => Number(u.pl_bytes) > 4).length;
+      const vip = users.filter((u) => u.tier === 'vip').length;
+
+      document.getElementById('kpiRow').innerHTML = [
+        kpiTile('ผู้เข้าชมหน้าเว็บ (สะสม)', fmtN(web.totalViews), 'ครั้ง', `วันนี้ ${fmtN(today.views)} ครั้ง • ${fmtN(today.uniques)} คน`),
+        kpiTile('ออนไลน์ตอนนี้', fmtN(stats.onlineCount), 'เครื่อง', '<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#0aac23"></span>สด ภายใน 3 นาที</span>'),
+        kpiTile('สมาชิก', fmtN(usersData?.totalUsers ?? users.length), 'คน', `💎 VIP ${fmtN(vip)} คน`),
+        kpiTile('ยอดเปิดเพลง (Top 30)', fmtN(totalPlays), 'ครั้ง', `${fmtN(topSongs.length)} เพลงในชาร์ต`),
+        kpiTile('ซิงก์เพลย์ลิสต์คลาวด์', fmtN(synced), 'บัญชี', users.length ? `${Math.round((synced / users.length) * 100)}% ของสมาชิก` : ''),
+      ].join('');
+
+      renderVisitsChart(web.daily || {});
+
+      const specLogs = stats.deviceSpecLogs || [];
+      const base = specLogs.length ? specLogs : stats.onlineDevices || [];
+      const note = specLogs.length ? `จาก ${fmtN(specLogs.length)} เครื่องที่ใช้งานล่าสุด` : 'จากเครื่องที่ออนไลน์ตอนนี้';
+      document.getElementById('platformNote').textContent = note;
+      document.getElementById('versionNote').textContent = note;
+      hBars(document.getElementById('platformBars'), countBy(base, (d) => d.os || 'ไม่ทราบ'), 'ยังไม่มีข้อมูลเครื่อง');
+      const ver = countBy(base, (d) => 'v' + (d.version || '?'));
+      const verTop = ver.slice(0, 5);
+      const verRest = ver.slice(5).reduce((a, e) => a + e.value, 0);
+      if (verRest) verTop.push({ label: 'เวอร์ชันอื่นๆ', value: verRest });
+      hBars(document.getElementById('versionBars'), verTop, 'ยังไม่มีข้อมูลเวอร์ชัน');
+
+      const top10 = topSongs.slice(0, 10);
+      const maxPlay = Math.max(...top10.map((s) => Number(s.playCount) || 0), 1);
+      document.getElementById('topSongsList').innerHTML = top10.length
+        ? top10
+            .map(
+              (s, i) => `
+          <li class="flex items-center gap-3">
+            <span class="w-6 text-right text-xs font-extrabold ${i < 3 ? 'text-amber-300' : 'text-slate-500'} tabular-nums">${i + 1}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-baseline justify-between gap-2 text-xs">
+                <span class="truncate text-slate-100" title="${esc(s.title)}">${esc(s.title)}</span>
+                <span class="text-slate-300 tabular-nums shrink-0">${fmtN(s.playCount)} ครั้ง</span>
+              </div>
+              <div class="h-1.5 mt-1 rounded-full bg-slate-800/80"><div class="h-1.5 rounded-full" style="width:${Math.max(2, ((Number(s.playCount) || 0) / maxPlay) * 100)}%;background:${SERIES_BLUE}"></div></div>
+            </div>
+          </li>`
+            )
+            .join('')
+        : '<li class="text-xs text-slate-500">ยังไม่มีสถิติเพลง</li>';
+
+      const online = stats.onlineDevices || [];
+      const onlineEl = document.getElementById('onlineList');
+      // only scroll when there is a list; an empty overflow box can show a stray scrollbar
+      onlineEl.classList.toggle('overflow-y-auto', online.length > 0);
+      onlineEl.innerHTML = online.length
+        ? online
+            .slice(0, 50)
+            .map(
+              (d) => `
+          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-100">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span></div>
+              <div class="text-[11px] text-slate-400 mt-0.5">📍 ${esc([d.city, d.country].filter(Boolean).join(', ') || 'ไม่ทราบตำแหน่ง')} • ${esc(relTime(d.lastSeen))}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 truncate">🎵 ${esc(d.currentSong || 'ยังไม่ได้เปิดเพลง')}</div>
+            </div>
+            ${d.googleMapsUrl ? `<a href="${esc(d.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-sky-300 hover:text-sky-200 underline shrink-0">แผนที่ ↗</a>` : ''}
+          </div>`
+            )
+            .join('')
+        : '<div class="text-xs text-slate-500">ไม่มีเครื่องที่ออนไลน์ในช่วง 3 นาทีนี้</div>';
+
+      const google = users.filter((u) => u.provider === 'google').length;
+      document.getElementById('membersSummary').textContent = users.length
+        ? `ทั้งหมด ${fmtN(users.length)} คน • VIP ${fmtN(vip)} • สมัครด้วย Google ${fmtN(google)} / อีเมล ${fmtN(users.length - google)}`
+        : '';
+      renderMembersTable();
+    }
+
+    async function loadStatsDashboard() {
+      if (statsLoading || !adminToken) return;
+      statsLoading = true;
+      const btn = document.getElementById('statsRefreshBtn');
+      const errEl = document.getElementById('statsError');
+      btn.disabled = true;
+      btn.textContent = 'กำลังโหลด…';
       try {
+        const ep = statsEp();
         const [statsRes, usersRes] = await Promise.all([
-          fetch(ep + '/api/admin/stats', { headers: { 'X-Admin-Key': key } }),
-          fetch(ep + '/api/admin/users', { headers: { 'X-Admin-Key': key } }),
+          adminFetch(ep + '/api/admin/stats'),
+          adminFetch(ep + '/api/admin/users').catch(() => null), // members failing must not blank the whole dashboard
         ]);
         const stats = await statsRes.json().catch(() => ({}));
-        const usersData = await usersRes.json().catch(() => ({}));
-        if (!statsRes.ok || !stats.ok) throw new Error(stats.error || 'Stats HTTP ' + statsRes.status);
-
-        const devices = stats.onlineDevices || [];
-        const topSongs = stats.topSongs || [];
-        const users = usersData.users || [];
-
-        const totalSongPlays = topSongs.reduce((acc, s) => acc + (Number(s.playCount) || 0), 0);
-        const googleUsers = users.filter((u) => u.provider === 'google').length;
-        const emailUsers = users.filter((u) => u.provider !== 'google').length;
-        const syncedPlaylistsCount = users.filter((u) => Number(u.pl_bytes) > 4).length;
-
-        const osCounts = {};
-        const verCounts = {};
-        for (const d of devices) {
-          const osName = d.os || 'Unknown';
-          osCounts[osName] = (osCounts[osName] || 0) + 1;
-          const ver = 'v' + (d.version || '?');
-          verCounts[ver] = (verCounts[ver] || 0) + 1;
-        }
-        const osBadges = Object.keys(osCounts).length
-          ? Object.entries(osCounts)
-              .map(([k, v]) => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${esc(k)}: <strong class="text-emerald-300">${v}</strong></span>`)
-              .join(' ')
-          : '<span class="text-slate-500">ยังไม่มีเครื่องออนไลน์</span>';
-        const verBadges = Object.keys(verCounts).length
-          ? Object.entries(verCounts)
-              .map(([k, v]) => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${esc(k)}: <strong class="text-cyan-300">${v}</strong></span>`)
-              .join(' ')
-          : '<span class="text-slate-500">—</span>';
-
-        box.innerHTML = `
-          <div class="space-y-3">
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              <div class="p-3 rounded-xl bg-slate-900 border border-sky-500/35">
-                <div class="text-[10px] text-slate-400">🌐 ผู้เข้าชมหน้าเว็บ</div>
-                <div class="text-lg font-extrabold text-sky-300 mt-0.5">${Number(stats.webViews?.totalViews || 0).toLocaleString('th-TH')} <span class="text-[11px] font-normal text-slate-400">ครั้ง</span></div>
-                <div class="text-[10px] text-slate-400 mt-0.5">รวมคนเข้าจริง ~${Number(stats.webViews?.totalUniques || 0).toLocaleString('th-TH')} คน</div>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/30">
-                <div class="text-[10px] text-slate-400">📡 ออนไลน์สด</div>
-                <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${stats.onlineCount || 0} <span class="text-[11px] font-normal text-slate-400">เครื่อง</span></div>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-900 border border-cyan-500/30">
-                <div class="text-[10px] text-slate-400">👥 สมาชิกทั้งหมด</div>
-                <div class="text-lg font-extrabold text-cyan-300 mt-0.5">${usersData.totalUsers || users.length} <span class="text-[11px] font-normal text-amber-300">(VIP ${usersData.vipUsers || 0})</span></div>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-900 border border-amber-500/30">
-                <div class="text-[10px] text-slate-400">🎵 เพลงในชาร์ต / ยอดร้อง</div>
-                <div class="text-lg font-extrabold text-amber-300 mt-0.5">${topSongs.length} <span class="text-[11px] font-normal text-slate-400">เพลง (${totalSongPlays} ครั้ง)</span></div>
-              </div>
-              <div class="p-3 rounded-xl bg-slate-900 border border-fuchsia-500/30">
-                <div class="text-[10px] text-slate-400">☁️ ซิงก์เพลย์ลิสต์คลาวด์</div>
-                <div class="text-lg font-extrabold text-fuchsia-300 mt-0.5">${syncedPlaylistsCount} <span class="text-[11px] font-normal text-slate-400">บัญชี</span></div>
-              </div>
-            </div>
-            ${(() => {
-              const daily = stats.webViews?.daily || {};
-              const days = Object.keys(daily).sort().slice(-7).reverse();
-              if (!days.length) return '';
-              return '<div class="p-2.5 rounded-xl bg-slate-900/80 border border-sky-500/20 flex flex-wrap items-center gap-1.5 text-[11px]">'
-                + '<span class="text-sky-300 font-bold">📊 สถิติเว็บ 7 วันล่าสุด:</span>'
-                + days.map((d) => `<span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">${esc(d)}: <strong class="text-sky-300">${Number(daily[d]?.views || 0)}</strong> ครั้ง (${Number(daily[d]?.uniques || 0)} คน)</span>`).join('')
-                + '</div>';
-            })()}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center gap-1.5">
-                <span class="text-slate-400 font-bold">💻 สัดส่วน OS สด:</span> ${osBadges}
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center gap-1.5">
-                <span class="text-slate-400 font-bold">🏷️ เวอร์ชันที่ใช้งาน:</span> ${verBadges}
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center gap-1.5">
-                <span class="text-slate-400 font-bold">🔑 ช่องทางสมัคร:</span>
-                <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-sky-300">Google: ${googleUsers}</span>
-                <span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">Email: ${emailUsers}</span>
-              </div>
-            </div>
-            ${(() => {
-              const specLogs = stats.deviceSpecLogs || [];
-              if (!specLogs.length) {
-                return '<div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800 text-[11px] text-slate-500">🖥️ ประวัติสเปกเครื่อง: รอเครื่อง v1.5.1+ ส่งข้อมูลเข้ามาครับ</div>';
-              }
-              const rows = specLogs.slice(0, 30).map((item, idx) => {
-                const sp = item.specs || {};
-                const hw = [sp.cpuModel || sp.deviceModel, sp.cpuCores ? sp.cpuCores + 'C' : '', sp.ramGb ? sp.ramGb + 'GB' : '', sp.arch, sp.screenRes].filter(Boolean).join(' • ');
-                const dt = item.lastSeen ? new Date(item.lastSeen).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '-';
-                return `<tr class="border-t border-slate-800/60"><td class="py-1.5 px-2 text-slate-500">${idx + 1}</td><td class="py-1.5 px-2 font-bold text-slate-200 whitespace-nowrap">${esc(item.os)} <span class="text-cyan-300 font-normal">v${esc(item.version || '?')}</span></td><td class="py-1.5 px-2 text-emerald-300">${esc(hw || '-')}</td><td class="py-1.5 px-2 text-slate-400 whitespace-nowrap">${esc(dt)}</td></tr>`;
-              }).join('');
-              return `
-                <div class="pt-2 border-t border-slate-800 space-y-2">
-                  <div class="text-xs font-extrabold text-cyan-300">🖥️ ประวัติสเปกเครื่องที่มาใช้งานล่าสุด (${specLogs.length} เครื่อง)</div>
-                  <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
-                    <table class="w-full text-left text-[11px]">
-                      <thead class="bg-slate-900 text-slate-400">
-                        <tr><th class="py-1.5 px-2">#</th><th class="py-1.5 px-2">OS / เวอร์ชัน</th><th class="py-1.5 px-2">สเปกเครื่อง (CPU / RAM / หน้าจอ)</th><th class="py-1.5 px-2">ใช้งานล่าสุด</th></tr>
-                      </thead>
-                      <tbody>${rows}</tbody>
-                    </table>
-                  </div>
-                </div>
-              `;
-            })()}
-          </div>
-        `;
+        const usersData = usersRes ? await usersRes.json().catch(() => ({})) : {};
+        if (!statsRes.ok || !stats.ok) throw new Error(stats.error || 'HTTP ' + statsRes.status);
+        const usersOk = Boolean(usersRes?.ok && usersData.ok);
+        renderStatsDashboard(stats, usersOk ? usersData : { users: [] });
+        statsLoadedAt = Date.now();
+        errEl.classList.add('hidden');
+        document.getElementById('statsUpdatedAt').textContent =
+          'อัปเดตล่าสุด ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น.' +
+          (usersOk ? '' : ' • โหลดรายชื่อสมาชิกไม่สำเร็จ');
       } catch (err) {
-        box.innerHTML = '<div class="text-rose-300">❌ โหลดสรุปข้อมูลไม่สำเร็จ: ' + esc(err.message) + '</div>';
+        errEl.textContent = 'โหลดสถิติไม่สำเร็จ: ' + err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        statsLoading = false;
+        btn.disabled = false;
+        btn.textContent = '↻ รีเฟรช';
       }
     }
+
+    // Auto-refresh every 60s while the stats tab is open
+    setInterval(() => {
+      const panel = document.getElementById('panel-stats');
+      if (!adminToken || document.hidden || !panel || panel.classList.contains('hidden')) return;
+      if (!document.getElementById('statsAutoRefresh')?.checked) return;
+      loadStatsDashboard();
+    }, 60000);
 
     async function toggleUserTier(userId, tier) {
       const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
-      const key = document.getElementById('telAdminKey').value.trim();
+      const key = adminToken;
       try {
-        const res = await fetch(ep + '/api/admin/users/tier', {
+        const res = await adminFetch(ep + '/api/admin/users/tier', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Key': key },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ userId, tier }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'Failed');
         showToast(tier === 'vip' ? '💎 อัปเกรดสมาชิกเป็น VIP แล้ว!' : 'ปรับสถานะเป็น Free แล้ว');
-        loadAdminUsers();
+        loadStatsDashboard();
       } catch (err) {
         showToast('❌ อัปเดตไม่สำเร็จ: ' + err.message, true);
       }
@@ -2339,15 +2680,7 @@
         };
         if (existingSha) payload.sha = existingSha;
 
-        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/promptpay-qr.png`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${ghToken}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
+        const putRes = await githubPut('promptpay-qr.png', payload);
 
         if (!putRes.ok) {
           const errJson = await putRes.json().catch(() => ({}));
@@ -2585,19 +2918,11 @@
 
       try {
         const jsonStr = JSON.stringify(configData, null, 2);
-        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${ghToken}`,
-            Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
+        const putRes = await githubPut(CONFIG_PATH, {
             message: 'Update site config from Admin Panel',
             content: utf8ToBase64(jsonStr),
             sha: configSha,
-          }),
-        });
+          });
 
         if (!putRes.ok) {
           const errJson = await putRes.json().catch(() => ({}));
@@ -2610,18 +2935,15 @@
         // Instant zero-cache push to Cloudflare Worker KV so Maintenance Mode (ON & OFF) takes effect in <1s globally!
         try {
           const ep = (document.getElementById('telEndpointUrl')?.value || 'https://telemetry.melodae.com').trim().replace(/\/+$/, '');
-          const admKey = (document.getElementById('telAdminKey')?.value || sessionStorage.getItem('tn_telemetry_admin_key') || '').trim();
-          if (ep.startsWith('https://') && (admKey || ghToken) && configData.siteControl) {
+          if (ep.startsWith('https://') && adminToken && configData.siteControl) {
             const pushHeaders = { 'Content-Type': 'application/json' };
-            if (admKey) pushHeaders['X-Admin-Key'] = admKey;
-            if (ghToken) pushHeaders['X-GitHub-Token'] = ghToken;
-            await fetch(ep + '/api/admin/maintenance', {
+            await adminFetch(ep + '/api/admin/maintenance', {
               method: 'POST',
               headers: pushHeaders,
               body: JSON.stringify(configData.siteControl),
             });
             if (configData.campaigns) {
-              await fetch(ep + '/api/admin/campaigns', {
+              await adminFetch(ep + '/api/admin/campaigns', {
                 method: 'POST',
                 headers: pushHeaders,
                 body: JSON.stringify(configData.campaigns),
@@ -2639,13 +2961,8 @@
       }
     }
 
-    // Auto-login if token was saved in current tab's sessionStorage
-    localStorage.removeItem('tn_admin_pat');
-    const savedPat = sessionStorage.getItem('tn_admin_pat');
-    if (savedPat) {
-      document.getElementById('tokenInput').value = savedPat;
-      handleLogin();
-    }
+    // Auto-login with the remembered Admin session (no password prompt)
+    autoLogin();
   </script>
 </body>
 </html>
