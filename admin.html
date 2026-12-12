@@ -1693,7 +1693,12 @@
 
         box.innerHTML = `
           <div class="space-y-3">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-900 border border-sky-500/35">
+                <div class="text-[10px] text-slate-400">🌐 ผู้เข้าชมหน้าเว็บ</div>
+                <div class="text-lg font-extrabold text-sky-300 mt-0.5">${Number(stats.webViews?.totalViews || 0).toLocaleString('th-TH')} <span class="text-[11px] font-normal text-slate-400">ครั้ง</span></div>
+                <div class="text-[10px] text-slate-400 mt-0.5">รวมคนเข้าจริง ~${Number(stats.webViews?.totalUniques || 0).toLocaleString('th-TH')} คน</div>
+              </div>
               <div class="p-3 rounded-xl bg-slate-900 border border-emerald-500/30">
                 <div class="text-[10px] text-slate-400">📡 ออนไลน์สด</div>
                 <div class="text-lg font-extrabold text-emerald-300 mt-0.5">${stats.onlineCount || 0} <span class="text-[11px] font-normal text-slate-400">เครื่อง</span></div>
@@ -1711,6 +1716,15 @@
                 <div class="text-lg font-extrabold text-fuchsia-300 mt-0.5">${syncedPlaylistsCount} <span class="text-[11px] font-normal text-slate-400">บัญชี</span></div>
               </div>
             </div>
+            ${(() => {
+              const daily = stats.webViews?.daily || {};
+              const days = Object.keys(daily).sort().slice(-7).reverse();
+              if (!days.length) return '';
+              return '<div class="p-2.5 rounded-xl bg-slate-900/80 border border-sky-500/20 flex flex-wrap items-center gap-1.5 text-[11px]">'
+                + '<span class="text-sky-300 font-bold">📊 สถิติเว็บ 7 วันล่าสุด:</span>'
+                + days.map((d) => `<span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200">${esc(d)}: <strong class="text-sky-300">${Number(daily[d]?.views || 0)}</strong> ครั้ง (${Number(daily[d]?.uniques || 0)} คน)</span>`).join('')
+                + '</div>';
+            })()}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
               <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center gap-1.5">
                 <span class="text-slate-400 font-bold">💻 สัดส่วน OS สด:</span> ${osBadges}
