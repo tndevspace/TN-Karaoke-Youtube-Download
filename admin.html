@@ -300,17 +300,46 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="card p-5 sm:p-6">
-            <h3 class="text-sm font-extrabold text-white">10 อันดับเพลงที่เปิดร้องมากที่สุด</h3>
-            <p class="text-xs text-slate-400 mt-0.5 mb-4">ยอดสะสมจากทุกแพลตฟอร์ม</p>
-            <ol id="topSongsList" class="space-y-2.5"></ol>
+        <!-- Devices: grouped online / offline -->
+        <div class="card p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">อุปกรณ์ที่ใช้งาน</h3>
+              <p id="devicesSummary" class="text-xs text-slate-400 mt-0.5">-</p>
+            </div>
+            <div id="devicesTotals" class="flex gap-2 text-[11px]"></div>
           </div>
-          <div class="card p-5 sm:p-6">
-            <h3 class="text-sm font-extrabold text-white">เครื่องที่ออนไลน์ตอนนี้</h3>
-            <p class="text-xs text-slate-400 mt-0.5 mb-4">ส่งสัญญาณภายใน 3 นาทีล่าสุด • ตำแหน่งเมืองเป็นค่าประมาณจาก IP เครือข่าย</p>
-            <div id="onlineList" class="space-y-2 max-h-[28rem] overflow-y-auto"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5">
+            <section aria-labelledby="devOnlineTitle" class="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.04] p-3 sm:p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h4 id="devOnlineTitle" class="flex items-center gap-2 text-xs font-extrabold text-emerald-200">
+                  <span class="relative flex w-2 h-2"><span class="absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping" style="background:#0aac23"></span><span class="relative inline-flex w-2 h-2 rounded-full" style="background:#0aac23"></span></span>
+                  ออนไลน์ตอนนี้
+                </h4>
+                <span id="devOnlineCount" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-200 text-[11px] font-bold tabular-nums">0</span>
+              </div>
+              <p class="text-[10px] text-slate-400 -mt-2 mb-3">กำลังใช้งาน • เรียงจากใช้นานที่สุด</p>
+              <div id="devOnlineList" class="space-y-2 max-h-[30rem] pr-1"></div>
+            </section>
+            <section aria-labelledby="devOfflineTitle" class="rounded-2xl border border-slate-700/70 bg-slate-950/30 p-3 sm:p-4">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h4 id="devOfflineTitle" class="flex items-center gap-2 text-xs font-extrabold text-slate-300">
+                  <span class="inline-flex w-2 h-2 rounded-full bg-slate-500"></span>
+                  ออฟไลน์
+                </h4>
+                <span id="devOfflineCount" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[11px] font-bold tabular-nums">0</span>
+              </div>
+              <p class="text-[10px] text-slate-400 -mt-2 mb-3">เลิกใช้ภายใน 30 วัน • เรียงจากเลิกใช้ล่าสุด</p>
+              <div id="devOfflineList" class="space-y-2 max-h-[30rem] pr-1"></div>
+            </section>
           </div>
+          <p class="text-[10px] text-slate-500 mt-3">เวลาใช้งานนับจากสัญญาณของแอปทุก 90 วินาที (คลาดเคลื่อนได้ ±2 นาที) • ตำแหน่งเมืองเป็นค่าประมาณจาก IP เครือข่าย</p>
+        </div>
+
+        <div class="card p-5 sm:p-6">
+          <h3 class="text-sm font-extrabold text-white">10 อันดับเพลงที่เปิดร้องมากที่สุด</h3>
+          <p class="text-xs text-slate-400 mt-0.5 mb-4">ยอดสะสมจากทุกแพลตฟอร์ม</p>
+          <ol id="topSongsList" class="space-y-2.5"></ol>
         </div>
 
         <div class="card p-5 sm:p-6">
@@ -2308,6 +2337,80 @@
       return new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
     };
 
+    // ---- Devices: status, session start, usage time, last used ----
+    let lastDevices = [];
+    const countryName = (code) => {
+      if (!code) return '';
+      try { return new Intl.DisplayNames(['th'], { type: 'region' }).of(code) || code; } catch { return code; }
+    };
+    const fmtDuration = (ms) => {
+      const min = Math.floor(Number(ms || 0) / 60000);
+      if (min < 1) return 'ไม่ถึง 1 นาที';
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return h ? `${h} ชม.${m ? ` ${m} นาที` : ''}` : `${m} นาที`;
+    };
+    const fmtClock = (ms) => {
+      const d = new Date(ms);
+      const sameDay = new Date().toDateString() === d.toDateString();
+      const time = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+      return sameDay ? time : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + time;
+    };
+
+    function deviceCard(d) {
+      const lastMs = Date.parse(d.lastSeen || '') || 0;
+      const startMs = Number(d.sessionStartMs || 0);
+      const todayKey = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      const place = `📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500" title="เดาจาก IP ของผู้ให้บริการอินเทอร์เน็ต อาจคลาดเคลื่อน">(ประมาณ ${esc(d.city)})</span>` : ''}`;
+      const usage = d.usageTotalMs !== undefined
+        ? `วันนี้ ${esc(d.usageDay === todayKey && Number(d.usageTodayMs) > 0 ? fmtDuration(d.usageTodayMs) : 'ยังไม่ได้ใช้')} • รวม ${esc(fmtDuration(d.usageTotalMs))} • ${fmtN(d.sessionCount || 1)} ครั้ง`
+        : '';
+      const head = `<div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-100 truncate">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span></div>
+          <div class="text-[10px] text-slate-400 shrink-0">${place}</div>
+        </div>`;
+      if (d.online) {
+        return `<div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/20">
+          ${head}
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <div class="rounded-lg bg-slate-900/80 px-2.5 py-1.5"><div class="text-[10px] text-slate-400">เริ่มใช้</div><div class="text-xs font-bold text-slate-100 tabular-nums">${startMs ? esc(fmtClock(startMs)) : '—'}</div></div>
+            <div class="rounded-lg bg-slate-900/80 px-2.5 py-1.5"><div class="text-[10px] text-slate-400">ใช้มาแล้ว</div><div class="text-xs font-bold text-emerald-200 tabular-nums">${startMs ? esc(fmtDuration(lastMs - startMs)) : '—'}</div></div>
+          </div>
+          <div class="text-[11px] text-slate-300 mt-2 truncate" title="${esc(d.currentSong || '')}">🎵 ${esc(d.currentSong || 'ยังไม่ได้เปิดเพลง')}</div>
+          ${usage ? `<div class="text-[10px] text-slate-500 mt-0.5">${usage}</div>` : ''}
+        </div>`;
+      }
+      return `<div class="p-3 rounded-xl bg-slate-950/50 border border-slate-800">
+          ${head}
+          <div class="mt-1.5 text-[11px] text-slate-300">เลิกใช้ล่าสุด <strong class="text-slate-100">${esc(relTime(d.lastSeen))}</strong>${lastMs ? ` <span class="text-slate-500">(${esc(fmtClock(lastMs))})</span>` : ''}</div>
+          ${startMs ? `<div class="text-[11px] text-slate-400 mt-0.5">ใช้ครั้งล่าสุด ${esc(fmtDuration(lastMs - startMs))} • เริ่ม ${esc(fmtClock(startMs))}</div>` : ''}
+          ${usage ? `<div class="text-[10px] text-slate-500 mt-0.5">${usage}</div>` : ''}
+        </div>`;
+    }
+
+    function renderDevices() {
+      const online = lastDevices.filter((d) => d.online)
+        .sort((a, b) => (Number(a.sessionStartMs) || Infinity) - (Number(b.sessionStartMs) || Infinity));
+      const offline = lastDevices.filter((d) => !d.online);
+      const todayKey = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      const usedToday = lastDevices.filter((d) => d.online || (d.usageDay === todayKey && Number(d.usageTodayMs) > 0)).length;
+      const todayMs = lastDevices.reduce((sum, d) => sum + (d.usageDay === todayKey ? Number(d.usageTodayMs || 0) : 0), 0);
+      document.getElementById('devicesSummary').textContent =
+        `ทั้งหมด ${fmtN(lastDevices.length)} เครื่องที่ใช้งานใน 30 วันล่าสุด`;
+      document.getElementById('devicesTotals').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">ใช้งานวันนี้ <strong class="text-white tabular-nums">${fmtN(usedToday)}</strong> เครื่อง</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">เวลารวมวันนี้ <strong class="text-white">${esc(fmtDuration(todayMs))}</strong></span>`;
+      document.getElementById('devOnlineCount').textContent = fmtN(online.length);
+      document.getElementById('devOfflineCount').textContent = fmtN(offline.length);
+      const fill = (id, list, empty) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('overflow-y-auto', list.length > 3); // no stray scrollbar on short lists
+        el.innerHTML = list.length ? list.slice(0, 100).map(deviceCard).join('') : `<div class="text-xs text-slate-500 py-6 text-center">${empty}</div>`;
+      };
+      fill('devOnlineList', online, 'ไม่มีเครื่องที่ออนไลน์ในช่วง 3 นาทีนี้');
+      fill('devOfflineList', offline, 'ยังไม่มีเครื่องที่เลิกใช้ใน 30 วันนี้');
+    }
+
     function kpiTile(label, value, unit, sub = '') {
       return `
         <div class="card p-4">
@@ -2529,32 +2632,9 @@
             .join('')
         : '<li class="text-xs text-slate-500">ยังไม่มีสถิติเพลง</li>';
 
-      const online = stats.onlineDevices || [];
-      // Location is Cloudflare's IP geolocation: the country is reliable, the city often is not
-      // (Thai ISPs route through exchanges in other provinces), so the city is shown as approximate.
-      const countryName = (code) => {
-        if (!code) return '';
-        try { return new Intl.DisplayNames(['th'], { type: 'region' }).of(code) || code; } catch { return code; }
-      };
-      const onlineEl = document.getElementById('onlineList');
-      // only scroll when there is a list; an empty overflow box can show a stray scrollbar
-      onlineEl.classList.toggle('overflow-y-auto', online.length > 0);
-      onlineEl.innerHTML = online.length
-        ? online
-            .slice(0, 50)
-            .map(
-              (d) => `
-          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800">
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-slate-100">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span></div>
-              <div class="text-[11px] text-slate-400 mt-0.5">📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500" title="เดาจาก IP ของผู้ให้บริการอินเทอร์เน็ต อาจคลาดเคลื่อนหลายร้อยกิโลเมตร">(ประมาณ ${esc(d.city)})</span>` : ''} • ${esc(relTime(d.lastSeen))}</div>
-              <div class="text-[11px] text-slate-300 mt-0.5 truncate">🎵 ${esc(d.currentSong || 'ยังไม่ได้เปิดเพลง')}</div>
-            </div>
-            ${d.googleMapsUrl ? `<a href="${esc(d.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" title="จุดโดยประมาณจาก IP ไม่ใช่ GPS" class="text-[11px] text-sky-300 hover:text-sky-200 underline shrink-0">แผนที่ (ประมาณ) ↗</a>` : ''}
-          </div>`
-            )
-            .join('')
-        : '<div class="text-xs text-slate-500">ไม่มีเครื่องที่ออนไลน์ในช่วง 3 นาทีนี้</div>';
+      // Prefer the 30-day device list (online + offline); older Workers only send onlineDevices
+      lastDevices = stats.recentDevices || (stats.onlineDevices || []).map((d) => ({ ...d, online: true }));
+      renderDevices();
 
       const google = users.filter((u) => u.provider === 'google').length;
       document.getElementById('membersSummary').textContent = users.length
