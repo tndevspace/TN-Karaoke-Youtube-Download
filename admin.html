@@ -299,6 +299,90 @@
             <input id="ctrlAnnouncement" type="text" class="input" placeholder="เช่น 🎉 อัปเดตเวอร์ชันใหม่! รองรับขอเพลงผ่านมือถือและ 2 ภาษาแล้ว" />
           </div>
 
+          <!-- UI Buttons Show/Hide Control (Default = Show All) -->
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-sky-500/30 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-sky-300">🎛️ กำหนดปุ่มที่แสดง / ซ่อน บนหน้าเว็บและในแอป (เริ่มต้น: แสดงทั้งหมด)</div>
+                <div class="text-xs text-slate-400">
+                  เลือกติ๊กถูกเพื่อ <strong>แสดง</strong> หรือเอาติ๊กออกเพื่อ <strong>ซ่อน</strong> ปุ่มต่างๆ ได้ทันทีใน &lt;10 วินาที
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="setAllUiButtons(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600 text-emerald-200 hover:text-white border border-emerald-500/40 text-[11px] font-bold cursor-pointer">✅ แสดงทั้งหมด</button>
+                <button type="button" onclick="setAllUiButtons(false)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer">🚫 ซ่อนทั้งหมด</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[11px] font-extrabold text-amber-300">🌐 ปุ่มบนหน้าเว็บ (karaoke.melodae.com)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webNavSocial" type="checkbox" checked class="w-4 h-4 accent-sky-400" />
+                  <span class="text-slate-200">📱 เมนูบน: ติดตามโซเชียล</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webNavCoffee" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+                  <span class="text-slate-200">☕ เมนูบน: เลี้ยงกาแฟ</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webNavDownload" type="checkbox" checked class="w-4 h-4 accent-fuchsia-400" />
+                  <span class="text-slate-200">⬇️ เมนูบน: ดาวน์โหลดฟรี</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webHeroDownload" type="checkbox" checked class="w-4 h-4 accent-fuchsia-400" />
+                  <span class="text-slate-200">⬇️ หน้าแรก: ดาวน์โหลดแอป</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webHeroCoffee" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+                  <span class="text-slate-200">☕ หน้าแรก: เลี้ยงกาแฟผู้พัฒนา</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webHeroManual" type="checkbox" checked class="w-4 h-4 accent-slate-300" />
+                  <span class="text-slate-200">📖 หน้าแรก: อ่านคู่มือใช้งาน</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webSupportSection" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+                  <span class="text-slate-200">💖 โซนเลี้ยงกาแฟ &amp; LINE</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webGearSection" type="checkbox" checked class="w-4 h-4 accent-orange-400" />
+                  <span class="text-slate-200">🛒 โซนอุปกรณ์แนะนำ</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_webTopChartSection" type="checkbox" checked class="w-4 h-4 accent-rose-400" />
+                  <span class="text-slate-200">🔥 โซนชาร์ตเพลงฮิต TOP HOT</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-800/80">
+              <div class="text-[11px] font-extrabold text-cyan-300">🖥️ ปุ่มในโปรแกรมคอม (Windows / macOS)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_appShowWebsiteBtn" type="checkbox" checked class="w-4 h-4 accent-sky-400" />
+                  <span class="text-slate-200">🌐 ปุ่ม หน้าเว็บ</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_appShowFbBtn" type="checkbox" checked class="w-4 h-4 accent-blue-500" />
+                  <span class="text-slate-200">📘 ปุ่ม เพจ FB</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_appShowOpenChatBtn" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
+                  <span class="text-slate-200">💬 ปุ่ม LINE OpenChat</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_appShowGearBtn" type="checkbox" checked class="w-4 h-4 accent-orange-400" />
+                  <span class="text-slate-200">🛒 ปุ่ม อุปกรณ์แนะนำ</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input id="btnToggle_appShowCoffeeBtn" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
+                  <span class="text-slate-200">☕ ปุ่ม เลี้ยงกาแฟ</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
           <!-- Idle Auto-Play Music Control -->
           <div class="p-4 rounded-2xl bg-slate-950/80 border border-cyan-500/30 space-y-3">
             <label class="flex items-center justify-between gap-4 cursor-pointer">
@@ -1060,6 +1144,30 @@
       showToast(`⏰ ตั้งเวลาปิดปรับปรุง ${minutes} นาทีแล้ว (กดบันทึกด้านบนเพื่อเริ่มใช้งาน)`);
     }
 
+    const UI_BUTTON_KEYS = [
+      'webNavSocial',
+      'webNavCoffee',
+      'webNavDownload',
+      'webHeroDownload',
+      'webHeroCoffee',
+      'webHeroManual',
+      'webSupportSection',
+      'webGearSection',
+      'webTopChartSection',
+      'appShowWebsiteBtn',
+      'appShowFbBtn',
+      'appShowOpenChatBtn',
+      'appShowGearBtn',
+      'appShowCoffeeBtn',
+    ];
+
+    function setAllUiButtons(val) {
+      UI_BUTTON_KEYS.forEach((k) => {
+        const el = document.getElementById('btnToggle_' + k);
+        if (el) el.checked = Boolean(val);
+      });
+    }
+
     function setAllMaintTargets(val) {
       ['maintTargetWeb', 'maintTargetWin', 'maintTargetMac', 'maintTargetAndroid'].forEach((id) => {
         const el = document.getElementById(id);
@@ -1090,6 +1198,12 @@
       document.getElementById('ctrlDownloadsEnabled').checked = sc.downloadsEnabled !== false;
       document.getElementById('ctrlDownloadsDisabledMsg').value = sc.downloadsDisabledMessage || '';
       document.getElementById('ctrlAnnouncement').value = sc.announcement || '';
+
+      const uiBtns = sc.uiButtons || configData.uiButtons || {};
+      UI_BUTTON_KEYS.forEach((k) => {
+        const el = document.getElementById('btnToggle_' + k);
+        if (el) el.checked = uiBtns[k] !== false;
+      });
 
       const idle = configData.idleAutoPlay || {
         enabled: false,
@@ -2312,6 +2426,9 @@
         downloadsEnabled: document.getElementById('ctrlDownloadsEnabled').checked,
         downloadsDisabledMessage: document.getElementById('ctrlDownloadsDisabledMsg').value.trim(),
         announcement: document.getElementById('ctrlAnnouncement').value.trim(),
+        uiButtons: Object.fromEntries(
+          UI_BUTTON_KEYS.map((k) => [k, document.getElementById('btnToggle_' + k)?.checked !== false])
+        ),
       };
 
       const idleChanUrl = document.getElementById('idleChannelUrl').value.trim();

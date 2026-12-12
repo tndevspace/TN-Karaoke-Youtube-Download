@@ -14,7 +14,23 @@
     "maintenanceEndAt": "",
     "downloadsEnabled": true,
     "downloadsDisabledMessage": "ปิดการดาวน์โหลดไฟล์ชั่วคราว กำลังเตรียมอัปเดตเวอร์ชันใหม่",
-    "announcement": ""
+    "announcement": "",
+    "uiButtons": {
+      "webNavSocial": true,
+      "webNavCoffee": true,
+      "webNavDownload": true,
+      "webHeroDownload": true,
+      "webHeroCoffee": true,
+      "webHeroManual": true,
+      "webSupportSection": true,
+      "webGearSection": true,
+      "webTopChartSection": true,
+      "appShowWebsiteBtn": true,
+      "appShowFbBtn": true,
+      "appShowOpenChatBtn": true,
+      "appShowGearBtn": true,
+      "appShowCoffeeBtn": true
+    }
   },
   "downloadOverrides": {
     "version": "",
@@ -24,8 +40,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "1.8.1",
-    "releaseNotes": "ย้ายแถบเพลงฮิต (ฮิตติดชาร์ต) ในโหมดเต็มจอลงมาวางคู่กับแถบไฟ EQ ด้านล่าง ไม่บังชื่อเพลงด้านบนแล้ว! พร้อม Smart Campaign Pop-Up (12.12 & ปีใหม่ 2027)",
+    "latestVersion": "1.8.2",
+    "releaseNotes": "เพิ่มปุ่มลัด เพจ FB และ LINE OpenChat ในโปรแกรมคอม (ข้างปุ่มหน้าเว็บ) พร้อมสวิตช์เปิด-ปิดการแสดงปุ่มต่างๆ บนหน้าเว็บและแอปผ่านหน้า Admin",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
