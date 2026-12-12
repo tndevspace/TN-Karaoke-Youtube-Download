@@ -40,8 +40,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "1.8.3",
-    "releaseNotes": "แก้ไขไอคอนแอป Windows (.exe / Desktop / Taskbar) ให้เป็นโลโก้ไมค์ทองคำตัวใหม่สมบูรณ์ และรีเฟรชไอคอนแคชอัตโนมัติหลังติดตั้ง",
+    "latestVersion": "1.8.4",
+    "releaseNotes": "โหมด 🎤 ฟังต้นฉบับ ต่อเนื่องทุกเพลงจนกว่าจะกดออก + จุดไฟ LED/กรอบแสงบอกสถานะปุ่มที่เปิดใช้งานอยู่ทุกปุ่ม + แก้ไขไอคอน Windows EXE เป็นไมค์ทองคำตัวใหม่สมบูรณ์",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
