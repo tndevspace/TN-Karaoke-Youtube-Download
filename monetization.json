@@ -24,8 +24,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "1.7.9",
-    "releaseNotes": "เพิ่มระบบ 2 ภาษา (TH/EN), ขอเพลงผ่านมือถือ QR Code, หน้าปัดไฟ EQ 6 สไตล์, ระบบ Auto-Update และเสริมความปลอดภัย",
+    "latestVersion": "1.8.0",
+    "releaseNotes": "เพิ่ม Smart Campaign Pop-Up แจ้งข่าวสาร/โปรโมชัน 12.12 & ปีใหม่ 2027 ควบคุมผ่าน Admin พร้อมตั้งรอบแจ้งเตือนและนับสถิติ Views/Clicks, อัปเดตสถิติผู้เข้าชมหน้าเว็บจริงบน Cloudflare KV",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
@@ -249,5 +249,56 @@
     "delayMinutes": 10,
     "muted": true,
     "channelUrl": "https://www.youtube.com/@TNMusicStation/videos"
+  },
+  "campaigns": {
+    "enabled": true,
+    "triggerMode": "startup_and_songs",
+    "intervalMinutes": 60,
+    "everyNSongs": 4,
+    "allowDismissToday": true,
+    "items": [
+      {
+        "id": "camp_1212",
+        "enabled": true,
+        "badge": "🔥 ดีล 12.12 ลดแรงส่งท้ายปี",
+        "title": "ดีล 12.12 ชุดคาราโอเกะ & มิกเซอร์ลดพิเศษสูงสุด 50%!",
+        "message": "ช้อปไมค์ไร้สาย ลำโพงปาร์ตี้ และซาวด์การ์ดแท้ผ่านร้านแนะนำ Shopee ราคาพิเศษสุดเฉพาะช่วง 12.12 พร้อมโค้ดส่งฟรี! แวะช้อปวันนี้ช่วยสนับสนุนทีมพัฒนาให้ทำแอปฟรีดีๆ ต่อไปด้วยน้า 🎤✨",
+        "imageUrl": "https://karaoke.melodae.com/campaigns/promo-1212.jpg",
+        "ctaLabel": "🛒 ช้อปดีล 12.12 Shopee ↗",
+        "ctaUrl": "https://collshp.com/tanongdiyshop?view=storefront",
+        "secondaryLabel": "☕ เลี้ยงกาแฟผู้พัฒนา",
+        "secondaryAction": "coffee",
+        "secondaryUrl": "",
+        "startAt": "",
+        "endAt": "",
+        "targets": {
+          "web": true,
+          "windows": true,
+          "macos": true,
+          "android": true
+        }
+      },
+      {
+        "id": "camp_ny2027",
+        "enabled": true,
+        "badge": "🎆 ต้อนรับปีใหม่ 2027 • ปาร์ตี้ & พูลวิลล่า",
+        "title": "ฉลองปีใหม่ 2027 — เปิดปาร์ตี้ KTV หรือรับทำแอปโลโก้ร้านของคุณ!",
+        "message": "เตรียมเครื่องเสียงให้พร้อมสำหรับคืนเคาท์ดาวน์ปีใหม่! มีให้เลือกทั้งชุดอุปกรณ์ปาร์ตี้ราคาคุ้ม หรือติดต่องานทำแอป TN Karaoke KTV ติดโลโก้แบรนด์/ร้านอาหาร/พูลวิลล่าของคุณเอง ทัก LINE @674luhas ได้เลยครับ 🥳🎶",
+        "imageUrl": "https://karaoke.melodae.com/campaigns/promo-newyear.jpg",
+        "ctaLabel": "💬 ทัก LINE @674luhas ↗",
+        "ctaUrl": "https://line.me/R/ti/p/@674luhas",
+        "secondaryLabel": "🛒 ดูอุปกรณ์ปาร์ตี้ปีใหม่",
+        "secondaryAction": "gear",
+        "secondaryUrl": "",
+        "startAt": "",
+        "endAt": "",
+        "targets": {
+          "web": true,
+          "windows": true,
+          "macos": true,
+          "android": true
+        }
+      }
+    ]
   }
 }

@@ -288,7 +288,7 @@
         </div>
         <div class="ktv-card rounded-2xl p-4 sm:p-5">
           <div data-i18n="statVerLabel" class="text-[11px] font-semibold text-amber-200/70">เวอร์ชันล่าสุด</div>
-          <div id="statVersion" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-300 mt-1">v1.7.9</div>
+          <div id="statVersion" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-300 mt-1">v1.8.0</div>
           <div class="text-[10px] text-slate-400 mt-1">Windows, macOS & Android</div>
         </div>
       </div>
@@ -400,7 +400,7 @@
     <div class="mt-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-fuchsia-500/10 to-cyan-500/10 border border-amber-400/30 p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <span id="latestFeatureBadge" data-i18n="newBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
-          ✨ ฟีเจอร์ใหม่ล่าสุดใน v1.7.9
+          ✨ ฟีเจอร์ใหม่ล่าสุดใน v1.8.0
         </span>
         <span data-i18n="newSub" class="text-[11px] text-slate-400">รองรับครบทั้ง Windows, macOS และ Android</span>
       </div>
@@ -464,7 +464,7 @@
             <div class="space-y-3 mt-5">
               <a
                 id="btnWinSetup"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.7.9/TN-Karaoke-KTV-Setup-1.7.9.exe"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.8.0/TN-Karaoke-KTV-Setup-1.8.0.exe"
                 download
                 class="w-full py-3.5 px-5 rounded-xl ktv-gold-btn font-extrabold text-sm flex items-center justify-between transition"
               >
@@ -474,7 +474,7 @@
 
               <a
                 id="btnWinPortable"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.7.9/TN-Karaoke-KTV-Portable-1.7.9.exe"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.8.0/TN-Karaoke-KTV-Portable-1.8.0.exe"
                 download
                 class="w-full py-3 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/20 text-slate-100 font-semibold text-xs flex items-center justify-between transition"
               >
@@ -513,7 +513,7 @@
             <div class="space-y-3 mt-5">
               <a
                 id="btnMacArm"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.7.9/TN-Karaoke-KTV-1.7.9-mac-arm64.zip"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.8.0/TN-Karaoke-KTV-1.8.0-mac-arm64.zip"
                 download
                 class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white font-extrabold text-sm flex items-center justify-between border border-fuchsia-300/30 shadow-lg shadow-fuchsia-600/25 transition"
               >
@@ -523,7 +523,7 @@
 
               <a
                 id="btnMacIntel"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.7.9/TN-Karaoke-KTV-1.7.9-mac-x64.zip"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.8.0/TN-Karaoke-KTV-1.8.0-mac-x64.zip"
                 download
                 class="w-full py-3 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/20 text-slate-100 font-semibold text-xs flex items-center justify-between transition"
               >
@@ -574,7 +574,7 @@
             <div class="space-y-3 mt-5">
               <a
                 id="btnAndroidApk"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.7.9/TN-Karaoke-KTV-1.7.9-android.apk"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v1.8.0/TN-Karaoke-KTV-1.8.0-android.apk"
                 download
                 class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-between shadow-lg shadow-emerald-600/25 transition"
               >
@@ -1025,6 +1025,33 @@
     </div>
   </section>
 
+  <!-- Smart Campaign Pop-Up Modal (Admin-Controlled) -->
+  <div id="campaignWebModal" class="hidden fixed inset-0 z-[92] bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if (event.target === this) closeWebCampaign('dismiss')">
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-gradient-to-b from-slate-900 via-slate-950 to-black border border-amber-400/50 shadow-[0_24px_80px_rgba(245,158,11,0.28)]">
+      <button type="button" onclick="closeWebCampaign('dismiss')" aria-label="ปิดหน้าต่าง" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/75 hover:bg-rose-600 text-white font-bold border border-white/25 flex items-center justify-center cursor-pointer transition shadow-lg">✕</button>
+      <div id="campWebImgWrap" class="relative w-full aspect-video bg-slate-900 overflow-hidden hidden">
+        <img id="campWebImg" src="" alt="Promo" class="w-full h-full object-cover" onerror="document.getElementById('campWebImgWrap').classList.add('hidden')" />
+        <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent pointer-events-none"></div>
+      </div>
+      <div class="p-5 sm:p-6 space-y-3.5">
+        <span id="campWebBadge" class="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-300 text-[11px] font-extrabold"></span>
+        <h3 id="campWebTitle" class="text-lg sm:text-xl font-black text-white leading-snug"></h3>
+        <p id="campWebMsg" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line"></p>
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <a id="campWebCta" href="#" target="_blank" rel="noopener noreferrer" onclick="trackWebCampaignClick()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 hover:brightness-110 text-slate-950 font-black text-sm text-center shadow-lg shadow-amber-500/25 transition"></a>
+          <button id="campWebSec" type="button" onclick="handleWebCampaignSecondary()" class="py-3 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-amber-200 font-bold text-xs sm:text-sm border border-amber-400/30 transition cursor-pointer shrink-0"></button>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+          <span>TN Karaoke KTV • ประกาศจากผู้พัฒนา</span>
+          <div class="flex items-center gap-3">
+            <button id="campWebDismissTodayBtn" type="button" onclick="dismissWebCampaignToday()" class="text-slate-400 hover:text-amber-300 underline cursor-pointer transition">ไม่ต้องแสดงอีกวันนี้</button>
+            <button type="button" onclick="closeWebCampaign('dismiss')" class="text-slate-200 hover:text-white font-semibold cursor-pointer transition">ปิดหน้าต่าง</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer + Legal Disclaimer & Privacy Policy -->
   <footer class="border-t border-amber-500/15 py-10 text-center text-xs text-slate-500 bg-[#040408]">
     <div class="max-w-5xl mx-auto px-4 space-y-5">
@@ -1148,7 +1175,7 @@
 
         const latest = releases[0];
         if (latest) {
-          const tag = latest.tag_name || 'v1.7.9';
+          const tag = latest.tag_name || 'v1.8.0';
           window.__latestReleaseTag = tag;
           statVersion.textContent = tag;
           if (typeof I18N !== 'undefined') {
@@ -1196,17 +1223,24 @@
     async function loadMonetization() {
       let cfg = null;
       let liveMaint = null;
-      const [cfgResult, maintResult] = await Promise.all([
+      let liveCampaigns = null;
+      const [cfgResult, maintResult, campResult] = await Promise.all([
         fetch(REMOTE_CONFIG_URL + '?t=' + Date.now(), { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
         fetch('https://telemetry.melodae.com/api/maintenance?t=' + Date.now(), { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
+        fetch('https://telemetry.melodae.com/api/campaigns?t=' + Date.now(), { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
       ]);
       cfg = cfgResult;
       if (maintResult && maintResult.ok && maintResult.maintenance) {
         liveMaint = maintResult.maintenance;
+      }
+      if (campResult && campResult.ok && campResult.campaigns) {
+        liveCampaigns = campResult.campaigns;
       }
       if (!cfg) {
         try {
@@ -1218,7 +1252,10 @@
       if (liveMaint) {
         cfg.siteControl = { ...(cfg.siteControl || {}), ...liveMaint };
       }
-      if (!cfg.siteControl && !cfg.products) return;
+      if (liveCampaigns) {
+        cfg.campaigns = liveCampaigns;
+      }
+      if (!cfg.siteControl && !cfg.products && !cfg.campaigns) return;
 
       if (cfg.siteControl) {
         const sc = cfg.siteControl;
@@ -1566,7 +1603,7 @@
         f7Desc: 'แถบเพลงฮิตวิ่งด้านบน (โชว์แม้เปิดเต็มจอ) กด 1 คลิกเพิ่มเข้าคิวทันที และเปิด/ปิดซ่อนแถบได้ตลอดเวลา',
         f8Title: 'ซิงก์คลาวด์ & จำล็อกอินถาวร',
         f8Desc: 'ล็อกอิน Google ซิงก์เพลย์ลิสต์ข้าม Windows/Mac/Android จำการล็อกอินข้ามการอัปเดตถาวร + แชร์ Shortlink ทาง LINE',
-        newBadge: '✨ ฟีเจอร์ใหม่ล่าสุดใน v1.7.9',
+        newBadge: '✨ ฟีเจอร์ใหม่ล่าสุดใน v1.8.0',
         newSub: 'รองรับครบทั้ง Windows, macOS และ Android',
         n1Title: '🎤 ฟังต้นฉบับ 1 คลิก & กลับคาราโอเกะ',
         n1Desc: 'ร้องคาราโอเกะอยู่แล้วลืมเนื้อหรือทำนอง? กดปุ่มเดียวระบบวิ่งหาเพลงต้นฉบับที่มีนักร้องให้ฟังทันที พร้อมปุ่มกลับคาราโอเกะเดิม (เฉพาะสมาชิก)',
@@ -1631,7 +1668,7 @@
         f7Desc: 'Live scrolling Top Hot songs bar (even in Fullscreen!) — click any trending song to queue immediately or toggle ON/OFF anytime.',
         f8Title: 'Cloud Sync & Persistent Login',
         f8Desc: 'Sign in with Google to sync playlists across Windows/Mac/Android, stay logged in across app updates, and share short links on LINE.',
-        newBadge: '✨ What’s New in v1.7.9',
+        newBadge: '✨ What’s New in v1.8.0',
         newSub: 'Available across Windows, macOS & Android',
         n1Title: '🎤 1-Click Original Song Switch',
         n1Desc: 'Forgot the melody mid-karaoke? Click once to auto-find and play the original singer MV, then jump straight back to your karaoke track (Members).',
@@ -2070,6 +2107,184 @@
     }
     pollInstantMaintenance();
     setInterval(pollInstantMaintenance, 10000);
+
+    // Smart Website Campaign Pop-Up Engine
+    let __activeWebCampaign = null;
+    let __webCampaignCfg = null;
+    let __webCampaignInterval = null;
+
+    function reportWebCampaignEvent(id, event) {
+      if (!id) return;
+      try {
+        fetch('https://telemetry.melodae.com/api/campaign-event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, event, platform: 'web' }),
+        }).catch(() => {});
+      } catch {}
+    }
+
+    function getWebEligibleCampaigns(campCfg) {
+      if (!campCfg || campCfg.enabled === false) return [];
+      const items = Array.isArray(campCfg.items) ? campCfg.items : [];
+      const today = new Date().toISOString().slice(0, 10);
+      let dismissed = {};
+      try {
+        dismissed = campCfg.allowDismissToday !== false ? JSON.parse(localStorage.getItem('tn_web_camp_dismissed_v1') || '{}') : {};
+      } catch {}
+      const now = Date.now();
+      return items.filter((item) => {
+        if (!item || item.enabled === false) return false;
+        const targets = item.targets || { web: true, windows: true, macos: true, android: true };
+        if (targets.web === false) return false;
+        if (dismissed[item.id] === today) return false;
+        if (item.startAt) {
+          const s = Date.parse(item.startAt);
+          if (Number.isFinite(s) && now < s) return false;
+        }
+        if (item.endAt) {
+          const e = Date.parse(item.endAt);
+          if (Number.isFinite(e) && now > e) return false;
+        }
+        return Boolean(item.title || item.message || item.imageUrl);
+      });
+    }
+
+    function showWebCampaign() {
+      const maintOverlay = document.getElementById('maintenanceOverlay');
+      if (maintOverlay && !maintOverlay.classList.contains('hidden')) return;
+      const modal = document.getElementById('campaignWebModal');
+      if (!modal || !modal.classList.contains('hidden')) return;
+      const list = getWebEligibleCampaigns(__webCampaignCfg);
+      if (!list.length) return;
+
+      let idx = 0;
+      try {
+        idx = Number(localStorage.getItem('tn_web_camp_rotate_idx') || 0);
+        localStorage.setItem('tn_web_camp_rotate_idx', String((idx + 1) % 100000));
+      } catch {}
+      const c = list[idx % list.length];
+      __activeWebCampaign = c;
+
+      const imgWrap = document.getElementById('campWebImgWrap');
+      const imgEl = document.getElementById('campWebImg');
+      if (c.imageUrl && safeUrl(c.imageUrl)) {
+        imgEl.src = safeUrl(c.imageUrl);
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+
+      const badgeEl = document.getElementById('campWebBadge');
+      badgeEl.textContent = c.badge || '';
+      badgeEl.style.display = c.badge ? 'inline-flex' : 'none';
+
+      document.getElementById('campWebTitle').textContent = c.title || '';
+      document.getElementById('campWebMsg').textContent = c.message || '';
+
+      const ctaEl = document.getElementById('campWebCta');
+      const safeCta = safeUrl(c.ctaUrl);
+      if (c.ctaLabel && safeCta) {
+        ctaEl.textContent = c.ctaLabel;
+        ctaEl.href = safeCta;
+        ctaEl.classList.remove('hidden');
+      } else {
+        ctaEl.classList.add('hidden');
+      }
+
+      const secEl = document.getElementById('campWebSec');
+      if (c.secondaryAction && c.secondaryAction !== 'none' && c.secondaryLabel) {
+        secEl.textContent = c.secondaryLabel;
+        secEl.classList.remove('hidden');
+      } else {
+        secEl.classList.add('hidden');
+      }
+
+      const dismissBtn = document.getElementById('campWebDismissTodayBtn');
+      if (dismissBtn) {
+        dismissBtn.style.display = __webCampaignCfg?.allowDismissToday === false ? 'none' : '';
+      }
+
+      modal.classList.remove('hidden');
+      reportWebCampaignEvent(c.id, 'view');
+    }
+
+    function closeWebCampaign(reason = 'dismiss') {
+      const modal = document.getElementById('campaignWebModal');
+      if (modal) modal.classList.add('hidden');
+      if (reason && __activeWebCampaign) {
+        reportWebCampaignEvent(__activeWebCampaign.id, reason);
+      }
+      __activeWebCampaign = null;
+    }
+
+    function dismissWebCampaignToday() {
+      if (__activeWebCampaign) {
+        try {
+          const today = new Date().toISOString().slice(0, 10);
+          const map = JSON.parse(localStorage.getItem('tn_web_camp_dismissed_v1') || '{}');
+          const next = {};
+          for (const [k, v] of Object.entries(map)) {
+            if (v === today) next[k] = v;
+          }
+          next[__activeWebCampaign.id] = today;
+          localStorage.setItem('tn_web_camp_dismissed_v1', JSON.stringify(next));
+        } catch {}
+      }
+      closeWebCampaign('dismiss');
+    }
+
+    function trackWebCampaignClick() {
+      if (__activeWebCampaign) {
+        reportWebCampaignEvent(__activeWebCampaign.id, 'click');
+      }
+      setTimeout(() => closeWebCampaign(null), 150);
+    }
+
+    function handleWebCampaignSecondary() {
+      const c = __activeWebCampaign;
+      if (!c) return closeWebCampaign(null);
+      reportWebCampaignEvent(c.id, 'click');
+      closeWebCampaign(null);
+      if (c.secondaryAction === 'coffee') {
+        document.getElementById('support')?.scrollIntoView({ behavior: 'smooth' });
+      } else if (c.secondaryAction === 'gear') {
+        document.getElementById('gear')?.scrollIntoView({ behavior: 'smooth' });
+      } else if (c.secondaryAction === 'url' && safeUrl(c.secondaryUrl)) {
+        window.open(safeUrl(c.secondaryUrl), '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    async function initWebCampaigns() {
+      try {
+        const [campRes, monRes] = await Promise.all([
+          fetch('https://telemetry.melodae.com/api/campaigns?t=' + Date.now(), { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+          fetch('./monetization.json?t=' + Date.now(), { cache: 'no-store' })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+        ]);
+        const campCfg = campRes?.ok && campRes.campaigns ? campRes.campaigns : monRes?.campaigns;
+        if (!campCfg || campCfg.enabled === false) return;
+        __webCampaignCfg = campCfg;
+
+        const mode = campCfg.triggerMode || 'startup_and_songs';
+        if (mode !== 'every_n_songs' || getWebEligibleCampaigns(campCfg).length > 0) {
+          setTimeout(showWebCampaign, 1400);
+        }
+        if (mode === 'interval_minutes') {
+          const ms = Math.max(1, Number(campCfg.intervalMinutes) || 60) * 60 * 1000;
+          clearInterval(__webCampaignInterval);
+          __webCampaignInterval = setInterval(showWebCampaign, ms);
+        }
+      } catch {}
+    }
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initWebCampaigns);
+    } else {
+      initWebCampaigns();
+    }
   </script>
 </body>
 </html>

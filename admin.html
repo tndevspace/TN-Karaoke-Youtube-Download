@@ -177,6 +177,9 @@
         <button data-tab="channels" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🎵 ช่องแนะนำ (<span id="chanCount">0</span>)
         </button>
+        <button data-tab="campaigns" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          📢 Pop-Up ข่าว (<span id="campCount">0</span>)
+        </button>
         <button data-tab="trending" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🔥 เพลงฮิต & 📡 ออนไลน์ (<span id="trendCount">0</span>)
         </button>
@@ -779,7 +782,97 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB 7: Smart Campaign Pop-Up Manager -->
+      <section id="panel-campaigns" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-amber-300">📢 จัดการ Pop-Up แจ้งข่าวสาร กิจกรรม &amp; โปรโมชัน (ทุกแพลตฟอร์ม)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                เด้งเตือนสวยๆ ตอนเข้าเว็บ/เปิดแอป และตั้งรอบเตือนซ้ำได้ (เช่น แคมเปญ 12.12, ปีใหม่, ลิงก์ช้อปช่วยสนับสนุน หรือรับทำแอปติดโลโก้) — ไม่เด้งขัดจังหวะตอนร้องเพลงเต็มจอ!
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                onclick="loadCampaignStats()"
+                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-bold cursor-pointer transition border border-sky-500/30"
+              >
+                📊 รีเฟรชยอดดู/คลิก
+              </button>
+              <button
+                onclick="addCampaign()"
+                class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer transition"
+              >
+                + เพิ่ม Pop-Up ใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Trigger & Master Controls -->
+          <div class="p-4 rounded-2xl bg-slate-950/80 border border-amber-500/30 space-y-3">
+            <label class="flex items-center justify-between gap-4 cursor-pointer">
+              <div>
+                <div class="text-sm font-bold text-amber-300">✨ เปิดใช้งาน Smart Campaign Pop-Up</div>
+                <div class="text-xs text-slate-400">เปิดหรือปิดระบบ Pop-Up ทั้งหมดได้ในปุ่มเดียว (มีผลทันที &lt;1 วินาทีบน KV)</div>
+              </div>
+              <input id="campMasterEnabled" type="checkbox" checked class="w-5 h-5 accent-amber-500 cursor-pointer shrink-0" />
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
+              <div>
+                <label class="block text-xs font-semibold text-amber-200 mb-1">🔁 รูปแบบการแจ้งเตือนซ้ำ</label>
+                <select id="campTriggerMode" class="input">
+                  <option value="startup_only">ตอนเปิดแอป / เข้าเว็บครั้งแรก (ปิดแล้วเปิดใหม่ค่อยเด้ง)</option>
+                  <option value="interval_minutes">ตอนเปิด + เตือนซ้ำตามเวลาที่ตั้ง (นาที)</option>
+                  <option value="every_n_songs">ทุกๆ กี่เพลงที่ร้อง (เช่น ทุก 4 เพลง)</option>
+                  <option value="startup_and_songs">ตอนเปิด + ทุกๆ กี่เพลงที่ร้อง (แนะนำ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">⏱️ เตือนซ้ำทุก (นาที)</label>
+                <input id="campIntervalMinutes" type="number" min="1" max="1440" value="60" class="input" />
+                <div class="text-[10px] text-slate-500 mt-1">60 = ทุก 1 ชั่วโมง (เฉพาะโหมดเวลา)</div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">🎤 เตือนซ้ำทุกๆ (เพลง)</label>
+                <input id="campEveryNSongs" type="number" min="1" max="100" value="4" class="input" />
+                <div class="text-[10px] text-slate-500 mt-1">เด้งหลังจบเพลง (ไม่ขัดกลางเพลง)</div>
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between gap-4 cursor-pointer pt-2 border-t border-slate-800/80">
+              <div>
+                <div class="text-xs font-bold text-slate-200">🔕 ให้ผู้ใช้กด "ไม่ต้องแสดงอีกวันนี้" ได้</div>
+                <div class="text-[11px] text-slate-400">หากเปิดไว้ ผู้ใช้สามารถกดซ่อน Pop-Up ชั่วคราวตลอดวันได้ (วันถัดไปจะกลับมาแสดงใหม่)</div>
+              </div>
+              <input id="campAllowDismissToday" type="checkbox" checked class="w-5 h-5 accent-emerald-500 cursor-pointer shrink-0" />
+            </label>
+          </div>
+
+          <div id="campaignsList" class="space-y-4"></div>
+        </div>
+      </section>
     </main>
+
+    <!-- Live Campaign Pop-Up Preview Modal -->
+    <div id="campaignPreviewModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if (event.target === this) closeCampaignPreview()">
+      <div class="relative w-full max-w-lg rounded-3xl overflow-hidden bg-slate-950 border border-amber-400/50 shadow-2xl shadow-amber-500/20">
+        <button onclick="closeCampaignPreview()" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-rose-600 text-white font-bold border border-white/20 cursor-pointer flex items-center justify-center">✕</button>
+        <div id="campPrevImgWrap" class="w-full aspect-video bg-slate-900 overflow-hidden">
+          <img id="campPrevImg" src="" alt="Preview" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-5 sm:p-6 space-y-3">
+          <span id="campPrevBadge" class="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-extrabold"></span>
+          <h3 id="campPrevTitle" class="text-lg sm:text-xl font-black text-white leading-snug"></h3>
+          <p id="campPrevMsg" class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line"></p>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <a id="campPrevCta" href="#" target="_blank" rel="noopener" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 font-black text-sm text-center shadow-lg"></a>
+            <button id="campPrevSec" type="button" onclick="closeCampaignPreview()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-200 font-bold text-xs sm:text-sm border border-slate-700 cursor-pointer"></button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Toast -->
@@ -793,6 +886,7 @@
     let configSha = '';
     let configData = null;
     let idleLockTimer = null;
+    let campaignStatsMap = {};
 
     function safeHttpUrl(url) {
       const trimmed = String(url || '').trim();
@@ -905,6 +999,7 @@
         }
 
         populateForm();
+        loadCampaignStats();
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('dashboardView').classList.remove('hidden');
         resetIdleLock();
@@ -1096,10 +1191,288 @@
       document.getElementById('socialMasterEnabled').checked = configData.socialLinks.enabled;
       renderSocials();
       renderSupporters();
+
+      const cp = configData.campaigns || {
+        enabled: true,
+        triggerMode: 'startup_and_songs',
+        intervalMinutes: 60,
+        everyNSongs: 4,
+        allowDismissToday: true,
+        items: [],
+      };
+      configData.campaigns = {
+        enabled: cp.enabled !== false,
+        triggerMode: cp.triggerMode || 'startup_and_songs',
+        intervalMinutes: Math.max(1, Number(cp.intervalMinutes) || 60),
+        everyNSongs: Math.max(1, Number(cp.everyNSongs) || 4),
+        allowDismissToday: cp.allowDismissToday !== false,
+        items: Array.isArray(cp.items) ? cp.items : [],
+      };
+      document.getElementById('campMasterEnabled').checked = configData.campaigns.enabled;
+      document.getElementById('campTriggerMode').value = configData.campaigns.triggerMode;
+      document.getElementById('campIntervalMinutes').value = configData.campaigns.intervalMinutes;
+      document.getElementById('campEveryNSongs').value = configData.campaigns.everyNSongs;
+      document.getElementById('campAllowDismissToday').checked = configData.campaigns.allowDismissToday;
+      renderCampaigns();
     }
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderCampaigns() {
+      const items = configData.campaigns?.items || [];
+      const countEl = document.getElementById('campCount');
+      if (countEl) countEl.textContent = items.length;
+      const box = document.getElementById('campaignsList');
+      if (!box) return;
+      if (!items.length) {
+        box.innerHTML = '<div class="p-6 rounded-2xl bg-slate-950/70 border border-slate-800 text-center text-xs text-slate-400">ยังไม่มี Pop-Up — กด "+ เพิ่ม Pop-Up ใหม่" ด้านบนได้เลย</div>';
+        return;
+      }
+      box.innerHTML = items.map((c, idx) => {
+        const st = campaignStatsMap[c.id] || { views: 0, clicks: 0, dismisses: 0 };
+        const views = Number(st.views || 0);
+        const clicks = Number(st.clicks || 0);
+        const ctr = views > 0 ? ((clicks / views) * 100).toFixed(1) : '0.0';
+        const t = c.targets || { web: true, windows: true, macos: true, android: true };
+        return `
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-amber-300">Pop-Up #${idx + 1}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-sky-300 font-mono">👁️ ${views.toLocaleString()} Views</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] text-emerald-300 font-mono">👆 ${clicks.toLocaleString()} Clicks (${ctr}%)</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <label class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">
+                <input type="checkbox" ${c.enabled !== false ? 'checked' : ''} onchange="updateCampaign(${idx}, 'enabled', this.checked)" class="w-3.5 h-3.5 accent-emerald-400" />
+                เปิดแสดง
+              </label>
+              <button type="button" onclick="previewCampaign(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer">👁️ ตัวอย่าง</button>
+              <button type="button" onclick="moveCampaign(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▲</button>
+              <button type="button" onclick="moveCampaign(${idx}, 1)" ${idx === items.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-200 text-xs font-bold cursor-pointer">▼</button>
+              <button type="button" onclick="removeCampaign(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-950 hover:bg-rose-600 text-rose-200 hover:text-white text-[11px] font-bold cursor-pointer">ลบ</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-start gap-3">
+            <div class="w-full sm:w-44 aspect-video rounded-xl bg-slate-900 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
+              ${c.imageUrl ? `<img src="${esc(c.imageUrl)}" alt="banner" class="w-full h-full object-cover" />` : '<span class="text-[10px] text-slate-500 px-2 text-center">ยังไม่มีรูปแบนเนอร์ 16:9</span>'}
+            </div>
+            <div class="flex-1 w-full space-y-2">
+              <div class="flex items-center gap-2">
+                <input class="input flex-1" value="${esc(c.imageUrl || '')}" placeholder="ลิงก์รูปแบนเนอร์ 16:9 (https://...) หรืออัปโหลด" onchange="updateCampaign(${idx}, 'imageUrl', this.value); renderCampaigns();" />
+                <label class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0 transition">
+                  📤 อัปโหลดรูป
+                  <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="uploadCampaignImage(event, ${idx})" />
+                </label>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input class="input" value="${esc(c.badge || '')}" placeholder="ป้ายแท็กบนหัว (เช่น 🔥 ดีล 12.12)" onchange="updateCampaign(${idx}, 'badge', this.value)" />
+                <input class="input" value="${esc(c.title || '')}" placeholder="หัวข้อข่าวสาร / โปรโมชัน" onchange="updateCampaign(${idx}, 'title', this.value)" />
+              </div>
+            </div>
+          </div>
+
+          <textarea class="input min-h-[70px]" placeholder="รายละเอียดข้อความเชิญชวน (รองรับขึ้นบรรทัดใหม่)" onchange="updateCampaign(${idx}, 'message', this.value)">${esc(c.message || '')}</textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input class="input" value="${esc(c.ctaLabel || '')}" placeholder="ข้อความปุ่มหลัก (เช่น 🛒 ช้อปเลย ↗)" onchange="updateCampaign(${idx}, 'ctaLabel', this.value)" />
+            <input class="input" value="${esc(c.ctaUrl || '')}" placeholder="ลิงก์ปุ่มหลัก (https://...)" onchange="updateCampaign(${idx}, 'ctaUrl', this.value)" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select class="input" onchange="updateCampaign(${idx}, 'secondaryAction', this.value); renderCampaigns();">
+              <option value="none" ${(c.secondaryAction || 'none') === 'none' ? 'selected' : ''}>ปุ่มรอง: ไม่แสดง</option>
+              <option value="coffee" ${c.secondaryAction === 'coffee' ? 'selected' : ''}>ปุ่มรอง: ☕ เปิดหน้าเลี้ยงกาแฟ</option>
+              <option value="gear" ${c.secondaryAction === 'gear' ? 'selected' : ''}>ปุ่มรอง: 🛒 เปิดหน้าร้านสินค้าแนะนำ</option>
+              <option value="url" ${c.secondaryAction === 'url' ? 'selected' : ''}>ปุ่มรอง: 🔗 เปิดลิงก์กำหนดเอง</option>
+            </select>
+            <input class="input" value="${esc(c.secondaryLabel || '')}" placeholder="ข้อความปุ่มรอง (ถ้ามี)" onchange="updateCampaign(${idx}, 'secondaryLabel', this.value)" />
+            <input class="input" value="${esc(c.secondaryUrl || '')}" ${c.secondaryAction === 'url' ? '' : 'disabled'} placeholder="ลิงก์ปุ่มรอง (กรณีเลือกลิงก์กำหนดเอง)" onchange="updateCampaign(${idx}, 'secondaryUrl', this.value)" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">🕐 วัน-เวลาเริ่มแสดง (เว้นว่าง = แสดงทันที)</label>
+              <input type="datetime-local" class="input" value="${toLocalInputVal(c.startAt)}" onchange="updateCampaign(${idx}, 'startAt', fromLocalInputVal(this.value))" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">🏁 วัน-เวลาหยุดแสดง (เว้นว่าง = ไม่มีวันหมดอายุ)</label>
+              <input type="datetime-local" class="input" value="${toLocalInputVal(c.endAt)}" onchange="updateCampaign(${idx}, 'endAt', fromLocalInputVal(this.value))" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold pt-1">
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer">
+              <input type="checkbox" ${t.web !== false ? 'checked' : ''} onchange="updateCampaignTarget(${idx}, 'web', this.checked)" class="w-4 h-4 accent-amber-400" />
+              <span class="text-slate-200">🌐 หน้าเว็บ</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer">
+              <input type="checkbox" ${t.windows !== false ? 'checked' : ''} onchange="updateCampaignTarget(${idx}, 'windows', this.checked)" class="w-4 h-4 accent-sky-400" />
+              <span class="text-slate-200">🪟 Windows</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer">
+              <input type="checkbox" ${t.macos !== false ? 'checked' : ''} onchange="updateCampaignTarget(${idx}, 'macos', this.checked)" class="w-4 h-4 accent-fuchsia-400" />
+              <span class="text-slate-200">🍎 macOS</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer">
+              <input type="checkbox" ${t.android !== false ? 'checked' : ''} onchange="updateCampaignTarget(${idx}, 'android', this.checked)" class="w-4 h-4 accent-emerald-400" />
+              <span class="text-slate-200">🤖 Android</span>
+            </label>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function updateCampaign(idx, field, val) {
+      if (!configData.campaigns?.items?.[idx]) return;
+      configData.campaigns.items[idx][field] = val;
+    }
+
+    function updateCampaignTarget(idx, platform, val) {
+      if (!configData.campaigns?.items?.[idx]) return;
+      if (!configData.campaigns.items[idx].targets) {
+        configData.campaigns.items[idx].targets = { web: true, windows: true, macos: true, android: true };
+      }
+      configData.campaigns.items[idx].targets[platform] = Boolean(val);
+    }
+
+    function moveCampaign(idx, dir) {
+      const items = configData.campaigns?.items || [];
+      const target = idx + dir;
+      if (target < 0 || target >= items.length) return;
+      const [moved] = items.splice(idx, 1);
+      items.splice(target, 0, moved);
+      renderCampaigns();
+    }
+
+    function removeCampaign(idx) {
+      if (!confirm('ลบ Pop-Up นี้ใช่ไหมครับ?')) return;
+      configData.campaigns.items.splice(idx, 1);
+      renderCampaigns();
+    }
+
+    function addCampaign() {
+      configData.campaigns = configData.campaigns || { enabled: true, items: [] };
+      configData.campaigns.items = configData.campaigns.items || [];
+      configData.campaigns.items.unshift({
+        id: 'camp_' + Date.now(),
+        enabled: true,
+        badge: '📢 ข่าวสาร & กิจกรรมพิเศษ',
+        title: 'หัวข้อข่าวสาร / โปรโมชันใหม่',
+        message: 'ใส่รายละเอียดกิจกรรม โปรโมชัน หรือข่าวสารอัปเดตได้ที่นี่...',
+        imageUrl: '',
+        ctaLabel: '🛒 ดูรายละเอียด ↗',
+        ctaUrl: 'https://collshp.com/tanongdiyshop?view=storefront',
+        secondaryLabel: '☕ เลี้ยงกาแฟผู้พัฒนา',
+        secondaryAction: 'coffee',
+        secondaryUrl: '',
+        startAt: '',
+        endAt: '',
+        targets: { web: true, windows: true, macos: true, android: true },
+      });
+      renderCampaigns();
+    }
+
+    async function uploadCampaignImage(event, idx) {
+      const file = event.target.files?.[0];
+      if (!file || !configData.campaigns?.items?.[idx]) return;
+      try {
+        showToast('กำลังย่อและอัปโหลดแบนเนอร์ Pop-Up...');
+        const { base64: base64Data } = await imageFileToPngBase64(file);
+        const safeId = String(configData.campaigns.items[idx].id || 'camp_' + idx).replace(/[^a-zA-Z0-9_-]/g, '');
+        const filePath = `campaigns/${safeId}.png`;
+        let existingSha = null;
+        try {
+          const existing = await fetchGitHubFile(filePath);
+          existingSha = existing.sha;
+        } catch {}
+
+        const payload = {
+          message: `admin: upload campaign banner ${safeId}`,
+          content: base64Data,
+        };
+        if (existingSha) payload.sha = existingSha;
+
+        const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${filePath}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${ghToken}`,
+            Accept: 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!putRes.ok) {
+          const errJson = await putRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `HTTP ${putRes.status}`);
+        }
+        configData.campaigns.items[idx].imageUrl = `https://karaoke.melodae.com/${filePath}?t=${Date.now()}`;
+        renderCampaigns();
+        showToast('✅ อัปโหลดแบนเนอร์แล้ว! (กด 💾 บันทึกด้านบนเพื่ออัปเดตทันที)');
+      } catch (err) {
+        showToast('❌ อัปโหลดรูปไม่สำเร็จ: ' + err.message, true);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function previewCampaign(idx) {
+      const c = configData.campaigns?.items?.[idx];
+      if (!c) return;
+      const imgWrap = document.getElementById('campPrevImgWrap');
+      const imgEl = document.getElementById('campPrevImg');
+      if (c.imageUrl) {
+        imgEl.src = c.imageUrl;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+      const badgeEl = document.getElementById('campPrevBadge');
+      badgeEl.textContent = c.badge || '';
+      badgeEl.style.display = c.badge ? 'inline-flex' : 'none';
+      document.getElementById('campPrevTitle').textContent = c.title || '';
+      document.getElementById('campPrevMsg').textContent = c.message || '';
+      const ctaEl = document.getElementById('campPrevCta');
+      if (c.ctaLabel && c.ctaUrl) {
+        ctaEl.textContent = c.ctaLabel;
+        ctaEl.href = c.ctaUrl;
+        ctaEl.classList.remove('hidden');
+      } else {
+        ctaEl.classList.add('hidden');
+      }
+      const secEl = document.getElementById('campPrevSec');
+      if (c.secondaryAction && c.secondaryAction !== 'none' && c.secondaryLabel) {
+        secEl.textContent = c.secondaryLabel;
+        secEl.classList.remove('hidden');
+      } else {
+        secEl.classList.add('hidden');
+      }
+      document.getElementById('campaignPreviewModal').classList.remove('hidden');
+    }
+
+    function closeCampaignPreview() {
+      document.getElementById('campaignPreviewModal').classList.add('hidden');
+    }
+
+    async function loadCampaignStats() {
+      try {
+        const ep = (document.getElementById('telEndpointUrl')?.value || 'https://telemetry.melodae.com').trim().replace(/\/+$/, '');
+        const admKey = (document.getElementById('telAdminKey')?.value || sessionStorage.getItem('tn_telemetry_admin_key') || '').trim();
+        if (!ep.startsWith('https://') || (!admKey && !ghToken)) return;
+        const hdrs = {};
+        if (admKey) hdrs['X-Admin-Key'] = admKey;
+        if (ghToken) hdrs['X-GitHub-Token'] = ghToken;
+        const res = await fetch(ep + '/api/campaign-stats?t=' + Date.now(), { headers: hdrs, cache: 'no-store' });
+        const json = await res.json().catch(() => null);
+        if (json?.ok && json.campaignStats) {
+          campaignStatsMap = json.campaignStats;
+          renderCampaigns();
+        }
+      } catch {}
     }
 
     function renderProducts() {
@@ -1911,6 +2284,13 @@
           return;
         }
       }
+      for (let i = 0; i < (configData.campaigns?.items || []).length; i++) {
+        const c = configData.campaigns.items[i];
+        if (safeHttpUrl(c.imageUrl || '') === null || safeHttpUrl(c.ctaUrl || '') === null || safeHttpUrl(c.secondaryUrl || '') === null) {
+          showToast(`❌ ลิงก์ใน Pop-Up #${i + 1} ไม่ถูกต้อง (ต้องขึ้นต้นด้วย https://)`, true);
+          return;
+        }
+      }
 
       const btn = document.getElementById('saveBtn');
       btn.disabled = true;
@@ -2057,6 +2437,35 @@
           })),
       };
 
+      configData.campaigns = {
+        enabled: document.getElementById('campMasterEnabled').checked,
+        triggerMode: document.getElementById('campTriggerMode').value || 'startup_and_songs',
+        intervalMinutes: Math.max(1, Math.min(1440, Number(document.getElementById('campIntervalMinutes').value) || 60)),
+        everyNSongs: Math.max(1, Math.min(100, Number(document.getElementById('campEveryNSongs').value) || 4)),
+        allowDismissToday: document.getElementById('campAllowDismissToday').checked,
+        items: (configData.campaigns?.items || []).map((c, idx) => ({
+          id: String(c.id || `camp_${idx + 1}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || `camp_${idx + 1}`,
+          enabled: c.enabled !== false,
+          badge: String(c.badge || '').trim(),
+          title: String(c.title || '').trim(),
+          message: String(c.message || '').trim(),
+          imageUrl: String(c.imageUrl || '').trim(),
+          ctaLabel: String(c.ctaLabel || '').trim(),
+          ctaUrl: String(c.ctaUrl || '').trim(),
+          secondaryLabel: String(c.secondaryLabel || '').trim(),
+          secondaryAction: ['none', 'coffee', 'gear', 'url'].includes(c.secondaryAction) ? c.secondaryAction : 'none',
+          secondaryUrl: String(c.secondaryUrl || '').trim(),
+          startAt: String(c.startAt || '').trim(),
+          endAt: String(c.endAt || '').trim(),
+          targets: {
+            web: c.targets?.web !== false,
+            windows: c.targets?.windows !== false,
+            macos: c.targets?.macos !== false,
+            android: c.targets?.android !== false,
+          },
+        })),
+      };
+
       try {
         const jsonStr = JSON.stringify(configData, null, 2);
         const putRes = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}`, {
@@ -2094,6 +2503,13 @@
               headers: pushHeaders,
               body: JSON.stringify(configData.siteControl),
             });
+            if (configData.campaigns) {
+              await fetch(ep + '/api/admin/campaigns', {
+                method: 'POST',
+                headers: pushHeaders,
+                body: JSON.stringify(configData.campaigns),
+              });
+            }
           }
         } catch {}
 
