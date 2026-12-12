@@ -323,6 +323,16 @@
             <p id="versionNote" class="text-xs text-slate-400 mt-0.5 mb-4"></p>
             <div id="versionBars" class="space-y-3"></div>
           </div>
+          <div class="card p-5 sm:p-6">
+            <h3 class="text-sm font-extrabold text-white">รุ่นเครื่องที่ใช้งาน</h3>
+            <p id="modelNote" class="text-xs text-slate-400 mt-0.5 mb-4"></p>
+            <div id="modelBars" class="space-y-3"></div>
+          </div>
+          <div class="card p-5 sm:p-6">
+            <h3 class="text-sm font-extrabold text-white">ระบบปฏิบัติการ (OS)</h3>
+            <p id="osNote" class="text-xs text-slate-400 mt-0.5 mb-4"></p>
+            <div id="osBars" class="space-y-3"></div>
+          </div>
         </div>
 
         <!-- Devices: grouped online / offline -->
@@ -2436,6 +2446,17 @@
       return sameDay ? time : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + time;
     };
 
+    // "📱 Samsung SM-S918B • Android 14 (API 34)" — older app versions only report the platform.
+    function deviceLine(d) {
+      const sp = d.specs || {};
+      const icon = sp.deviceType === 'tv' ? '📺' : /android|ios/i.test(d.os || '') ? '📱' : '💻';
+      const model = sp.deviceModel && sp.deviceModel !== 'K' ? sp.deviceModel : '';
+      const parts = [model, sp.osRelease].filter(Boolean);
+      if (!parts.length) return '';
+      const hw = [sp.cpuModel, sp.ramGb ? `RAM ${sp.ramGb} GB` : '', sp.screenRes ? `จอ ${sp.screenRes}` : ''].filter(Boolean).join(' • ');
+      return `<div class="text-[11px] text-slate-300 mt-1 truncate" title="${esc(hw)}">${icon} ${esc(parts.join(' • '))}</div>`;
+    }
+
     function deviceCard(d) {
       const lastMs = Date.parse(d.lastSeen || '') || 0;
       const startMs = Number(d.sessionStartMs || 0);
@@ -2447,7 +2468,7 @@
       const head = `<div class="flex items-center justify-between gap-2">
           <div class="text-xs font-bold text-slate-100 truncate">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span>${d.userName ? ` <span class="font-semibold text-sky-300" title="${esc(d.userEmail || '')}">👤 ${esc(d.userName)}</span>` : ''}</div>
           <div class="text-[10px] text-slate-400 shrink-0">${place}</div>
-        </div>`;
+        </div>${deviceLine(d)}`;
       if (d.online) {
         return `<div class="p-3 rounded-xl bg-slate-950/70 border border-emerald-500/20">
           ${head}
@@ -2802,6 +2823,20 @@
       const verRest = ver.slice(5).reduce((a, e) => a + e.value, 0);
       if (verRest) verTop.push({ label: 'เวอร์ชันอื่นๆ', value: verRest });
       hBars(document.getElementById('versionBars'), verTop, 'ยังไม่มีข้อมูลเวอร์ชัน');
+      // Model / OS charts count only devices on app versions that report them; the rest are left out.
+      const topN = (list, n, restLabel) => {
+        const top = list.slice(0, n);
+        const rest = list.slice(n).reduce((a, e) => a + e.value, 0);
+        if (rest) top.push({ label: restLabel, value: rest });
+        return top;
+      };
+      const withModel = base.filter((d) => d.specs?.deviceModel && d.specs.deviceModel !== 'K');
+      document.getElementById('modelNote').textContent = `${note} • รายงานรุ่นได้ ${fmtN(withModel.length)} เครื่อง (แอป v1.9.4 ขึ้นไป)`;
+      hBars(document.getElementById('modelBars'), topN(countBy(withModel, (d) => d.specs.deviceModel), 8, 'รุ่นอื่นๆ'), 'ยังไม่มีข้อมูลรุ่นเครื่อง');
+      const osFamily = (r) => String(r || '').replace(/\s*\(.*\)$/, '').replace(/^(Windows \d+).*$/, '$1').replace(/^(macOS \d+).*$/, '$1');
+      const withOs = base.filter((d) => d.specs?.osRelease && /^(Android|Windows|macOS)/.test(d.specs.osRelease));
+      document.getElementById('osNote').textContent = `${note} • ${fmtN(withOs.length)} เครื่อง`;
+      hBars(document.getElementById('osBars'), topN(countBy(withOs, (d) => osFamily(d.specs.osRelease)), 8, 'อื่นๆ'), 'ยังไม่มีข้อมูล OS');
 
       const top10 = topSongs.slice(0, 10);
       const maxPlay = Math.max(...top10.map((s) => Number(s.playCount) || 0), 1);
