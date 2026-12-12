@@ -2750,7 +2750,7 @@
       const vip = users.filter((u) => u.tier === 'vip').length;
 
       document.getElementById('kpiRow').innerHTML = [
-        kpiTile('ผู้เข้าชมหน้าเว็บ (สะสม)', fmtN(web.totalViews), 'ครั้ง', `วันนี้ ${fmtN(today.views)} ครั้ง • ${fmtN(today.uniques)} คน`),
+        kpiTile('ผู้เข้าชมหน้าเว็บ (สะสม)', fmtN(web.totalUniques), 'คน', `วันนี้ ${fmtN(today.uniques)} คน • เปิดหน้าเว็บรวม ${fmtN(web.totalViews)} ครั้ง`),
         kpiTile('ออนไลน์ตอนนี้', fmtN(stats.onlineCount), 'เครื่อง', '<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#0aac23"></span>สด ภายใน 3 นาที</span>'),
         kpiTile('สมาชิก', fmtN(usersData?.totalUsers ?? users.length), 'คน', `💎 VIP ${fmtN(vip)} คน`),
         kpiTile('ยอดเปิดเพลง (Top 30)', fmtN(totalPlays), 'ครั้ง', `${fmtN(topSongs.length)} เพลงในชาร์ต`),

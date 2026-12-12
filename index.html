@@ -1143,8 +1143,8 @@
         const pub = await fetch('https://telemetry.melodae.com/api/public-stats');
         if (pub.ok) {
           const d = await pub.json();
-          if (typeof d?.webTotalViews === 'number' && d.webTotalViews > 0) {
-            el.textContent = d.webTotalViews.toLocaleString('th-TH');
+          if (typeof d?.webTotalUniques === 'number' && d.webTotalUniques > 0) {
+            el.textContent = d.webTotalUniques.toLocaleString('th-TH');
             return;
           }
         }
