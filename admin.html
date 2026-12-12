@@ -1793,6 +1793,21 @@
             <input class="input" value="${esc(c.secondaryUrl || '')}" ${c.secondaryAction === 'url' ? '' : 'disabled'} placeholder="ลิงก์ปุ่มรอง (กรณีเลือกลิงก์กำหนดเอง)" onchange="updateCampaign(${idx}, 'secondaryUrl', this.value)" />
           </div>
 
+          <details class="rounded-xl border border-sky-500/25 bg-sky-950/20 px-3 py-2" ${c.titleEn || c.messageEn ? 'open' : ''}>
+            <summary class="text-xs font-bold text-sky-300 cursor-pointer select-none">🇬🇧 ข้อความภาษาอังกฤษ (แสดงเมื่อผู้ใช้เลือกภาษา EN — เว้นว่างช่องไหน จะใช้ภาษาไทยแทน)</summary>
+            <div class="space-y-2 mt-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input class="input" value="${esc(c.badgeEn || '')}" placeholder="Badge (e.g. 🔥 12.12 Deal)" onchange="updateCampaign(${idx}, 'badgeEn', this.value)" />
+                <input class="input" value="${esc(c.titleEn || '')}" placeholder="Title" onchange="updateCampaign(${idx}, 'titleEn', this.value)" />
+              </div>
+              <textarea class="input min-h-[60px]" placeholder="Message (line breaks supported)" onchange="updateCampaign(${idx}, 'messageEn', this.value)">${esc(c.messageEn || '')}</textarea>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input class="input" value="${esc(c.ctaLabelEn || '')}" placeholder="Main button text (e.g. 🛒 Shop now ↗)" onchange="updateCampaign(${idx}, 'ctaLabelEn', this.value)" />
+                <input class="input" value="${esc(c.secondaryLabelEn || '')}" placeholder="Second button text (if any)" onchange="updateCampaign(${idx}, 'secondaryLabelEn', this.value)" />
+              </div>
+            </div>
+          </details>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[10px] text-slate-400 mb-1">🕐 วัน-เวลาเริ่มแสดง (เว้นว่าง = แสดงทันที)</label>
@@ -3151,6 +3166,11 @@
           secondaryLabel: String(c.secondaryLabel || '').trim(),
           secondaryAction: ['none', 'coffee', 'gear', 'url'].includes(c.secondaryAction) ? c.secondaryAction : 'none',
           secondaryUrl: String(c.secondaryUrl || '').trim(),
+          badgeEn: String(c.badgeEn || '').trim(),
+          titleEn: String(c.titleEn || '').trim(),
+          messageEn: String(c.messageEn || '').trim(),
+          ctaLabelEn: String(c.ctaLabelEn || '').trim(),
+          secondaryLabelEn: String(c.secondaryLabelEn || '').trim(),
           startAt: String(c.startAt || '').trim(),
           endAt: String(c.endAt || '').trim(),
           targets: {

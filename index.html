@@ -2535,7 +2535,11 @@
         idx = Number(localStorage.getItem('tn_web_camp_rotate_idx') || 0);
         localStorage.setItem('tn_web_camp_rotate_idx', String((idx + 1) % 100000));
       } catch {}
-      const c = list[idx % list.length];
+      const picked = list[idx % list.length];
+      // EN mode shows the English text the admin entered (badgeEn, titleEn, ...), falling back to Thai.
+      const c = currentSiteLang === 'en'
+        ? Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, String(picked[k + 'En'] || '').trim() || v]))
+        : picked;
       __activeWebCampaign = c;
 
       const imgWrap = document.getElementById('campWebImgWrap');
