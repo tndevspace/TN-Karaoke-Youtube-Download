@@ -24,8 +24,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "1.8.0",
-    "releaseNotes": "เพิ่ม Smart Campaign Pop-Up แจ้งข่าวสาร/โปรโมชัน 12.12 & ปีใหม่ 2027 ควบคุมผ่าน Admin พร้อมตั้งรอบแจ้งเตือนและนับสถิติ Views/Clicks, อัปเดตสถิติผู้เข้าชมหน้าเว็บจริงบน Cloudflare KV",
+    "latestVersion": "1.8.1",
+    "releaseNotes": "ย้ายแถบเพลงฮิต (ฮิตติดชาร์ต) ในโหมดเต็มจอลงมาวางคู่กับแถบไฟ EQ ด้านล่าง ไม่บังชื่อเพลงด้านบนแล้ว! พร้อม Smart Campaign Pop-Up (12.12 & ปีใหม่ 2027)",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
