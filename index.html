@@ -1115,19 +1115,26 @@
       });
     });
 
-    // 1. Live Persistent Website Page View Counter (Stored permanently in Cloudflare KV)
+    // 1. Website visitors. Shows unique visitors (one per person per day, deduplicated on the server),
+    // and a browser reports a visit at most once per 30 minutes, so refreshing never bumps the number.
     async function loadPageViews() {
       const el = document.getElementById('statViews');
+      const VISIT_KEY = 'tn_last_visit_ms';
+      let shouldCount = true;
       try {
-        const res = await fetch('https://telemetry.melodae.com/api/web-visit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ path: location.pathname || '/' }),
-        });
+        shouldCount = Date.now() - Number(localStorage.getItem(VISIT_KEY) || 0) > 30 * 60 * 1000;
+      } catch {}
+      try {
+        const res = await fetch('https://telemetry.melodae.com/api/web-visit', shouldCount
+          ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: location.pathname || '/' }) }
+          : { method: 'GET', cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (data?.ok && typeof data.totalViews === 'number') {
-            el.textContent = data.totalViews.toLocaleString('th-TH');
+          if (data?.ok && typeof data.totalUniques === 'number') {
+            if (shouldCount) {
+              try { localStorage.setItem(VISIT_KEY, String(Date.now())); } catch {}
+            }
+            el.textContent = Math.max(1, data.totalUniques).toLocaleString('th-TH');
             return;
           }
         }
@@ -1751,7 +1758,340 @@
       });
       const btn = document.getElementById('langToggleBtn');
       if (btn) btn.textContent = lang === 'th' ? 'EN' : 'ไทย';
+      if (typeof siteApplyFullTranslation === 'function') siteApplyFullTranslation(lang);
     }
+    // ---- English for everything without a data-i18n key (static copy and text added later by scripts).
+    // Text nodes / attributes are matched by their Thai text and swapped; the originals are kept so
+    // switching back to Thai restores them exactly. A MutationObserver covers content rendered later.
+    const SITE_EN_TEXT = {
+      "ระบบกำลังปิดปรับปรุงชั่วคราว": "We're down for maintenance",
+      "ขออภัยในความไม่สะดวก เรากำลังอัปเดตเวอร์ชันใหม่ กรุณากลับมาใหม่อีกครั้งเร็วๆ นี้ครับ": "Sorry for the inconvenience. We're rolling out a new version — please check back soon.",
+      "🕐 เริ่มปิดปรับปรุง": "🕐 Maintenance started",
+      "✨ กำหนดเปิดให้ใช้งานอีกครั้ง": "✨ Back online at",
+      "⏳ นับถอยหลังสู่เวลาเปิดให้บริการ": "⏳ Countdown to reopening",
+      "วัน": "Days",
+      "ชั่วโมง": "Hours",
+      "นาที": "Minutes",
+      "วินาที": "Seconds",
+      "🔄 ตรวจสอบสถานะอีกครั้ง": "🔄 Check status again",
+      "TN Karaoke KTV • ระบบจะเปิดให้ใช้งานอัตโนมัติทันทีเมื่อถึงเวลากำหนด": "TN Karaoke KTV • The service reopens automatically at the scheduled time",
+      "🔒 ปิดการดาวน์โหลดชั่วคราว": "🔒 Downloads temporarily paused",
+      "ปิดการดาวน์โหลดไฟล์ชั่วคราว กำลังเตรียมอัปเดตเวอร์ชันใหม่": "Downloads are paused while we prepare a new version",
+      "ปิดการดาวน์โหลดไฟล์ชั่วคราว": "Downloads are temporarily paused",
+      "ติดตั้งง่าย มีไอคอนบน Desktop ทันที": "Easy install with a desktop shortcut",
+      "— ครั้ง": "— downloads",
+      "พร้อมโหลด": "Ready",
+      "⬇️ ตัวติดตั้ง Windows (Setup .exe)": "⬇️ Windows Installer (Setup .exe)",
+      "แนะนำ": "Recommended",
+      "📦 ตัวพกพา ไม่ต้องติดตั้ง (Portable .exe)": "📦 Portable — no install needed (.exe)",
+      "ใส่แฟลชไดรฟ์ได้": "Runs from a USB drive",
+      "🛡️ หาก Windows แจ้งเตือน \"Windows protected your PC\"": "🛡️ If Windows shows \"Windows protected your PC\"",
+      "โปรแกรมปลอดภัย 100% (ยังไม่ได้จดใบรับรองนักพัฒนาแบบเสียค่าใช้จ่ายของ Microsoft) — กดคำว่า": "The app is safe (it just isn't signed with a paid Microsoft developer certificate yet) — click",
+      "More info (ข้อมูลเพิ่มเติม)": "More info",
+      "→ แล้วกดปุ่ม": "→ then click",
+      "Run anyway (เรียกใช้ต่อไป)": "Run anyway",
+      "ได้เลยครับ": "and you're set.",
+      "ลากวางลงโฟลเดอร์ Applications ได้เลย": "Just drag it into your Applications folder",
+      "⬇️ Mac ชิป M1 / M2 / M3 / M4 (.zip)": "⬇️ Mac with M1 / M2 / M3 / M4 chip (.zip)",
+      "💻 Mac ชิป Intel (.zip)": "💻 Mac with Intel chip (.zip)",
+      "🍎 วิธีเปิดบน Mac ครั้งแรก (ลากแอปใส่ Applications แล้วเปิด Terminal วางคำสั่งนี้ 1 ครั้ง):": "🍎 First launch on Mac (move the app to Applications, then paste this command into Terminal once):",
+      "คัดลอก": "Copy",
+      "คัดลอกแล้ว ✓": "Copied ✓",
+      "* รันแค่ครั้งแรกครั้งเดียว! เวอร์ชันถัดไปกดอัปเดต 1 คลิกในโปรแกรมได้เลยอัตโนมัติ": "* Only needed once! Future versions update in one click from inside the app.",
+      "Android (มือถือ / แท็บเล็ต / TV)": "Android (phone / tablet / TV)",
+      "รองรับทุกขนาดหน้าจอ แนวตั้ง & แนวนอน": "Fits every screen size, portrait & landscape",
+      "⬇️ ดาวน์โหลดแอป Android (.apk)": "⬇️ Download Android app (.apk)",
+      "ใหม่!": "New!",
+      "✅ ค้นหาเพลง YouTube + เดาคำอัตโนมัติ & ประวัติค้นหา": "✅ YouTube search with suggestions & search history",
+      "✅ จัดคิว สุ่มเพลง เพลย์ลิสต์หมวดหมู่ & แชร์ลิงก์สั้น": "✅ Queue, shuffle, playlist categories & short share links",
+      "✅ ไฟ EQ 7 สไตล์ + จอไม่ดับระหว่างร้องเพลง": "✅ 7 EQ light styles + screen stays on while you sing",
+      "* กดเปิดไฟล์": "* Open the",
+      "หลังดาวน์โหลด แล้วอนุญาต": "file after downloading, then allow",
+      "\"ติดตั้งแอปจากแหล่งนี้\"": "\"Install apps from this source\"",
+      "1 ครั้ง ใช้งานได้ทันทีบน Android 8+ ทุกยี่ห้อ": "once. Works right away on any Android 8+ device.",
+      "ยอดร้องสะสมในระบบ": "Total songs sung",
+      "เพลงฮิตติดชาร์ต": "Songs on the chart",
+      "กำลังเปิดร้องตอนนี้": "Singing right now",
+      "🔥 ฮิตทั้งหมด": "🔥 All hits",
+      "🎤 ลูกทุ่ง / หมอลำ": "🎤 Luk Thung / Mor Lam",
+      "🎸 สตริง / ป๊อป / ร็อค": "🎸 Thai Pop / Rock",
+      "💃 ปาร์ตี้ / แดนซ์": "💃 Party / Dance",
+      "🌙 เพลงช้า / อกหัก": "🌙 Ballads / Heartbreak",
+      "ลูกทุ่ง/หมอลำ": "Luk Thung/Mor Lam",
+      "ปาร์ตี้/แดนซ์": "Party/Dance",
+      "เพลงช้า/อกหัก": "Ballads/Heartbreak",
+      "สตริง/ป๊อป/ร็อค": "Thai Pop/Rock",
+      "⏳ กำลังโหลดชาร์ตเพลงฮิตแบบเรียลไทม์...": "⏳ Loading the live hit chart...",
+      "ยังไม่มีเพลงในหมวดหมู่นี้": "No songs in this category yet",
+      "▶ ฟังตัวอย่าง": "▶ Preview",
+      "🎤 ร้องในแอป": "🎤 Sing in app",
+      "ครั้ง": "plays",
+      "ตัวอย่างเพลง": "Song preview",
+      "🎵 ตัวอย่างเพลง": "🎵 Song preview",
+      "✕ ปิด": "✕ Close",
+      "รวมเพลงเพราะ ฟังสบาย ปาร์ตี้แดนซ์มันส์ๆ": "Easy listening and party dance hits",
+      "▶ ติดตามช่อง": "▶ Subscribe",
+      "สถานีเพลง Nonstop, EDM, Rock & Instrumental": "Nonstop, EDM, Rock & Instrumental music station",
+      "ติดตามโซเชียล:": "Follow us:",
+      "🪟 การติดตั้งบน Windows 10 / 11": "🪟 Installing on Windows 10 / 11",
+      "ดาวน์โหลดไฟล์": "Download",
+      "จากปุ่มด้านบน": "using the button above",
+      "ดับเบิลคลิกไฟล์ติดตั้ง (หากขึ้นหน้าต่างสีฟ้า Windows SmartScreen ให้กด": "Double-click the installer (if a blue Windows SmartScreen window appears, click",
+      "กด Next เพื่อติดตั้งจนเสร็จ ระบบจะสร้างไอคอน": "Click Next until setup finishes — a",
+      "ไว้บนหน้า Desktop ให้อัตโนมัติ": "shortcut is added to your desktop automatically",
+      "หรือหากใช้แบบ": "Using the",
+      "สามารถดับเบิลคลิกเปิดใช้งานได้ทันทีโดยไม่ต้องติดตั้ง": "version? Just double-click to run — no install needed",
+      "🍎 การติดตั้งบน macOS": "🍎 Installing on macOS",
+      "ให้ตรงกับชิปเครื่องของคุณ (M1–M4 เลือก Apple Silicon / รุ่นเก่าเลือก Intel)": "that matches your Mac's chip (M1–M4: Apple Silicon / older Macs: Intel)",
+      "ดับเบิลคลิกแตกไฟล์": "Double-click the",
+      "แล้วลากไอคอน": "to unzip, then drag",
+      "ไปวางในโฟลเดอร์": "into your",
+      "สำคัญ (สำหรับ Mac ชิป M1–M4):": "Important (Macs with M1–M4 chips):",
+      "หากเปิดครั้งแรกขึ้นแจ้งเตือน": "if the first launch says",
+      "(เกิดจาก macOS Gatekeeper สำหรับแอปแจกฟรี) ให้เปิดแอป": "(macOS Gatekeeper does this for free apps), open",
+      "แล้ววางคำสั่งนี้กด Enter ครั้งเดียว:": "and paste this command, then press Enter once:",
+      "📋 วิธีค้นหาเพลง จัดคิว และบันทึกเพลย์ลิสต์": "📋 Search, queue and save playlists",
+      "1. ค้นหาเพลง YouTube:": "1. Search YouTube:",
+      "พิมพ์ชื่อเพลงหรือนักร้องในช่องค้นหาด้านซ้ายล่าง (สามารถติ๊ก": "type a song or artist in the search box at the bottom left (tick",
+      "เติมคำว่า \"คาราโอเกะ\" ต่อท้ายอัตโนมัติ": "auto-add \"karaoke\" to searches",
+      "หรือวางลิงก์ YouTube โดยตรงได้)": "or paste a YouTube link directly)",
+      "2. เพิ่มเข้าคิว / แทรกคิว / เล่นเลย:": "2. Queue / play next / play now:",
+      "กดปุ่ม": "Click",
+      "+ เข้าคิว": "+ Queue",
+      "(ต่อท้าย), ปุ่มแทรกถัดไป, หรือปุ่มเล่นเลยทันที": "(adds to the end), Play next, or Play now",
+      "3. สลับลำดับคิว:": "3. Reorder the queue:",
+      "ใช้เมาส์ลากที่ไอคอน": "drag the",
+      "ขึ้น-ลงเพื่อสลับตำแหน่ง หรือกดปุ่ม": "handle up or down, or use",
+      "และปุ่ม": "and",
+      "ดันขึ้นคิวบนสุด": "Move to top",
+      "รวมถึงพิมพ์ค้นหาเพลงในคิวได้": "— you can also search within the queue",
+      "4. เล่นเพลงไหนก็ได้ทันที & ข้ามเพลง:": "4. Play any song & skip:",
+      "คลิกที่เพลงใดก็ได้ในคิวเพื่อเล่นทันที หรือกดปุ่ม": "click any song in the queue to play it now, or press",
+      "ข้ามเพลง": "Skip",
+      "ใต้หน้าจอวิดีโอ": "below the video",
+      "5. โหมดเก็บ / ไม่เก็บเพลงที่ร้องแล้ว:": "5. Keep or clear sung songs:",
+      "ค่าเริ่มต้นคือ": "the default is",
+      "ปิด": "Off",
+      "(เพลงที่เล่นจบหรือกดข้ามจะหายไปเอง) หากต้องการเก็บไว้ร้องซ้ำหรือบันทึกทั้งรอบ ให้เปิดสวิตช์": "(finished or skipped songs leave the queue). To keep them for another round or to save the whole session, turn on",
+      "เก็บเพลงที่ร้องไปแล้ว": "Keep sung songs",
+      "ด้านบนคิว": "above the queue",
+      "6. บันทึก Playlist:": "6. Save a playlist:",
+      "บันทึกเพลย์ลิสต์": "Save playlist",
+      "เพื่อตั้งชื่อเก็บไว้ และเปิดกลับมาเล่นซ้ำได้จากแท็บ": "to name and save it, then replay it any time from the",
+      "เพลย์ลิสต์": "Playlists tab",
+      "🎤 วิธีใช้โหมดตัดเสียงนักร้อง, 10-Band EQ และหน้าปัดไฟ EQ": "🎤 Vocal removal, 10-band EQ and EQ visualizers",
+      "โหมดตัดเสียงร้อง (แถบใต้หน้าจอวิดีโอ):": "Vocal removal modes (bar below the video):",
+      "ปกติ:": "Normal:",
+      "เล่นเสียงต้นฉบับจาก YouTube": "original audio from YouTube",
+      "ตัดด่วน (3-Band):": "Quick cut (3-band):",
+      "ตัดเสียงร้องตรงกลางทันทีแบบ Real-time โดยเก็บเสียงเบสและเสียงแหลมไว้ ปรับความแรงได้ 20–100%": "removes center vocals in real time while keeping bass and treble; strength adjustable 20–100%",
+      "AI เนียน (95%+):": "AI smooth (95%+):",
+      "ใช้ AI แยกเสียงร้องกับดนตรีระดับสตูดิโอ ดนตรีแน่นไม่ดรอบ พร้อมสไลเดอร์ปรับ": "studio-grade AI separation of vocals and music with a full-sounding backing track, a",
+      "เสียงไกด์นักร้อง 0–100%": "guide vocal 0–100% slider",
+      "และเตรียมเพลงถัดไปล่วงหน้าอัตโนมัติ": "and automatic preparation of the next song",
+      "Equalizer 10-Band (ปุ่ม EQ ด้านบนขวา):": "10-band equalizer (EQ button, top right):",
+      "เลือกพรีเซ็ตดังได้ถึง 18 รูปแบบ (JBL PartyBox, Dolby Cinema, Sony ClearBass, ลูกทุ่ง/หมอลำ ฯลฯ) หรือปรับเอง 10 ย่านความถี่ + บันทึก/นำเข้า/ส่งออกไฟล์": "choose from 18 presets (JBL PartyBox, Dolby Cinema, Sony ClearBass, Luk Thung/Mor Lam and more) or tune all 10 bands yourself, and save/import/export",
+      "โดยแอปจะจำค่าไว้ให้ทุกครั้งที่เปิดใหม่": "files — your settings are remembered every time",
+      "หน้าปัดไฟ EQ 6 สไตล์:": "6 EQ visualizer styles:",
+      "เลือกเปลี่ยนรูปแบบไฟวิ่งตามจังหวะเพลงได้ใต้หน้าจอวิดีโอ (Winamp LED, Pioneer Neon, เข็ม VU, Sony Wave, วงแหวน, ไฟปาร์ตี้) และกดเปิด/ปิดไฟได้จากปุ่ม": "pick a music-reactive light style below the video (Winamp LED, Pioneer Neon, VU needle, Sony Wave, Ring, Party lights) and toggle it with the",
+      "ไฟ EQ": "EQ lights",
+      "ด้านบน": "button at the top",
+      "📱 วิธีเปิดรับคิวเพลงผ่านมือถือ (QR Code)": "📱 Take song requests from phones (QR code)",
+      "เชื่อมต่อคอมพิวเตอร์และมือถือของเพื่อนๆ ให้อยู่ใน": "Connect the computer and your friends' phones to the",
+      "Wi-Fi วงเดียวกัน": "same Wi-Fi network",
+      "QR มือถือ": "Phone QR",
+      "ที่แถบด้านบนของแอป (ครั้งแรกหาก Windows Firewall เด้งถาม ให้กด": "in the app's top bar (if Windows Firewall asks the first time, click",
+      "Allow / อนุญาต": "Allow",
+      "ให้เพื่อนๆ ใช้กล้องมือถือสแกน": "Friends scan the",
+      "บนหน้าจอ (ไม่ต้องลงแอปเพิ่ม เปิดผ่าน Safari / Chrome ได้เลย)": "on screen with their phone camera (no app needed — it opens in Safari / Chrome)",
+      "พิมพ์ชื่อคนขอเพลง แล้วค้นหาเพลงกด": "Enter a name, search for a song and tap",
+      "เพลงจะเด้งเข้าคิวบนหน้าจอทีวีทันทีพร้อมป้ายชื่อคนขอ!": "— it appears in the TV queue instantly with the requester's name!",
+      "สามารถติ๊ก": "Tick",
+      "โชว์ QR Code มุมขวาล่างตอนเปิดเต็มจอ": "Show QR code in the bottom-right corner in full screen",
+      "เพื่อให้ทุกคนสแกนจากหน้าจอทีวีได้ตลอดงาน": "so everyone can scan it from the TV all night",
+      "❓ คำถามที่พบบ่อย (FAQ)": "❓ Frequently asked questions",
+      "Q: ตอนกดขยายวิดีโอเต็มจอ เมนูคิวเพลงหายไปไหน?": "Q: Where does the queue go in full-screen mode?",
+      "A: ที่มุมขวาบนของจอเต็มจอจะมีปุ่มลอย": "A: A floating",
+      "เปิดเมนูเพลง (N)": "Song menu (N)",
+      "อยู่ตลอดเวลา กดเปิดดูคิว ค้นหาเพลง หรือโหลดเพลย์ลิสต์ได้โดยไม่ต้องออกจากโหมดเต็มจอ และมุมซ้ายล่างจะโชว์ป้าย": "button stays in the top-right corner — open the queue, search or load playlists without leaving full screen. The bottom-left corner also shows an",
+      "เพลงถัดไป": "Up next",
+      "ให้อัตโนมัติ": "badge automatically.",
+      "Q: ทำไมบางวิดีโอ YouTube ขึ้น Error 150 / 101?": "Q: Why do some YouTube videos show Error 150 / 101?",
+      "A: เป็นเพราะเจ้าของช่อง YouTube นั้นปิดสิทธิ์ไม่ให้เล่นฝังนอกเว็บ YouTube ครับ แอปจะมีปุ่ม": "A: The channel owner has disabled playback outside YouTube. Use the",
+      "ข้ามไปเพลงถัดไป": "Skip to next song",
+      "หรือเลือกคลิปคาราโอเกะจากช่องอื่นแทนได้ทันที": "button, or pick a karaoke version from another channel.",
+      "Q: มือถือสแกน QR แล้วเปิดหน้าไม่ได้?": "Q: The phone scans the QR code but the page won't open?",
+      "A: ตรวจสอบว่ามือถือและคอมต่อ Wi-Fi ชื่อเดียวกัน และตรวจสอบว่าได้กด": "A: Make sure the phone and computer are on the same Wi-Fi, and that you clicked",
+      "ใน Windows Firewall ตอนเปิดโหมด QR มือถือครั้งแรกแล้วครับ": "in Windows Firewall the first time you turned on Phone QR.",
+      "อัปเกรดชุดร้องเพลงที่บ้านให้หรูหราเหมือนห้อง VIP KTV": "Upgrade your home karaoke setup to VIP KTV level",
+      "ลิงก์แนะนำสินค้า (Affiliate) ช่วยสนับสนุนผู้พัฒนาโดยไม่มีค่าใช้จ่ายเพิ่มเติม": "Affiliate links — they support the developer at no extra cost to you",
+      "กำลังโหลดรายการอุปกรณ์แนะนำ...": "Loading recommended gear...",
+      "เลี้ยงกาแฟผู้พัฒนา TN Karaoke KTV": "Buy the TN Karaoke KTV developer a coffee",
+      "แม่ยกพ่อยกใจดี~ แอปนี้เปิดให้ร้องฟรี 100% ไม่มีโฆษณาเด้งกวนใจ น้องซุ่มพัฒนาอัปฟีเจอร์ใหม่ให้ตลอดเลย แวะเลี้ยงกาแฟเติมพลังให้น้องสักแก้วหน่อยน้าา 🥺☕💛✨": "This app is 100% free with no pop-up ads, and new features keep coming. If you enjoy it, a coffee keeps the developer going! 🥺☕💛✨",
+      "พร้อมเพย์ (PromptPay)": "PromptPay (Thailand)",
+      "* เป็นการสนับสนุนค่ากาแฟ/ค่าเซิร์ฟเวอร์ผู้พัฒนาตามความสมัครใจ ไม่ใช่การจำหน่ายลิขสิทธิ์เพลงหรือบริการของ YouTube": "* A voluntary contribution toward the developer's coffee and server costs — not a sale of music rights or YouTube services.",
+      "⭐ หรือส่งกำลังใจด้วยการโอนแต้ม TruePoint": "⭐ Or send TruePoint points",
+      "โอนแต้ม TruePoint ผ่านแอป TrueID ส่งกำลังใจให้ผู้พัฒนาได้เลยครับ": "Transfer TruePoint points through the TrueID app to support the developer",
+      "คัดลอกเบอร์": "Copy number",
+      "👑 HALL OF FAME • ขอบคุณผู้สนับสนุนใจดี": "👑 HALL OF FAME • Thank you, supporters",
+      "ทุกแก้วกาแฟและคะแนน TruePoint คือกำลังใจให้เราพัฒนาฟีเจอร์ใหม่ฟรีตลอดไปครับ 💛": "Every coffee and TruePoint keeps new features free for everyone 💛",
+      "✨ มาเป็นชื่อแรกบนป้ายเกียรติยศ VIP Supporter กันครับ!": "✨ Be the first name on the VIP Supporter wall!",
+      "🏡 รับทำเวอร์ชันติดโลโก้ พูลวิลล่า / รีสอร์ต / ร้านอาหาร": "🏡 Branded editions for pool villas, resorts & restaurants",
+      "ยกระดับห้องพักพูลวิลล่าหรือร้านอาหารให้ดูพรีเมียมด้วยระบบคาราโอเกะแบรนด์ของคุณเอง ใช้งานง่ายทั้งแขกไทยและต่างชาติ": "Give your villa or restaurant a premium touch with a karaoke system under your own brand — easy for Thai and international guests alike",
+      "✉️ ติดต่อสอบถามราคา →": "✉️ Ask for a quote →",
+      "🏷️ ติดโลโก้ & รหัส Wi-Fi": "🏷️ Your logo & Wi-Fi password",
+      "โชว์ชื่อรีสอร์ต โลโก้ และรหัส Wi-Fi บนหน้าจอทีวีทันทีเมื่อยังไม่มีเพลง": "Shows your resort name, logo and Wi-Fi password on the TV whenever nothing is playing",
+      "📱 แขกสแกน QR ขอเพลงเอง": "📱 Guests request songs by QR",
+      "ไม่ต้องแย่งรีโมตหรือเดินมาพิมพ์ที่คอม ทุกคนสแกนมือถือส่งคิวเพลงได้เลย": "No fighting over the remote — everyone queues songs from their own phone",
+      "✨ ติดตั้งจบ ไร้โฆษณา": "✨ Turnkey setup, no ads",
+      "เปิดยาวได้ทั้งคืน รองรับทั้ง Windows / Mac / Android TV พร้อมดูแลหลังติดตั้ง": "Runs all night on Windows / Mac / Android TV, with after-install support",
+      "คัดลอกอีเมล": "Copy email",
+      "สแกนหรือคลิกเพื่อเพิ่มเพื่อน LINE Official TN Karaoke KTV": "Scan or click to add TN Karaoke KTV on LINE",
+      "ติดต่อ / พูลวิลล่า": "Contact / Villas",
+      "สแกนหรือคลิกเพื่อเข้าร่วมกลุ่ม LINE OpenChat ชุมชนคนรักคาราโอเกะ": "Scan or click to join our karaoke community on LINE OpenChat",
+      "ชุมชนร้องเพลง": "Karaoke community",
+      "สแกนเข้ากลุ่มฟรี": "Scan to join free",
+      "ปิดหน้าต่าง": "Close",
+      "TN Karaoke KTV • ประกาศจากผู้พัฒนา": "TN Karaoke KTV • Announcement",
+      "ไม่ต้องแสดงอีกวันนี้": "Don't show again today",
+      "⚖️ ข้อสงวนสิทธิ์และความเป็นส่วนตัว (Disclaimer & Compliance)": "⚖️ Disclaimer & Compliance",
+      "เป็นเครื่องมือช่วยจัดคิวเล่นวิดีโอจาก YouTube สำหรับความบันเทิงส่วนบุคคล (Unofficial Tool) ไม่มีความเกี่ยวข้องหรือได้รับการรับรองจาก YouTube หรือ Google LLC แต่อย่างใด ระบบไม่มีการจัดเก็บ ดาวน์โหลด หรือเผยแพร่ไฟล์เพลง/วิดีโอไว้บนเซิร์ฟเวอร์เอง วิดีโอทั้งหมดเล่นสตรีมโดยตรงจาก YouTube กรณีนำไปใช้งานเชิงพาณิชย์ (เช่น ร้านอาหาร พูลวิลล่า หรือสถานประกอบการ) ผู้ใช้งานต้องรับผิดชอบเรื่องลิขสิทธิ์เพลงตามกฎหมายด้วยตนเอง": "is an unofficial tool for queuing YouTube videos for personal entertainment. It is not affiliated with or endorsed by YouTube or Google LLC. No music or video files are stored, downloaded or redistributed on our servers — every video streams directly from YouTube. For commercial use (restaurants, pool villas or other businesses), you are responsible for music licensing under applicable law.",
+      "🔒 นโยบายความเป็นส่วนตัว (Privacy Policy)": "🔒 Privacy Policy",
+      "ขึ้นด้านบนสุด": "Back to top",
+      "🎤 เพื่อนแชร์รายการเพลงคาราโอเกะให้คุณ!": "🎤 A friend shared a karaoke playlist with you!",
+      "🚀 เปิดเล่นในโปรแกรม TN Karaoke ทันที": "🚀 Open in TN Karaoke now",
+      "📋 คัดลอกโค้ดไปวางในโปรแกรม": "📋 Copy the code to paste into the app",
+      "✅ คัดลอกแล้ว! (นำไปกดปุ่ม นำเข้า ในแอป)": "✅ Copied! (use the Import button in the app)",
+      "⬇️ ยังไม่มีโปรแกรม? ดาวน์โหลดฟรี": "⬇️ Don't have the app? Download free",
+      "ปาร์ตี้ปีใหม่": "New Year party",
+      "อัปเกรดชุดคาราโอเกะที่บ้านให้เสียงตึ้บเหมือนห้อง KTV!": "Make your home karaoke sound like a real KTV room!",
+      "ดูอุปกรณ์แนะนำทั้งหมด": "See all recommended gear",
+      "ไมค์ลอย": "Wireless mics",
+      "ขายดีอันดับ 1": "#1 best seller",
+      "ชุดไมค์ลอยไร้สายคู่ UHF (เสียงใส ไม่หอน)": "Dual UHF wireless mic set (clear sound, no feedback)",
+      "ต่อคอม/ลำโพง/ทีวีได้ง่าย ระยะไกล 30-50 เมตร แบตอึดร้องยาวทั้งคืน": "Connects easily to a PC, speaker or TV, 30–50 m range, battery lasts all night",
+      "มิกเซอร์ / Sound Card": "Mixer / sound card",
+      "ปรับเสียงก้องเพราะ": "Sweet echo",
+      "มิกเซอร์คาราโอเกะ / Sound Card ปรับ Echo & Reverb": "Karaoke mixer / sound card with echo & reverb",
+      "เพิ่มเอฟเฟกต์เสียงก้อง ปรับเบส-แหลมไมค์แยกอิสระ พร้อมเอฟเฟกต์เสียงปรบมือ": "Adds echo, separate mic bass/treble controls and applause effects",
+      "ลำโพงปาร์ตี้": "Party speakers",
+      "เบสแน่นสะใจ": "Punchy bass",
+      "ลำโพงปาร์ตี้บลูทูธ มีไฟ LED + ช่องเสียบไมค์": "Bluetooth party speaker with LED lights + mic input",
+      "เสียงดังกระหึ่ม เบสลึก ใช้งานคู่กับโหมด EQ JBL PartyBox ในแอปนี้ได้ลงตัว": "Loud with deep bass — pairs perfectly with the app's JBL PartyBox EQ preset",
+      "ไฟปาร์ตี้ & อุปกรณ์เสริม": "Party lights & accessories",
+      "เพิ่มฟีลปีใหม่": "New Year vibes",
+      "ไฟเธค / ไฟดิสโก้ LED กระพริบตามจังหวะเพลง": "LED disco lights that flash to the beat",
+      "เปลี่ยนห้องนั่งเล่นให้กลายเป็นห้องคาราโอเกะสุดมันส์ เสียบ USB ใช้งานได้ทันที": "Turn your living room into a karaoke room — plug into USB and go",
+      "ต่อขึ้นจอทีวี": "Connect to TV",
+      "สาย HDMI 4K ยาว 3-5 เมตร (ต่อโน้ตบุ๊กขึ้นทีวี)": "4K HDMI cable, 3–5 m (laptop to TV)",
+      "ส่งภาพเนื้อเพลงคาราโอเกะและเสียงขึ้นจอทีวีใหญ่ได้คมชัดไม่มีดีเลย์": "Sends karaoke video and sound to a big TV, sharp and lag-free",
+      "ร้องถนัดมือ": "Hands-free singing",
+      "ขาตั้งไมค์ปรับระดับได้ + ตัวจับไมค์อย่างดี": "Adjustable mic stand + sturdy mic clip",
+      "แข็งแรง พับเก็บง่าย จะยืนร้องหรือนั่งร้องก็สะดวก": "Sturdy and folds away easily — sing standing or sitting",
+      "อยากให้เสียงไมค์ก้องใสไม่หอนเหมือนห้อง KTV? ลองดูชุดไมค์ลอย + มิกเซอร์คาราโอเกะแนะนำ": "Want clear mic echo without feedback, like a KTV room? Check out our recommended wireless mic + mixer sets",
+      "ดูอุปกรณ์แนะนำ": "See recommended gear",
+      "รับทำเวอร์ชันติดโลโก้ร้าน / พูลวิลล่า / รีสอร์ต": "Branded editions for shops, pool villas & resorts",
+      "ต้องการติดโลโก้แบรนด์ หน้าจอต้อนรับของรีสอร์ต หรือปรับฟีเจอร์เฉพาะทาง ติดต่อผู้พัฒนาได้เลยครับ": "Want your brand logo, a resort welcome screen or custom features? Get in touch with the developer.",
+      "ต้องการติดโลโก้แบรนด์ หน้าจอต้อนรับของรีสอร์ต หรือปรับฟีเจอร์เฉพาะทาง ติดต่อผู้พัฒนาได้เลย": "Want your brand logo, a resort welcome screen or custom features? Get in touch with the developer.",
+      "เว็บไซต์ TN Karaoke KTV": "TN Karaoke KTV website",
+      "กลุ่ม Facebook TN Karaoke": "TN Karaoke Facebook group",
+      "กลุ่ม LINE OpenChat (ชุมชนร้องเพลง)": "LINE OpenChat group (karaoke community)",
+      "🛍️ ร้าน Shopee แนะนำ (tanongdiyshop)": "🛍️ Recommended Shopee store (tanongdiyshop)",
+      "🔥 ดีล 12.12 ลดแรงส่งท้ายปี": "🔥 12.12 year-end deals",
+      "ดีล 12.12 ชุดคาราโอเกะ & มิกเซอร์ลดพิเศษสูงสุด 50%!": "12.12 deals: karaoke sets & mixers up to 50% off!",
+      "ช้อปไมค์ไร้สาย ลำโพงปาร์ตี้ และซาวด์การ์ดแท้ผ่านร้านแนะนำ Shopee ราคาพิเศษสุดเฉพาะช่วง 12.12 พร้อมโค้ดส่งฟรี! แวะช้อปวันนี้ช่วยสนับสนุนทีมพัฒนาให้ทำแอปฟรีดีๆ ต่อไปด้วยน้า 🎤✨": "Shop genuine wireless mics, party speakers and sound cards from our recommended Shopee store at special 12.12 prices with free-shipping codes! Every purchase helps keep this app free. 🎤✨",
+      "🛒 ช้อปดีล 12.12 Shopee": "🛒 Shop 12.12 deals on Shopee",
+      "☕ เลี้ยงกาแฟผู้พัฒนา": "☕ Buy the developer a coffee",
+      "🎆 ต้อนรับปีใหม่ 2027 • ปาร์ตี้ & พูลวิลล่า": "🎆 Welcome 2027 • Parties & pool villas",
+      "ฉลองปีใหม่ 2027 — เปิดปาร์ตี้ KTV หรือรับทำแอปโลโก้ร้านของคุณ!": "Celebrate 2027 — throw a KTV party or get the app with your own logo!",
+      "เตรียมเครื่องเสียงให้พร้อมสำหรับคืนเคาท์ดาวน์ปีใหม่! มีให้เลือกทั้งชุดอุปกรณ์ปาร์ตี้ราคาคุ้ม หรือติดต่องานทำแอป TN Karaoke KTV ติดโลโก้แบรนด์/ร้านอาหาร/พูลวิลล่าของคุณเอง ทัก LINE @674luhas ได้เลยครับ 🥳🎶": "Get your sound system ready for the countdown! Choose a great-value party gear set, or get TN Karaoke KTV branded for your restaurant or pool villa — message LINE @674luhas. 🥳🎶",
+      "💬 ทัก LINE @674luhas": "💬 Message LINE @674luhas",
+      "🛒 ดูอุปกรณ์ปาร์ตี้ปีใหม่": "🛒 See New Year party gear"
+    };
+    const SITE_EN_PATTERNS = [
+      [/^([\d,]+) ครั้ง$/, '$1 downloads'],
+      [/^([\d,]+) เพลง$/, '$1 songs'],
+      [/^([\d,]+) เครื่อง$/, '$1 devices'],
+      [/^(\S+) อันดับ #(\d+)$/, '$1 Rank #$2'],
+      [/^🔥 ร้องแล้ว ([\d,]+) ครั้ง$/, '🔥 Sung $1 times'],
+      [/^ทั้งหมด ([\d,]+) เพลง พร้อมเปิดเล่นในโปรแกรม TN Karaoke KTV$/, '$1 songs, ready to play in TN Karaoke KTV'],
+    ];
+    const SITE_EN_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+    const siteTextOrig = new Map(); // Text node -> original Thai
+    const siteAttrOrig = new Map(); // Element -> { attr: original Thai }
+    const THAI_RE = /[\u0E00-\u0E7F]/;
+    function siteEnFor(raw) {
+      const key = raw.replace(/\s+/g, ' ').trim();
+      if (!key || !THAI_RE.test(key)) return null;
+      if (SITE_EN_TEXT[key]) return SITE_EN_TEXT[key];
+      for (const [re, out] of SITE_EN_PATTERNS) if (re.test(key)) return key.replace(re, out);
+      // Admin-entered labels rendered with a leading icon ("🏢 …", "🌐 🛍️ …") or a trailing arrow ("… →")
+      const arrow = key.match(/\s*([→↗])$/);
+      const body = arrow ? key.slice(0, -arrow[0].length) : key;
+      const parts = body.split(' ');
+      // try "icon icon text", then "icon text", then "text": the dictionary may hold the label with or without its icon
+      for (let i = 0; i < parts.length - 1 && !/[\u0E00-\u0E7FA-Za-z0-9]/.test(parts[i]); i++) {
+        for (const cut of [i, i + 1]) {
+          const core = SITE_EN_TEXT[parts.slice(cut).join(' ')];
+          if (core) return [...parts.slice(0, cut), core].join(' ') + (arrow ? ' ' + arrow[1] : '');
+        }
+      }
+      if (arrow && SITE_EN_TEXT[body]) return SITE_EN_TEXT[body] + ' ' + arrow[1];
+      return null;
+    }
+    function siteTranslateTree(root) {
+      if (!root) return;
+      const skip = (el) => !el || el.closest('script,style,[data-i18n],[data-no-translate]');
+      if (root.nodeType === Node.TEXT_NODE) {
+        if (!skip(root.parentElement)) siteTranslateText(root);
+        return;
+      }
+      if (root.nodeType !== Node.ELEMENT_NODE || root.closest('script,style')) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) if (!skip(n.parentElement)) siteTranslateText(n);
+      const els = [root, ...root.querySelectorAll('[placeholder],[title],[aria-label],[alt]')];
+      for (const el of els) {
+        for (const a of SITE_EN_ATTRS) {
+          const v = el.getAttribute?.(a);
+          const en = v && siteEnFor(v);
+          if (!en) continue;
+          const orig = siteAttrOrig.get(el) || {};
+          orig[a] = v;
+          siteAttrOrig.set(el, orig);
+          el.setAttribute(a, en);
+        }
+      }
+    }
+    function siteTranslateText(node) {
+      const v = node.nodeValue;
+      const en = siteEnFor(v);
+      if (!en) return;
+      siteTextOrig.set(node, v);
+      node.nodeValue = v.match(/^\s*/)[0] + en + v.match(/\s*$/)[0];
+    }
+    function siteRestoreThai() {
+      for (const [node, v] of siteTextOrig) if (node.isConnected) node.nodeValue = v;
+      for (const [el, attrs] of siteAttrOrig) if (el.isConnected) for (const a in attrs) el.setAttribute(a, attrs[a]);
+      siteTextOrig.clear();
+      siteAttrOrig.clear();
+    }
+    const siteEnObserver = new MutationObserver((muts) => {
+      if (currentSiteLang !== 'en') return;
+      for (const m of muts) {
+        if (m.type === 'attributes') siteTranslateTree(m.target);
+        else m.addedNodes.forEach((n) => siteTranslateTree(n));
+      }
+    });
+    function siteApplyFullTranslation(lang) {
+      if (lang === 'en') {
+        siteTranslateTree(document.body);
+        siteEnObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: SITE_EN_ATTRS });
+      } else {
+        siteEnObserver.disconnect();
+        siteRestoreThai();
+      }
+    }
+
     function toggleSiteLang() {
       applySiteLang(currentSiteLang === 'th' ? 'en' : 'th');
     }
