@@ -220,6 +220,8 @@
 
     <!-- Main Container -->
     <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-5 flex-1">
+      <!-- GitHub token health (expiring / expired) -->
+      <div id="githubTokenBanner" class="hidden p-3.5 rounded-xl border text-xs leading-relaxed" role="status"></div>
       <!-- Responsive Mobile-Friendly Tabs (2-col grid on phones, flex-wrap on desktop) -->
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
         <button data-tab="stats" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-fuchsia-600 text-white cursor-pointer text-left sm:text-center truncate">
@@ -285,6 +287,29 @@
           </div>
           <div id="visitsChart" class="relative"></div>
           <div id="visitsTable" class="hidden overflow-x-auto"></div>
+        </div>
+
+        <!-- App usage per day (two small multiples, one axis each) -->
+        <div class="card p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">การใช้งานแอป — 30 วันล่าสุด</h3>
+              <p id="usageSummary" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="toggleUsageTable()" id="usageTableBtn" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">ดูเป็นตาราง</button>
+          </div>
+          <div id="usageCharts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+              <div class="text-xs font-bold text-slate-300 mb-2">เครื่องที่ใช้งาน <span class="font-normal text-slate-500">(เครื่อง/วัน)</span></div>
+              <div id="usageDevicesChart" class="relative"></div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-300 mb-2">เวลาใช้งานรวม <span class="font-normal text-slate-500">(ชั่วโมง/วัน)</span></div>
+              <div id="usageHoursChart" class="relative"></div>
+            </div>
+          </div>
+          <div id="usageTable" class="hidden overflow-x-auto"></div>
+          <p class="text-[10px] text-slate-500 mt-3">เริ่มเก็บข้อมูลตั้งแต่ 13 ธ.ค. 2569 • วันนี้เป็นตัวเลขสด วันก่อนหน้าสรุปเมื่อแต่ละเครื่องเปิดแอปครั้งถัดไปหรือเมื่อเปิดหน้านี้</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1212,9 +1237,48 @@
       populateForm();
       loadCampaignStats();
       loadStatsDashboard();
+      checkGithubToken();
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('dashboardView').classList.remove('hidden');
       resetIdleLock();
+    }
+
+    // Warn before the Worker's GitHub token expires (saving settings stops working when it does)
+    const GITHUB_TOKEN_HELP = 'สร้าง token ใหม่ที่ github.com/settings/personal-access-tokens (Contents: Read and write เฉพาะ repo TN-Karaoke-Youtube-Download) แล้วรัน <code class="px-1 rounded bg-black/30">npx wrangler secret put GITHUB_TOKEN</code> ในโฟลเดอร์ workers/telemetry-worker';
+    async function checkGithubToken() {
+      const el = document.getElementById('githubTokenBanner');
+      try {
+        const res = await adminFetch(ADMIN_API + '/api/admin/me');
+        const gh = (await res.json().catch(() => ({}))).github;
+        if (!gh) return;
+        let level = '', msg = '';
+        if (!gh.configured) {
+          level = 'bad';
+          msg = '⚠️ ยังไม่ได้ตั้งค่า GitHub token บนเซิร์ฟเวอร์ — บันทึกการตั้งค่าเว็บไม่ได้';
+        } else if (!gh.ok) {
+          level = 'bad';
+          msg = '⛔ GitHub token หมดอายุหรือถูกยกเลิก — ตอนนี้บันทึกการตั้งค่าเว็บไม่ได้';
+        } else if (gh.canWrite === false) {
+          level = 'bad';
+          msg = '⛔ GitHub token ไม่มีสิทธิ์เขียน (Contents: Read and write) — บันทึกการตั้งค่าไม่ได้';
+        } else if (gh.expiresAt) {
+          const days = Math.floor((Date.parse(gh.expiresAt) - Date.now()) / 86400000);
+          const when = new Date(gh.expiresAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+          if (days <= 14) {
+            level = days <= 3 ? 'bad' : 'warn';
+            msg = `⏳ GitHub token จะหมดอายุ${days <= 0 ? 'วันนี้' : `ในอีก ${days} วัน`} (${when}) — หลังจากนั้นจะบันทึกการตั้งค่าเว็บไม่ได้`;
+          }
+        }
+        if (!level) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.className = 'p-3.5 rounded-xl border text-xs leading-relaxed ' +
+          (level === 'bad' ? 'bg-rose-950/60 border-rose-500/40 text-rose-100' : 'bg-amber-950/50 border-amber-500/40 text-amber-100');
+        el.innerHTML = `<div class="font-bold">${msg}</div><div class="mt-1 opacity-90">${GITHUB_TOKEN_HELP}</div>`;
+      } catch {
+        // signed out or offline: nothing to show
+      }
     }
 
     // Cloudflare Turnstile (bot protection) — shown only when the Worker has it configured
@@ -2363,7 +2427,7 @@
       const todayKey = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
       const place = `📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500" title="เดาจาก IP ของผู้ให้บริการอินเทอร์เน็ต อาจคลาดเคลื่อน">(ประมาณ ${esc(d.city)})</span>` : ''}`;
       const usage = d.usageTotalMs !== undefined
-        ? `วันนี้ ${esc(d.usageDay === todayKey && Number(d.usageTodayMs) > 0 ? fmtDuration(d.usageTodayMs) : 'ยังไม่ได้ใช้')} • รวม ${esc(fmtDuration(d.usageTotalMs))} • ${fmtN(d.sessionCount || 1)} ครั้ง`
+        ? `วันนี้ ${esc(d.usageDay === todayKey && (d.online || Number(d.usageTodayMs) > 0) ? fmtDuration(d.usageTodayMs) : 'ยังไม่ได้ใช้')} • รวม ${esc(fmtDuration(d.usageTotalMs))} • ${fmtN(d.sessionCount || 1)} ครั้ง`
         : '';
       const head = `<div class="flex items-center justify-between gap-2">
           <div class="text-xs font-bold text-slate-100 truncate">${esc(d.os || '?')} <span class="font-normal text-slate-400">v${esc(d.version || '?')}</span></div>
@@ -2529,6 +2593,101 @@
         (best.views ? ` • สูงสุด ${shortDay(best.day)} (${fmtN(best.views)} ครั้ง)` : '');
     }
 
+    // Generic 30-day bar chart (same marks as the visitors chart): rows = [{ day, value, ... }]
+    function renderDayBars(wrapId, rows, { label, axisFmt = fmtN, tip }) {
+      const W = 600, H = 180, padL = 40, padR = 8, padT = 10, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxV = Math.max(...rows.map((r) => r.value), 0);
+      const nice = (v) => {
+        const p = Math.pow(10, Math.floor(Math.log10(v)));
+        return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= v) || v;
+      };
+      const top = maxV > 0 ? nice(maxV) : 1;
+      const slot = plotW / rows.length;
+      const bw = Math.max(3, slot - 2); // 2px surface gap
+      const y = (v) => padT + plotH - (v / top) * plotH;
+      const barPath = (x, yTop, w, h) => {
+        if (h <= 0) return '';
+        const r = Math.min(4, w / 2, h);
+        return `M${x},${yTop + h}V${yTop + r}Q${x},${yTop} ${x + r},${yTop}H${x + w - r}Q${x + w},${yTop} ${x + w},${yTop + r}V${yTop + h}Z`;
+      };
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="${esc(label)}">`;
+      for (const t of [0, top / 2, top]) {
+        svg += `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="#1e293b" stroke-width="1"/>`;
+        svg += `<text x="${padL - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#94a3b8">${esc(axisFmt(t))}</text>`;
+      }
+      rows.forEach((r, i) => {
+        const x = padL + i * slot + (slot - bw) / 2;
+        const yy = y(r.value);
+        svg += `<path d="${barPath(x, yy, bw, padT + plotH - yy)}" fill="${SERIES_BLUE}"/>`;
+        if ((rows.length - 1 - i) % 7 === 0) { // weekly ticks anchored on today, so labels never collide
+          svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#94a3b8">${shortDay(r.day)}</text>`;
+        }
+        svg += `<rect class="dbar-hit" data-i="${i}" x="${padL + i * slot}" y="${padT}" width="${slot}" height="${plotH}" fill="transparent"/>`;
+      });
+      svg += '</svg>';
+      const wrap = document.getElementById(wrapId);
+      wrap.innerHTML = svg + '<div class="dbar-tip hidden absolute pointer-events-none px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 shadow-xl whitespace-nowrap z-10"></div>';
+      const tipEl = wrap.querySelector('.dbar-tip');
+      wrap.querySelectorAll('.dbar-hit').forEach((el) => {
+        el.addEventListener('mouseenter', () => {
+          const r = rows[Number(el.dataset.i)];
+          const d = new Date(r.day + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+          tipEl.innerHTML = `<div class="font-bold text-white mb-0.5">${esc(d)}</div>${tip(r)}`;
+          tipEl.classList.remove('hidden');
+          el.setAttribute('fill', 'rgba(148,163,184,0.08)');
+        });
+        el.addEventListener('mousemove', (ev) => {
+          const box = wrap.getBoundingClientRect();
+          const tx = Math.min(ev.clientX - box.left + 12, box.width - tipEl.offsetWidth - 4);
+          tipEl.style.left = Math.max(0, tx) + 'px';
+          tipEl.style.top = Math.max(0, ev.clientY - box.top - tipEl.offsetHeight - 10) + 'px';
+        });
+        el.addEventListener('mouseleave', () => {
+          tipEl.classList.add('hidden');
+          el.setAttribute('fill', 'transparent');
+        });
+      });
+    }
+
+    function renderUsageCharts(usageDaily) {
+      const rows = bkkDayKeys(30).map((day) => {
+        const u = usageDaily?.[day] || {};
+        return { day, devices: Number(u.devices || 0), hours: Number(u.usageMs || 0) / 3600000, sessions: Number(u.sessions || 0) };
+      });
+      const fmtH = (h) => (h >= 10 ? Math.round(h).toLocaleString('th-TH') : (Math.round(h * 10) / 10).toLocaleString('th-TH'));
+      const tip = (r) =>
+        `<div>ใช้งาน <strong class="tabular-nums">${fmtN(r.devices)}</strong> เครื่อง</div>` +
+        `<div>เวลารวม <strong>${esc(fmtDuration(r.hours * 3600000))}</strong></div>` +
+        `<div class="text-slate-400">${fmtN(r.sessions)} ครั้งที่เปิดใช้</div>`;
+      renderDayBars('usageDevicesChart', rows.map((r) => ({ ...r, value: r.devices })), { label: 'จำนวนเครื่องที่ใช้งานต่อวัน 30 วันล่าสุด', tip });
+      renderDayBars('usageHoursChart', rows.map((r) => ({ ...r, value: r.hours })), { label: 'ชั่วโมงใช้งานรวมต่อวัน 30 วันล่าสุด', axisFmt: fmtH, tip });
+      document.getElementById('usageTable').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400"><tr><th class="py-1.5 px-2">วันที่</th><th class="py-1.5 px-2 text-right">เครื่องที่ใช้งาน</th><th class="py-1.5 px-2 text-right">เวลารวม</th><th class="py-1.5 px-2 text-right">ครั้งที่เปิดใช้</th></tr></thead>
+          <tbody class="text-slate-200">${rows
+            .slice()
+            .reverse()
+            .map((r) => `<tr class="border-t border-slate-800/70"><td class="py-1.5 px-2">${esc(r.day)}</td><td class="py-1.5 px-2 text-right tabular-nums">${fmtN(r.devices)}</td><td class="py-1.5 px-2 text-right">${esc(fmtDuration(r.hours * 3600000))}</td><td class="py-1.5 px-2 text-right tabular-nums">${fmtN(r.sessions)}</td></tr>`)
+            .join('')}</tbody>
+        </table>`;
+      const active = rows.filter((r) => r.devices > 0);
+      const totalH = rows.reduce((a, r) => a + r.hours, 0);
+      const avgDev = active.length ? Math.round(active.reduce((a, r) => a + r.devices, 0) / active.length) : 0;
+      document.getElementById('usageSummary').textContent = active.length
+        ? `เวลารวม 30 วัน ${fmtDuration(totalH * 3600000)} • เฉลี่ย ${fmtN(avgDev)} เครื่อง/วัน (จาก ${fmtN(active.length)} วันที่มีข้อมูล)`
+        : 'ยังไม่มีข้อมูลการใช้งาน';
+    }
+
+    function toggleUsageTable() {
+      const t = document.getElementById('usageTable');
+      const c = document.getElementById('usageCharts');
+      const showTable = t.classList.contains('hidden');
+      t.classList.toggle('hidden', !showTable);
+      c.classList.toggle('hidden', showTable);
+      document.getElementById('usageTableBtn').textContent = showTable ? 'ดูเป็นกราฟ' : 'ดูเป็นตาราง';
+    }
+
     function toggleVisitsTable() {
       const t = document.getElementById('visitsTable');
       const c = document.getElementById('visitsChart');
@@ -2599,6 +2758,7 @@
       ].join('');
 
       renderVisitsChart(web.daily || {});
+      renderUsageCharts(stats.usageDaily || {});
 
       const specLogs = stats.deviceSpecLogs || [];
       const base = specLogs.length ? specLogs : stats.onlineDevices || [];
