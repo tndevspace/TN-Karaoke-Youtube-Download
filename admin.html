@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev; object-src 'none'; base-uri 'self';"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev; object-src 'none'; base-uri 'self';"
   />
   <meta name="referrer" content="no-referrer" />
   <title>Admin Panel — TN Karaoke KTV</title>
@@ -1114,6 +1114,8 @@
             <div id="inboxThreadHead" class="px-4 py-3 border-b border-slate-800 text-xs text-slate-400">เลือกข้อความทางซ้ายเพื่ออ่านและตอบ</div>
             <div id="inboxThreadMsgs" class="flex-1 overflow-y-auto p-3 space-y-2 bg-slate-950/60"></div>
             <div class="p-3 border-t border-slate-800 flex gap-2 items-end">
+              <input id="inboxImageInput" type="file" accept="image/*" class="hidden" />
+              <div id="inboxImageSlot" class="shrink-0"><button id="inboxImageBtn" type="button" disabled title="แนบรูป" class="h-10 w-10 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-base disabled:opacity-40 cursor-pointer">🖼️</button></div>
               <textarea id="inboxReply" rows="2" maxlength="1000" disabled placeholder="พิมพ์ตอบกลับ…" class="flex-1 min-w-0 resize-none px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white outline-none disabled:opacity-40"></textarea>
               <button id="inboxSend" type="button" disabled class="h-10 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer">ตอบ</button>
             </div>
@@ -1834,14 +1836,104 @@
       box.innerHTML = (d.messages || []).length
         ? d.messages
             .map(
-              (m) => `<div class="flex ${m.fromAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-[80%] px-3 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words ${m.fromAdmin ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-100'}">${esc(m.body)}<div class="text-[9px] mt-1 opacity-70">${inboxTime(m.createdMs)}</div></div></div>`
+              (m) => `<div class="flex ${m.fromAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-[80%] px-3 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words ${m.fromAdmin ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-100'}">${m.image ? inboxImageHtml(m.image) : ''}${esc(m.body)}<div class="text-[9px] mt-1 opacity-70">${inboxTime(m.createdMs)}</div></div></div>`
             )
             .join('')
         : '<div class="text-center text-[11px] text-slate-500 py-8">ยังไม่มีข้อความ เริ่มทักได้เลย</div>';
       box.scrollTop = box.scrollHeight;
+      loadInboxImages(box);
       document.getElementById('inboxReply').disabled = false;
       document.getElementById('inboxSend').disabled = false;
+      document.getElementById('inboxImageBtn').disabled = false;
     }
+
+    // ---- Inbox pictures (fetched with the admin token; 📌 keeps one past the 90-day clean-up) ----
+    let inboxReplyImage = '';
+    const inboxImgCache = new Map();
+    function inboxImageHtml(img) {
+      if (img.expired) return '<div class="mb-1 px-2.5 py-1.5 rounded-lg bg-black/20 text-[11px]">🖼️ รูปหมดอายุแล้ว</div>';
+      return `<div class="mb-1"><img data-inbox-img="${Number(img.id)}" alt="" class="max-h-60 max-w-full rounded-lg bg-black/20 cursor-zoom-in min-h-[60px] min-w-[80px]" />
+        <button type="button" onclick="toggleInboxPin(${Number(img.id)}, ${img.keep ? 'false' : 'true'})" class="mt-1 block px-2 py-0.5 rounded-md text-[10px] font-extrabold cursor-pointer ${img.keep ? 'bg-emerald-500 text-slate-950' : 'bg-black/25 hover:bg-black/40'}">📌 ${img.keep ? 'เก็บถาวรแล้ว (คลิกเพื่อยกเลิก)' : 'เก็บถาวร (ไม่ลบเมื่อครบ 90 วัน)'}</button></div>`;
+    }
+    function loadInboxImages(root) {
+      root.querySelectorAll('img[data-inbox-img]').forEach(async (el) => {
+        const id = el.dataset.inboxImg;
+        try {
+          if (!inboxImgCache.has(id)) {
+            inboxImgCache.set(id, adminFetch(`${ADMIN_API}/api/inbox/image?id=${id}`).then(async (r) => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return URL.createObjectURL(await r.blob());
+            }));
+          }
+          el.src = await inboxImgCache.get(id);
+          el.onclick = () => window.open(el.src, '_blank');
+        } catch {
+          inboxImgCache.delete(id);
+          el.alt = 'โหลดรูปไม่สำเร็จ';
+        }
+      });
+    }
+    async function toggleInboxPin(id, keep) {
+      try {
+        const res = await adminFetch(`${ADMIN_API}/api/admin/inbox/image`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, keep }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'ไม่สำเร็จ');
+        showToast(keep ? '📌 เก็บรูปนี้ถาวรแล้ว' : 'ยกเลิกเก็บถาวรแล้ว (ลบเมื่อครบ 90 วัน)');
+        if (inboxUser) openInboxThread(inboxUser);
+      } catch (e) {
+        showToast('❌ ' + e.message, true);
+      }
+    }
+    // shrink before upload (longest side 1280 px, WebP/JPEG under ~280 KB), same as the apps
+    async function shrinkInboxImage(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+        let side = 1280;
+        for (let a = 0; a < 3; a++) {
+          const sc = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * sc));
+          c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+          const g = c.getContext('2d');
+          g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(img, 0, 0, c.width, c.height);
+          for (const q of [0.75, 0.62, 0.5]) {
+            let out = c.toDataURL('image/webp', q);
+            if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', q);
+            if ((out.length - out.indexOf(',') - 1) * 0.75 <= 280 * 1024) return out;
+          }
+          side = Math.round(side * 0.75);
+        }
+        throw new Error('รูปใหญ่เกินไป');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+    function renderInboxImageSlot() {
+      const slot = document.getElementById('inboxImageSlot');
+      slot.innerHTML = inboxReplyImage
+        ? `<div class="relative"><img src="${inboxReplyImage}" class="h-10 w-10 rounded-lg object-cover border border-slate-600" /><button type="button" onclick="inboxReplyImage='';renderInboxImageSlot()" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] leading-4 cursor-pointer">×</button></div>`
+        : `<button id="inboxImageBtn" type="button" title="แนบรูป" class="h-10 w-10 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-base cursor-pointer">🖼️</button>`;
+      const btn = document.getElementById('inboxImageBtn');
+      if (btn) btn.addEventListener('click', () => document.getElementById('inboxImageInput').click());
+    }
+    document.getElementById('inboxImageBtn').addEventListener('click', () => document.getElementById('inboxImageInput').click());
+    document.getElementById('inboxImageInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        inboxReplyImage = await shrinkInboxImage(f);
+        renderInboxImageSlot();
+      } catch (err) {
+        showToast('❌ ใช้รูปนี้ไม่ได้: ' + err.message, true);
+      }
+    });
     async function openInboxThread(userId) {
       inboxUser = userId;
       try {
@@ -1859,18 +1951,20 @@
     document.getElementById('inboxSend').addEventListener('click', async () => {
       const ta = document.getElementById('inboxReply');
       const body = ta.value.trim();
-      if (!body || !inboxUser) return;
+      if ((!body && !inboxReplyImage) || !inboxUser) return;
       const btn = document.getElementById('inboxSend');
       btn.disabled = true;
       try {
         const res = await adminFetch(`${ADMIN_API}/api/admin/inbox/thread`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: inboxUser, body }),
+          body: JSON.stringify({ userId: inboxUser, body, ...(inboxReplyImage ? { image: inboxReplyImage } : {}) }),
         });
         const d = await res.json();
         if (!d.ok) throw new Error(d.error || 'ส่งไม่สำเร็จ');
         ta.value = '';
+        inboxReplyImage = '';
+        renderInboxImageSlot();
         renderInboxThread(d);
         loadInbox(false);
       } catch (e) {
