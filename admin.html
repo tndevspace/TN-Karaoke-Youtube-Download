@@ -251,6 +251,9 @@
         <button data-tab="inbox" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           📩 Inbox (<span id="inboxCount">0</span>)
         </button>
+        <button data-tab="party" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          🎉 ห้องปาร์ตี้ (<span id="partyLiveCount">0</span>)
+        </button>
       </div>
 
       <!-- TAB 0: Statistics dashboard -->
@@ -1122,6 +1125,55 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB: Party rooms (sing together online) -->
+      <section id="panel-party" class="admin-panel hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">🎉 ห้องปาร์ตี้ร้องเพลงออนไลน์</h2>
+              <p class="text-xs text-slate-400">กำหนดว่าจะเปิดระบบไหม ใครใช้ได้ และเลเวลไหนสร้างห้องได้ · บัญชีแอดมิน (ADMIN_EMAILS) ใช้ได้เสมอ แม้ปิดระบบ (ไว้ทดสอบ)</p>
+            </div>
+            <label class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer shrink-0">
+              <input id="ptyEnabled" type="checkbox" class="w-5 h-5 accent-fuchsia-500" /> เปิดระบบ
+            </label>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-2">
+            <label class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 flex gap-2 cursor-pointer"><input type="radio" name="ptyMode" value="all" class="accent-fuchsia-500" /> <span><b>สมาชิกทุกคน</b><br /><span class="text-xs text-slate-400">ทุกบัญชีที่เข้าสู่ระบบสร้างห้องได้</span></span></label>
+            <label class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 flex gap-2 cursor-pointer"><input type="radio" name="ptyMode" value="level" class="accent-fuchsia-500" /> <span><b>ตามเลเวล</b><br /><span class="text-xs text-slate-400">สร้างห้องได้ตั้งแต่เลเวล <select id="ptyMinLevel" class="bg-slate-800 rounded px-1"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> (VIP = เลเวลสูงสุด)</span></span></label>
+            <label class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 flex gap-2 cursor-pointer"><input type="radio" name="ptyMode" value="list" class="accent-fuchsia-500" /> <span><b>เฉพาะรายชื่อ</b><br /><span class="text-xs text-slate-400">เฉพาะอีเมลในช่องด้านล่าง</span></span></label>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="block text-xs text-slate-300">✅ อีเมลที่ให้สร้างห้องได้เสมอ (คั่นด้วยบรรทัดใหม่หรือ ,)
+              <textarea id="ptyAllow" rows="4" class="mt-1 w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono"></textarea>
+            </label>
+            <label class="block text-xs text-slate-300">⛔ อีเมลที่ห้ามใช้ห้องปาร์ตี้
+              <textarea id="ptyDeny" rows="4" class="mt-1 w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono"></textarea>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-sm text-slate-200">
+            <label class="flex items-center gap-2 cursor-pointer"><input id="ptyGuests" type="checkbox" class="w-4 h-4 accent-fuchsia-500" /> คนที่สร้างห้องไม่ได้ ยังเข้าห้องเพื่อนได้</label>
+            <label class="flex items-center gap-2">คนต่อห้องสูงสุด <select id="ptyMax" class="bg-slate-800 rounded px-2 py-1"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="ptySave" class="px-4 py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold cursor-pointer">💾 บันทึก (มีผลทันที)</button>
+            <span id="ptyMsg" class="text-xs text-slate-400"></span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-extrabold text-white">🔴 ห้องที่เปิดอยู่ตอนนี้ <span id="ptyTotal" class="text-xs text-slate-400 font-normal"></span></h3>
+            <button id="ptyReload" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">↻ รีเฟรช</button>
+          </div>
+          <div id="ptyRooms" class="space-y-2 text-sm text-slate-300">กำลังโหลด…</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <h3 class="text-sm font-extrabold text-white mb-2">🚩 รายงานจากห้องปาร์ตี้</h3>
+          <div id="ptyReports" class="space-y-2 text-sm text-slate-300">-</div>
+        </div>
+      </section>
     </main>
 
     <!-- Live Campaign Pop-Up Preview Modal -->
@@ -1222,7 +1274,79 @@
         });
         if (target === 'stats' && Date.now() - statsLoadedAt > 30000) loadStatsDashboard();
         if (target === 'inbox') loadInbox(true);
+        if (target === 'party') loadParty();
       });
+    });
+
+    // ---- Party rooms ----
+    const escP = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    async function loadParty() {
+      try {
+        const res = await adminFetch(`${ADMIN_API}/api/admin/party`);
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'load failed');
+        const c = d.config;
+        document.getElementById('ptyEnabled').checked = c.enabled;
+        document.querySelectorAll('input[name=ptyMode]').forEach((r) => (r.checked = r.value === c.mode));
+        document.getElementById('ptyMinLevel').value = String(c.minLevel);
+        document.getElementById('ptyAllow').value = (c.allowEmails || []).join('\n');
+        document.getElementById('ptyDeny').value = (c.denyEmails || []).join('\n');
+        document.getElementById('ptyGuests').checked = c.guestsJoin;
+        document.getElementById('ptyMax').value = String(c.maxMembers);
+        document.getElementById('partyLiveCount').textContent = String((d.rooms || []).length);
+        document.getElementById('ptyTotal').textContent = `(ห้องทั้งหมด ${d.totalRooms || 0} ห้อง)`;
+        const rooms = d.rooms || [];
+        document.getElementById('ptyRooms').innerHTML = rooms.length
+          ? rooms.map((r) => `<div class="flex items-center gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="flex-1 min-w-0"><div class="font-bold text-white truncate">${escP(r.name)} ${r.hasPassword ? '🔒' : ''}</div>
+              <div class="text-xs text-slate-400">#${escP(r.code)} · ${escP(r.ownerName)} · ${r.memberCount}/${r.maxMembers} คน · ธีม ${escP(r.theme)}${r.nowTitle ? ' · 🎤 ' + escP(r.nowTitle) : ''}</div></div>
+              <button data-close="${escP(r.code)}" class="px-2.5 py-1.5 rounded-lg bg-amber-600/30 text-amber-100 text-xs font-bold cursor-pointer">ปิดห้อง</button>
+              <button data-del="${escP(r.code)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600/30 text-rose-100 text-xs font-bold cursor-pointer">ลบห้อง</button></div>`).join('')
+          : '<div class="text-xs text-slate-500">ไม่มีห้องที่เปิดอยู่</div>';
+        const reps = d.reports || [];
+        document.getElementById('ptyReports').innerHTML = reps.length
+          ? reps.map((r) => `<div class="flex items-start gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="flex-1 min-w-0 text-xs"><div class="text-white"><b>${escP(r.reporter_name)}</b> รายงาน <b>${escP(r.target_name)}</b> <span class="text-slate-500">${escP(r.target_email || '')}</span></div>
+              <div class="text-slate-300">${escP(r.reason || '-')}</div>
+              <div class="text-slate-500">ห้อง ${escP(r.room_name)} #${escP(r.code)} · ${new Date(r.created_ms).toLocaleString('th-TH')}</div></div>
+              <button data-delrep="${r.id}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">ลบ</button></div>`).join('')
+          : '<div class="text-xs text-slate-500">ยังไม่มีรายงาน</div>';
+      } catch (e) {
+        document.getElementById('ptyRooms').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
+      }
+    }
+    async function partyAdminPost(body) {
+      const res = await adminFetch(`${ADMIN_API}/api/admin/party`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return res.json();
+    }
+    document.getElementById('ptySave')?.addEventListener('click', async () => {
+      const msg = document.getElementById('ptyMsg');
+      msg.textContent = 'กำลังบันทึก…';
+      try {
+        const config = {
+          enabled: document.getElementById('ptyEnabled').checked,
+          mode: (document.querySelector('input[name=ptyMode]:checked') || {}).value || 'all',
+          minLevel: Number(document.getElementById('ptyMinLevel').value),
+          allowEmails: document.getElementById('ptyAllow').value,
+          denyEmails: document.getElementById('ptyDeny').value,
+          guestsJoin: document.getElementById('ptyGuests').checked,
+          maxMembers: Number(document.getElementById('ptyMax').value),
+        };
+        const d = await partyAdminPost({ config });
+        if (!d.ok) throw new Error(d.error || 'save failed');
+        msg.textContent = '✅ บันทึกแล้ว มีผลทันที (แอปที่เปิดอยู่เห็นแท็บปาร์ตี้หลังเปิดแอปใหม่หรือเข้าสู่ระบบใหม่)';
+        loadParty();
+      } catch (e) {
+        msg.textContent = '❌ ' + e.message;
+      }
+    });
+    document.getElementById('ptyReload')?.addEventListener('click', loadParty);
+    document.getElementById('panel-party')?.addEventListener('click', async (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.close && confirm('ปิดห้องนี้ตอนนี้? (ห้องยังอยู่ เปิดใหม่ได้)')) { await partyAdminPost({ action: 'closeRoom', code: b.dataset.close }); loadParty(); }
+      if (b.dataset.del && confirm('ลบห้องนี้ถาวร?')) { await partyAdminPost({ action: 'deleteRoom', code: b.dataset.del }); loadParty(); }
+      if (b.dataset.delrep) { await partyAdminPost({ action: 'deleteReport', id: Number(b.dataset.delrep) }); loadParty(); }
     });
 
     function adminAuthHeaders(extra = {}) {
@@ -3106,7 +3230,7 @@
                 <td class="py-2 px-2 text-slate-300 whitespace-nowrap">${Number(u.pl_bytes) > 4 ? '✓ มีเพลย์ลิสต์' : '—'}</td>
                 <td class="py-2 px-2 text-slate-400 whitespace-nowrap">${esc(relTime(u.created_at))}</td>
                 <td class="py-2 px-2">${memberPresence(u)}</td>
-                <td class="py-2 px-2 text-right whitespace-nowrap">${banButton('user', u.id, u.email)} <button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
+                <td class="py-2 px-2 text-right whitespace-nowrap">${banButton('user', u.id, u.email)} ${testerButton(u)} <button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
               </tr>`;
             })
             .join('')}</tbody>
@@ -3237,6 +3361,29 @@
       if (!document.getElementById('statsAutoRefresh')?.checked) return;
       loadStatsDashboard();
     }, 60000);
+
+    // tester team: members who get the test builds (pre-releases); fixed ones come from the server setting
+    function testerButton(u) {
+      if (u.tester_fixed) return '<span class="px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-200 whitespace-nowrap" title="ตั้งไว้ในระบบ (BETA_TESTERS / ADMIN_EMAILS)">🧪 ผู้ทดสอบ</span>';
+      return `<button type="button" onclick="toggleTester('${esc(u.id)}', ${u.tester ? 'false' : 'true'})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${u.tester ? 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-100' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}">${u.tester ? '🧪 ผู้ทดสอบ ✕' : '🧪 ชวนทดสอบ'}</button>`;
+    }
+
+    async function toggleTester(userId, add) {
+      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
+      try {
+        const res = await adminFetch(ep + '/api/admin/testers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: add ? 'add' : 'remove', userId }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Failed');
+        showToast(add ? '🧪 เพิ่มเข้าทีมทดสอบแล้ว (จะได้รับเวอร์ชันทดสอบ)' : 'เอาออกจากทีมทดสอบแล้ว');
+        loadStatsDashboard();
+      } catch (err) {
+        showToast('❌ อัปเดตไม่สำเร็จ: ' + err.message, true);
+      }
+    }
 
     async function toggleUserTier(userId, tier) {
       const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
