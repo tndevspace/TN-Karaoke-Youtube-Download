@@ -25,6 +25,10 @@
       <div class="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
         ✅ เข้าสู่ระบบสำเร็จแล้ว! (<span id="userLabel"></span>)
       </div>
+      <div id="webDoneNote" class="hidden p-4 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-400/40 text-[13px] text-white font-bold leading-relaxed">
+        📱 กลับไปที่แอป TN Karaoke ได้เลย<br />
+        <span class="text-[12px] font-normal text-slate-200">กด <strong>"เสร็จสิ้น"</strong> ที่มุมซ้ายบน หรือปิดหน้านี้ แอปจะเข้าสู่ระบบให้เองภายในไม่กี่วินาที</span>
+      </div>
       <div id="handoffNote" class="hidden p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/30 text-[11px] text-cyan-100 font-bold">
         🔄 แอปจะเข้าสู่ระบบให้อัตโนมัติภายในไม่กี่วินาที — ปิดหน้านี้แล้วกลับไปที่แอปได้เลย
       </div>
@@ -35,13 +39,13 @@
       >
         🎤 กลับไปที่โปรแกรม TN Karaoke KTV
       </a>
-      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-100/90 text-left space-y-1">
+      <div id="appSteps" class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-100/90 text-left space-y-1">
         <div class="font-extrabold text-amber-300">📌 ขั้นตอนถัดไป:</div>
         <div>1. กดปุ่มสีทอง <strong>"กลับไปที่โปรแกรม TN Karaoke KTV"</strong> ด้านบน</div>
         <div>2. หากเบราว์เซอร์เด้งถาม ให้กดปุ่ม <strong>"เปิด / Open TN Karaoke KTV"</strong></div>
         <div>3. แอปจะเข้าสู่ระบบให้อัตโนมัติ พร้อมใช้งานไมค์สด & ซิงก์เพลงทันที!</div>
       </div>
-      <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-left">
+      <div id="tokenBox" class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-left">
         <div class="text-[10px] text-slate-400">หากกดแล้วยังไม่เด้งกลับแอป คัดลอกรหัสนี้ไปวางในช่อง "วางรหัส Token" ในแอปได้เลย:</div>
         <div class="flex gap-1.5">
           <input id="tokenInput" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] font-mono text-amber-200" />
@@ -77,6 +81,12 @@
     // Random id from the desktop app: the app polls the server with it, so sign-in completes
     // even if the browser never hands the tnkaraoke:// link back to the app.
     const handoff = /^[a-f0-9]{32,64}$/.test(params.get('handoff') || '') ? params.get('handoff') : '';
+    // iPhone / iPad web app: it waits for this sign-in through the handoff id; there is no app link to open
+    const isWebApp = (platform === 'ios' || platform === 'web') && Boolean(handoff);
+    if (isWebApp) {
+      document.addEventListener('DOMContentLoaded', () => document.getElementById('backToAppPreBtn')?.classList.add('hidden'));
+      document.getElementById('backToAppPreBtn')?.classList.add('hidden');
+    }
 
     function showError(msg) {
       document.getElementById('loadingBox').classList.add('hidden');
@@ -107,6 +117,13 @@
         document.getElementById('tokenInput').value = data.token;
         document.getElementById('successBox').classList.remove('hidden');
 
+        if (isWebApp) {
+          ['openAppBtn', 'appSteps', 'tokenBox'].forEach((id) => document.getElementById(id)?.classList.add('hidden'));
+          document.getElementById('webDoneNote').classList.remove('hidden');
+          // a Safari tab opened by the app can close itself; the in-app sheet has its own "Done" button
+          setTimeout(() => { try { window.close(); } catch (e) {} }, 1500);
+          return;
+        }
         if (handoff) {
           document.getElementById('handoffNote').classList.remove('hidden');
         }
