@@ -389,8 +389,21 @@
               <h3 class="text-sm font-extrabold text-white">สมาชิก</h3>
               <p id="membersSummary" class="text-xs text-slate-400 mt-0.5"></p>
             </div>
-            <input id="memberSearch" type="search" oninput="renderMembersTable()" placeholder="ค้นหาชื่อหรืออีเมล" class="input max-w-xs text-xs" />
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input id="memberSearch" type="search" oninput="renderMembersTable()" placeholder="🔍 ค้นหาชื่อ อีเมล เครื่อง เพลง เลเวล..." class="input flex-1 min-w-[180px] sm:w-72 text-xs" />
+              <select id="memberSortSel" onchange="setMemberSort(this.value)" class="input w-auto text-xs cursor-pointer" title="เรียงตาม">
+                <option value="activity:desc">เรียง: ใช้งานล่าสุด</option>
+                <option value="created:desc">เรียง: สมัครล่าสุด</option>
+                <option value="created:asc">เรียง: สมัครนานสุด</option>
+                <option value="songs:desc">เรียง: ร้องเยอะสุด</option>
+                <option value="level:desc">เรียง: เลเวลสูงสุด</option>
+                <option value="days:desc">เรียง: วันใช้งานมากสุด</option>
+                <option value="name:asc">เรียง: ชื่อ ก-ฮ / A-Z</option>
+                <option value="tier:desc">เรียง: VIP ก่อน</option>
+              </select>
+            </div>
           </div>
+          <div id="memberFilters" class="flex flex-wrap items-center gap-1.5 mb-3"></div>
           <div id="membersTable" class="overflow-x-auto"></div>
         </div>
 
@@ -2778,6 +2791,55 @@
     // ================= 📊 Statistics dashboard =================
     const SERIES_BLUE = '#338ced'; // dataviz dark-mode series slot 1 (validated on #0f172a)
     let membersCache = [];
+    // Members table: sort (click a column header or pick from the list) + quick filters + search
+    let memberSort = { key: 'activity', dir: 'desc' };
+    let memberFilter = 'all';
+    const MEMBER_FILTERS = [
+      ['all', 'ทั้งหมด', () => true],
+      ['online', '🟢 ออนไลน์', (u) => Boolean(u.online)],
+      ['vip', '💎 VIP', (u) => u.tier === 'vip'],
+      ['free', 'Free', (u) => u.tier !== 'vip'],
+      ['tester', '🧪 ผู้ทดสอบ', (u) => Boolean(u.tester)],
+      ['synced', '☁️ มีเพลย์ลิสต์', (u) => Number(u.pl_bytes) > 4],
+      ['week', '🆕 สมัคร 7 วัน', (u) => Date.now() - (Date.parse(u.created_at || '') || 0) < 7 * 86400000],
+      ['idle', '💤 ไม่ได้ใช้ 30 วัน', (u) => !u.online && Date.now() - memberLastActive(u) > 30 * 86400000],
+    ];
+    function memberLastActive(u) {
+      return Math.max(Number(u.last_seen_ms) || 0, Date.parse(u.last_login_at || '') || 0);
+    }
+    const MEMBER_SORT_VAL = {
+      name: (u) => String(u.name || u.email || '').toLowerCase(),
+      provider: (u) => (u.provider === 'google' ? 'google' : 'email'),
+      tier: (u) => (u.tier === 'vip' ? 1 : 0),
+      level: (u) => (Number(u.level?.id) || 0) * 1e6 + (Number(u.songs_sung) || 0),
+      songs: (u) => Number(u.songs_sung) || 0,
+      days: (u) => Number(u.active_days) || 0,
+      synced: (u) => Number(u.pl_bytes) || 0,
+      created: (u) => Date.parse(u.created_at || '') || 0,
+      activity: (u) => (u.online ? 1e15 : 0) + memberLastActive(u),
+    };
+    function setMemberSort(v) {
+      const [key, dir] = String(v).split(':');
+      memberSort = { key, dir: dir === 'asc' ? 'asc' : 'desc' };
+      renderMembersTable();
+    }
+    function clickMemberSort(key) {
+      // same column again flips the direction; a new column starts with the most useful direction
+      if (memberSort.key === key) memberSort = { key, dir: memberSort.dir === 'asc' ? 'desc' : 'asc' };
+      else memberSort = { key, dir: key === 'name' || key === 'provider' ? 'asc' : 'desc' };
+      renderMembersTable();
+    }
+    function setMemberFilter(id) {
+      memberFilter = id;
+      renderMembersTable();
+    }
+    function memberSearchText(u) {
+      return [
+        u.name, u.email, u.device, u.current_song, u.level?.name, u.level?.nameEn,
+        u.tier === 'vip' ? 'vip' : 'free', u.provider === 'google' ? 'google' : 'อีเมล email',
+        u.online ? 'ออนไลน์ online' : '', u.tester ? 'ผู้ทดสอบ tester' : '', u.id,
+      ].filter(Boolean).join(' ').toLowerCase();
+    }
     let statsLoadedAt = 0;
     let statsLoading = false;
     const fmtN = (n) => Number(n || 0).toLocaleString('th-TH');
@@ -3193,10 +3255,56 @@
         <div class="text-[10px] text-slate-500 mt-0.5">ยังไม่มีข้อมูลการใช้งาน (แอปเวอร์ชันเก่า)</div>`;
     }
 
+    const MEMBER_SORT_LABEL = { name: 'ชื่อ', provider: 'ช่องทาง', tier: 'สถานะ', level: 'เลเวล', songs: 'เพลงที่ร้อง', days: 'วันใช้งาน', synced: 'ซิงก์คลาวด์', created: 'วันสมัคร', activity: 'ใช้งานล่าสุด' };
+    function memberTh(key, label) {
+      const on = memberSort.key === key;
+      const arrow = on ? (memberSort.dir === 'asc' ? '▲' : '▼') : '⇅';
+      return `<th class="py-2 px-2 font-semibold"><button type="button" onclick="clickMemberSort('${key}')" title="กดเพื่อเรียง" class="inline-flex items-center gap-1 whitespace-nowrap cursor-pointer select-none hover:text-white ${on ? 'text-fuchsia-300' : ''}">${label}<span class="text-[10px] ${on ? '' : 'opacity-40'}">${arrow}</span></button></th>`;
+    }
+
     function renderMembersTable() {
       const el = document.getElementById('membersTable');
       const q = (document.getElementById('memberSearch')?.value || '').trim().toLowerCase();
-      const list = membersCache.filter((u) => !q || String(u.name || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q));
+      const words = q.split(/\s+/).filter(Boolean);
+      const fdef = MEMBER_FILTERS.find((f) => f[0] === memberFilter) || MEMBER_FILTERS[0];
+      const list = membersCache.filter((u) => {
+        if (!fdef[2](u)) return false;
+        if (!words.length) return true;
+        const t = memberSearchText(u);
+        return words.every((w) => t.includes(w));
+      });
+      const getVal = MEMBER_SORT_VAL[memberSort.key] || MEMBER_SORT_VAL.activity;
+      const mul = memberSort.dir === 'asc' ? 1 : -1;
+      list.sort((a, b) => {
+        const va = getVal(a);
+        const vb = getVal(b);
+        const c = typeof va === 'string' ? va.localeCompare(vb, 'th') : va - vb;
+        return c * mul || MEMBER_SORT_VAL.activity(b) - MEMBER_SORT_VAL.activity(a);
+      });
+      const sel = document.getElementById('memberSortSel');
+      if (sel) {
+        const v = memberSort.key + ':' + memberSort.dir;
+        if (![...sel.options].some((o) => o.value === v)) {
+          const o = document.createElement('option');
+          o.value = v;
+          o.dataset.extra = '1';
+          sel.appendChild(o);
+        }
+        [...sel.options].forEach((o) => {
+          if (o.dataset.extra) o.textContent = 'เรียง: ' + (MEMBER_SORT_LABEL[o.value.split(':')[0]] || '') + (o.value.endsWith(':asc') ? ' ↑' : ' ↓');
+        });
+        sel.value = v;
+      }
+      const fbox = document.getElementById('memberFilters');
+      if (fbox) {
+        fbox.innerHTML =
+          MEMBER_FILTERS.map(([id, label, fn]) => {
+            const n = membersCache.filter(fn).length;
+            const on = id === memberFilter;
+            return `<button type="button" onclick="setMemberFilter('${id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer whitespace-nowrap ${on ? 'bg-fuchsia-600 border-fuchsia-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500'}">${label} <span class="${on ? 'text-fuchsia-100' : 'text-slate-500'}">${fmtN(n)}</span></button>`;
+          }).join('') +
+          `<span class="ml-auto text-[11px] text-slate-400">แสดง <b class="text-slate-200">${fmtN(list.length)}</b> จาก ${fmtN(membersCache.length)} คน</span>`;
+      }
       if (!membersCache.length) {
         el.innerHTML = '<div class="text-xs text-slate-500">ยังไม่มีสมาชิกในระบบ</div>';
         return;
@@ -3209,13 +3317,13 @@
         <table class="w-full text-left text-xs">
           <thead class="text-slate-400 border-b border-slate-800">
             <tr>
-              <th class="py-2 px-2 font-semibold">สมาชิก</th>
-              <th class="py-2 px-2 font-semibold">ช่องทาง</th>
-              <th class="py-2 px-2 font-semibold">สถานะ</th>
-              <th class="py-2 px-2 font-semibold">เลเวล</th>
-              <th class="py-2 px-2 font-semibold">ซิงก์คลาวด์</th>
-              <th class="py-2 px-2 font-semibold">สมัครเมื่อ</th>
-              <th class="py-2 px-2 font-semibold">ออนไลน์ / ใช้งานล่าสุด</th>
+              ${memberTh('name', 'สมาชิก')}
+              ${memberTh('provider', 'ช่องทาง')}
+              ${memberTh('tier', 'สถานะ')}
+              ${memberTh('level', 'เลเวล')}
+              ${memberTh('synced', 'ซิงก์คลาวด์')}
+              ${memberTh('created', 'สมัครเมื่อ')}
+              ${memberTh('activity', 'ออนไลน์ / ใช้งานล่าสุด')}
               <th class="py-2 px-2"></th>
             </tr>
           </thead>
