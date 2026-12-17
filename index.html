@@ -1655,8 +1655,10 @@
     loadPageViews();
     loadGitHubReleases();
     loadMonetization();
-    // Auto-poll siteControl every 15s so open browser tabs lock/unlock almost instantly in Maintenance Mode
-    setInterval(loadMonetization, 15000);
+    // Re-read siteControl (maintenance) every 90 s while the tab is visible, and right away when it is
+    // shown again; every check counts against the server's free daily quota, so background tabs stay quiet
+    setInterval(() => { if (!document.hidden) loadMonetization(); }, 90000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMonetization(); });
 
     // Bilingual TH / EN Site Switcher (100% Complete Coverage!)
     const SITE_I18N = {
@@ -2552,8 +2554,8 @@
         }
       } catch {}
     }
+    // once at load; later checks come from loadMonetization (every 90 s while visible), which reads it too
     pollInstantMaintenance();
-    setInterval(pollInstantMaintenance, 10000);
 
     // Smart Website Campaign Pop-Up Engine
     let __activeWebCampaign = null;
