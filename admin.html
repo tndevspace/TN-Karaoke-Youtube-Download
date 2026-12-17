@@ -362,10 +362,11 @@
             <div class="flex gap-1.5">
               <button type="button" data-devmap-filter="all" onclick="setDevMapFilter('all')">ทั้งหมด 30 วัน</button>
               <button type="button" data-devmap-filter="online" onclick="setDevMapFilter('online')">ออนไลน์ตอนนี้</button>
+              <button type="button" data-devmap-filter="gps" onclick="setDevMapFilter('gps')">GPS</button>
             </div>
           </div>
           <div id="devMap" class="mt-4 h-[22rem] sm:h-[28rem] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 z-0 relative"></div>
-          <p class="text-[10px] text-slate-500 mt-2">แตะวงกลมเพื่อดูรายชื่อเครื่อง • 🟢 มีเครื่องออนไลน์ 🟣 ออฟไลน์ • ตำแหน่งประมาณจาก IP ของผู้ให้บริการอินเทอร์เน็ต (ระดับเมือง/อำเภอ ไม่ใช่บ้าน) เน็ตมือถือมักขึ้นเป็นกรุงเทพฯ</p>
+          <p class="text-[10px] text-slate-500 mt-2">แตะวงกลมเพื่อดูรายชื่อเครื่อง • 🟢 มีเครื่องออนไลน์ 🟣 ออฟไลน์ • <span class="text-sky-300">ขอบทึบสีฟ้า = GPS</span> (ผู้ใช้อนุญาตในแอป ละเอียดประมาณ 1 กม.) • ขอบเส้นประ = ประมาณจาก IP ของผู้ให้บริการอินเทอร์เน็ต (ระดับเมือง/อำเภอ เน็ตมือถือมักขึ้นเป็นกรุงเทพฯ)</p>
         </div>
 
         <!-- Devices: grouped online / offline -->
@@ -2928,9 +2929,10 @@
       const lastMs = Date.parse(d.lastSeen || '') || 0;
       const startMs = Number(d.sessionStartMs || 0);
       const todayKey = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-      const placeText = `📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500">(ประมาณ ${esc(d.city)})</span>` : ''}`;
+      const gpsTag = devGps(d) ? ' <span class="px-1 rounded bg-sky-500/20 text-sky-300 font-bold">GPS</span>' : '';
+      const placeText = `📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500">(ประมาณ ${esc(d.city)})</span>` : ''}${gpsTag}`;
       const place = hasPlace(d) && d.deviceId
-        ? `<button type="button" onclick="showDeviceMap('${esc(d.deviceId)}')" class="cursor-pointer hover:text-sky-300 underline decoration-dotted underline-offset-2" title="ดูในแผนที่ (ตำแหน่งประมาณจาก IP)">${placeText}</button>`
+        ? `<button type="button" onclick="showDeviceMap('${esc(d.deviceId)}')" class="cursor-pointer hover:text-sky-300 underline decoration-dotted underline-offset-2" title="${devGps(d) ? 'ดูในแผนที่ (GPS จากแอป ประมาณ 1 กม.)' : 'ดูในแผนที่ (ตำแหน่งประมาณจาก IP)'}">${placeText}</button>`
         : placeText;
       const usage = d.usageTotalMs !== undefined
         ? `วันนี้ ${esc(d.usageDay === todayKey && (d.online || Number(d.usageTodayMs) > 0) ? fmtDuration(d.usageTodayMs) : 'ยังไม่ได้ใช้')} • รวม ${esc(fmtDuration(d.usageTotalMs))} • ${fmtN(d.sessionCount || 1)} ครั้ง`
@@ -3055,12 +3057,27 @@
       return leafletPromise;
     }
 
-    const hasPlace = (d) => Number.isFinite(Number(d.lat)) && Number.isFinite(Number(d.lng)) && d.lat !== null && d.lng !== null;
-    const placeKey = (d) => `${Number(d.lat).toFixed(2)},${Number(d.lng).toFixed(2)}`;
+    // Where a device is: from the app (GPS, users who allowed it, ~1 km) when present, else guessed from its IP
+    const okNum = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+    const devGps = (d) => (d && d.gps && okNum(d.gps.lat) && okNum(d.gps.lng) ? d.gps : null);
+    const devPos = (d) => {
+      const g = devGps(d);
+      if (g) return { lat: Number(g.lat), lng: Number(g.lng), src: 'gps' };
+      if (d && okNum(d.lat) && okNum(d.lng)) return { lat: Number(d.lat), lng: Number(d.lng), src: 'ip' };
+      return null;
+    };
+    const hasPlace = (d) => Boolean(devPos(d));
+    const placeKey = (d) => {
+      const p = devPos(d);
+      return p ? `${p.src}:${p.lat.toFixed(2)},${p.lng.toFixed(2)}` : '';
+    };
 
     function setDevMapFilter(f) {
-      devMapFilter = f === 'online' ? 'online' : 'all';
+      devMapFilter = f === 'online' || f === 'gps' ? f : 'all';
       devMapFitted = false;
+      // an open popup holds the markers still (see renderDeviceMap): close it so the filter applies
+      if (devMap) devMap.closePopup();
+      devMapPopupOpen = false;
       renderDeviceMap();
     }
 
@@ -3082,10 +3099,17 @@
       }).join('');
       const more = list.length > 15 ? `<div style="color:#94a3b8;font-size:11px;padding:2px 4px">และอีก ${fmtN(list.length - 15)} เครื่อง</div>` : '';
       const online = list.filter((d) => d.online).length;
-      const name = [g.city, g.region].filter(Boolean).join(', ') || countryName(g.country) || 'ไม่ทราบที่อยู่';
+      const ipName = [g.city, g.region].filter(Boolean).join(', ') || countryName(g.country) || 'ไม่ทราบที่อยู่';
+      // a GPS point's city/region come from the IP and may be elsewhere: show the coordinates instead
+      const head = g.src === 'gps'
+        ? `📡 จุด GPS <span style="font-weight:400;color:#94a3b8;font-size:11px">${g.lat.toFixed(2)}, ${g.lng.toFixed(2)}</span>`
+        : `📍 ${esc(ipName)}`;
+      const srcLine = g.src === 'gps'
+        ? '<span style="color:#7dd3fc">GPS จากแอป (~1 กม.)</span>'
+        : `ประมาณจาก IP · ${esc(countryName(g.country) || '')}`;
       return `<div style="font-family:inherit;font-size:12px;min-width:210px;max-width:260px">
-          <div style="font-weight:800;color:#fff;font-size:13px">📍 ${esc(name)}</div>
-          <div style="color:#94a3b8;font-size:11px;margin-bottom:6px">${fmtN(list.length)} เครื่อง${online ? ` · <span style="color:#4ade80">ออนไลน์ ${fmtN(online)}</span>` : ''} · ${esc(countryName(g.country) || '')}</div>
+          <div style="font-weight:800;color:#fff;font-size:13px">${head}</div>
+          <div style="color:#94a3b8;font-size:11px;margin-bottom:6px">${fmtN(list.length)} เครื่อง${online ? ` · <span style="color:#4ade80">ออนไลน์ ${fmtN(online)}</span>` : ''} · ${srcLine}</div>
           <div style="max-height:220px;overflow:auto">${rows}${more}</div>
           <a href="https://www.google.com/maps?q=${g.lat},${g.lng}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;color:#7dd3fc;font-weight:700">เปิดใน Google Maps ↗</a>
         </div>`;
@@ -3095,17 +3119,19 @@
       const box = document.getElementById('devMap');
       if (!box) return;
       const all = lastDevices.filter(hasPlace);
-      const list = devMapFilter === 'online' ? all.filter((d) => d.online) : all;
+      const list = devMapFilter === 'online' ? all.filter((d) => d.online) : devMapFilter === 'gps' ? all.filter((d) => devGps(d)) : all;
       const groups = new Map();
       for (const d of list) {
         const k = placeKey(d);
-        if (!groups.has(k)) groups.set(k, { key: k, lat: Number(d.lat), lng: Number(d.lng), city: d.city || '', region: d.region || '', country: d.country || '', devices: [] });
+        const p = devPos(d);
+        if (!groups.has(k)) groups.set(k, { key: k, lat: p.lat, lng: p.lng, src: p.src, city: d.city || '', region: d.region || '', country: d.country || '', devices: [] });
         groups.get(k).devices.push(d);
       }
       const onlineCount = all.filter((d) => d.online).length;
+      const gpsCount = all.filter((d) => devGps(d)).length;
       const places = new Set(all.map(placeKey)).size;
       document.getElementById('devMapSummary').textContent =
-        `${fmtN(all.length)} เครื่อง จาก ${fmtN(places)} จุด • ออนไลน์ตอนนี้ ${fmtN(onlineCount)} เครื่อง`;
+        `${fmtN(all.length)} เครื่อง จาก ${fmtN(places)} จุด • ออนไลน์ตอนนี้ ${fmtN(onlineCount)} เครื่อง • GPS ${fmtN(gpsCount)} เครื่อง`;
       document.querySelectorAll('[data-devmap-filter]').forEach((b) => {
         const on = b.getAttribute('data-devmap-filter') === devMapFilter;
         b.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${on ? 'bg-sky-500/20 border-sky-400/50 text-sky-100' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'}`;
@@ -3141,14 +3167,18 @@
         const n = g.devices.length;
         const anyOnline = g.devices.some((d) => d.online);
         g.focusId = focusId;
+        const isGps = g.src === 'gps';
         const m = L.circleMarker([g.lat, g.lng], {
           radius: Math.min(26, 6 + Math.sqrt(n) * 3.2),
-          color: anyOnline ? '#4ade80' : '#a78bfa',
-          weight: 2,
+          // GPS: solid sky-blue ring; IP guess: dashed ring
+          color: isGps ? '#38bdf8' : anyOnline ? '#4ade80' : '#a78bfa',
+          weight: isGps ? 3 : 2,
+          dashArray: isGps ? null : '4 3',
           fillColor: anyOnline ? '#22c55e' : '#8b5cf6',
           fillOpacity: anyOnline ? 0.55 : 0.35,
         }).addTo(devMapLayer);
-        m.bindTooltip(`${esc(g.city || g.region || countryName(g.country) || '?')} · ${fmtN(n)} เครื่อง`, { direction: 'top' });
+        if (isGps) m.bringToFront();
+        m.bindTooltip(`${isGps ? '📡 GPS' : esc(g.city || g.region || countryName(g.country) || '?')} · ${fmtN(n)} เครื่อง`, { direction: 'top' });
         m.bindPopup(() => devMapPopup(g), { maxWidth: 280 });
         g.marker = m;
         devMapGroups.set(g.key, g);
@@ -3164,7 +3194,7 @@
     async function showDeviceMap(deviceId) {
       const d = lastDevices.find((x) => x.deviceId === deviceId);
       if (!d || !hasPlace(d)) return;
-      if (devMapFilter === 'online' && !d.online) devMapFilter = 'all';
+      if ((devMapFilter === 'online' && !d.online) || (devMapFilter === 'gps' && !devGps(d))) devMapFilter = 'all';
       document.getElementById('devMapCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       await renderDeviceMap(deviceId);
       const g = devMapGroups.get(placeKey(d));
