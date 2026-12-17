@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev; object-src 'none'; base-uri 'self';"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com https://unpkg.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev; object-src 'none'; base-uri 'self';"
   />
   <meta name="referrer" content="no-referrer" />
   <title>Admin Panel — TN Karaoke KTV</title>
@@ -42,6 +42,17 @@
       border: 1px solid rgba(51, 65, 85, 0.7);
       border-radius: 1.25rem;
     }
+      /* map of devices (Leaflet) in the dark theme */
+    #devMap .leaflet-popup-content-wrapper, #devMap .leaflet-popup-tip { background: #0f172a; color: #e2e8f0; border: 1px solid rgba(148,163,184,.25); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    #devMap .leaflet-popup-content { margin: 10px 12px; }
+    #devMap .leaflet-container a.leaflet-popup-close-button, #devMap a.leaflet-popup-close-button { color: #94a3b8; }
+    #devMap .leaflet-tooltip { background: #0f172a; color: #e2e8f0; border: 1px solid rgba(148,163,184,.3); font-weight: 700; }
+    #devMap .leaflet-tooltip-top:before { border-top-color: #0f172a; }
+    #devMap .leaflet-control-zoom a { background: #0f172a; color: #e2e8f0; border-color: #1e293b; }
+    #devMap .leaflet-control-attribution { background: rgba(2,6,23,.7); color: #64748b; }
+    #devMap .leaflet-control-attribution a { color: #7dd3fc; }
+    #devMap .tn-dark-tiles { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
+    #devMap.leaflet-container { background: #0b1220; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -339,6 +350,22 @@
             <p id="osNote" class="text-xs text-slate-400 mt-0.5 mb-4"></p>
             <div id="osBars" class="space-y-3"></div>
           </div>
+        </div>
+
+        <!-- Map of devices (place guessed from the IP address) -->
+        <div id="devMapCard" class="card p-5 sm:p-6 scroll-mt-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">🗺️ แผนที่ผู้ใช้</h3>
+              <p id="devMapSummary" class="text-xs text-slate-400 mt-0.5">-</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button type="button" data-devmap-filter="all" onclick="setDevMapFilter('all')">ทั้งหมด 30 วัน</button>
+              <button type="button" data-devmap-filter="online" onclick="setDevMapFilter('online')">ออนไลน์ตอนนี้</button>
+            </div>
+          </div>
+          <div id="devMap" class="mt-4 h-[22rem] sm:h-[28rem] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 z-0 relative"></div>
+          <p class="text-[10px] text-slate-500 mt-2">แตะวงกลมเพื่อดูรายชื่อเครื่อง • 🟢 มีเครื่องออนไลน์ 🟣 ออฟไลน์ • ตำแหน่งประมาณจาก IP ของผู้ให้บริการอินเทอร์เน็ต (ระดับเมือง/อำเภอ ไม่ใช่บ้าน) เน็ตมือถือมักขึ้นเป็นกรุงเทพฯ</p>
         </div>
 
         <!-- Devices: grouped online / offline -->
@@ -2901,7 +2928,10 @@
       const lastMs = Date.parse(d.lastSeen || '') || 0;
       const startMs = Number(d.sessionStartMs || 0);
       const todayKey = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-      const place = `📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500" title="เดาจาก IP ของผู้ให้บริการอินเทอร์เน็ต อาจคลาดเคลื่อน">(ประมาณ ${esc(d.city)})</span>` : ''}`;
+      const placeText = `📍 ${esc(countryName(d.country) || 'ไม่ทราบประเทศ')}${d.city ? ` <span class="text-slate-500">(ประมาณ ${esc(d.city)})</span>` : ''}`;
+      const place = hasPlace(d) && d.deviceId
+        ? `<button type="button" onclick="showDeviceMap('${esc(d.deviceId)}')" class="cursor-pointer hover:text-sky-300 underline decoration-dotted underline-offset-2" title="ดูในแผนที่ (ตำแหน่งประมาณจาก IP)">${placeText}</button>`
+        : placeText;
       const usage = d.usageTotalMs !== undefined
         ? `วันนี้ ${esc(d.usageDay === todayKey && (d.online || Number(d.usageTodayMs) > 0) ? fmtDuration(d.usageTodayMs) : 'ยังไม่ได้ใช้')} • รวม ${esc(fmtDuration(d.usageTotalMs))} • ${fmtN(d.sessionCount || 1)} ครั้ง`
         : '';
@@ -2994,6 +3024,156 @@
       }
     }
 
+    // ---- Map of devices (admin only): approximate place from the IP address the app connects from ----
+    // Leaflet + OpenStreetMap tiles (darkened), loaded the first time the map is drawn.
+    let devMap = null;
+    let devMapLayer = null;
+    let devMapFilter = 'all';
+    let devMapFitted = false;
+    let devMapPopupOpen = false; // auto refresh waits while a place is open
+    let leafletPromise = null;
+    const devMapGroups = new Map();
+
+    function loadLeaflet() {
+      if (window.L) return Promise.resolve(window.L);
+      if (leafletPromise) return leafletPromise;
+      leafletPromise = new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+        css.crossOrigin = '';
+        document.head.appendChild(css);
+        const js = document.createElement('script');
+        js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        js.crossOrigin = '';
+        js.onload = () => resolve(window.L);
+        js.onerror = () => { leafletPromise = null; reject(new Error('โหลดแผนที่ไม่สำเร็จ')); };
+        document.head.appendChild(js);
+      });
+      return leafletPromise;
+    }
+
+    const hasPlace = (d) => Number.isFinite(Number(d.lat)) && Number.isFinite(Number(d.lng)) && d.lat !== null && d.lng !== null;
+    const placeKey = (d) => `${Number(d.lat).toFixed(2)},${Number(d.lng).toFixed(2)}`;
+
+    function setDevMapFilter(f) {
+      devMapFilter = f === 'online' ? 'online' : 'all';
+      devMapFitted = false;
+      renderDeviceMap();
+    }
+
+    function devMapPopup(g) {
+      const list = g.devices
+        .slice()
+        .sort((a, b) => Number(b.online) - Number(a.online) || (Date.parse(b.lastSeen || '') || 0) - (Date.parse(a.lastSeen || '') || 0));
+      const rows = list.slice(0, 15).map((d) => {
+        const dot = d.online ? '#0aac23' : '#64748b';
+        const model = d.specs && d.specs.deviceModel && d.specs.deviceModel !== 'K' ? ` · ${esc(d.specs.deviceModel)}` : '';
+        const hl = g.focusId && d.deviceId === g.focusId ? 'background:rgba(56,189,248,.18);border-radius:6px;' : '';
+        return `<div style="display:flex;gap:6px;align-items:flex-start;padding:3px 4px;${hl}">
+            <span style="width:8px;height:8px;border-radius:50%;background:${dot};margin-top:4px;flex:none"></span>
+            <div style="min-width:0">
+              <div style="font-weight:700;color:#f1f5f9">${esc(d.os || '?')} <span style="font-weight:400;color:#94a3b8">v${esc(d.version || '?')}${model}</span></div>
+              <div style="color:#94a3b8;font-size:11px">${d.userName ? `👤 <span style="color:#7dd3fc">${esc(d.userName)}</span> · ` : ''}${d.online ? '<span style="color:#4ade80">ออนไลน์</span>' : esc(relTime(d.lastSeen))}</div>
+            </div>
+          </div>`;
+      }).join('');
+      const more = list.length > 15 ? `<div style="color:#94a3b8;font-size:11px;padding:2px 4px">และอีก ${fmtN(list.length - 15)} เครื่อง</div>` : '';
+      const online = list.filter((d) => d.online).length;
+      const name = [g.city, g.region].filter(Boolean).join(', ') || countryName(g.country) || 'ไม่ทราบที่อยู่';
+      return `<div style="font-family:inherit;font-size:12px;min-width:210px;max-width:260px">
+          <div style="font-weight:800;color:#fff;font-size:13px">📍 ${esc(name)}</div>
+          <div style="color:#94a3b8;font-size:11px;margin-bottom:6px">${fmtN(list.length)} เครื่อง${online ? ` · <span style="color:#4ade80">ออนไลน์ ${fmtN(online)}</span>` : ''} · ${esc(countryName(g.country) || '')}</div>
+          <div style="max-height:220px;overflow:auto">${rows}${more}</div>
+          <a href="https://www.google.com/maps?q=${g.lat},${g.lng}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;color:#7dd3fc;font-weight:700">เปิดใน Google Maps ↗</a>
+        </div>`;
+    }
+
+    async function renderDeviceMap(focusId = '') {
+      const box = document.getElementById('devMap');
+      if (!box) return;
+      const all = lastDevices.filter(hasPlace);
+      const list = devMapFilter === 'online' ? all.filter((d) => d.online) : all;
+      const groups = new Map();
+      for (const d of list) {
+        const k = placeKey(d);
+        if (!groups.has(k)) groups.set(k, { key: k, lat: Number(d.lat), lng: Number(d.lng), city: d.city || '', region: d.region || '', country: d.country || '', devices: [] });
+        groups.get(k).devices.push(d);
+      }
+      const onlineCount = all.filter((d) => d.online).length;
+      const places = new Set(all.map(placeKey)).size;
+      document.getElementById('devMapSummary').textContent =
+        `${fmtN(all.length)} เครื่อง จาก ${fmtN(places)} จุด • ออนไลน์ตอนนี้ ${fmtN(onlineCount)} เครื่อง`;
+      document.querySelectorAll('[data-devmap-filter]').forEach((b) => {
+        const on = b.getAttribute('data-devmap-filter') === devMapFilter;
+        b.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${on ? 'bg-sky-500/20 border-sky-400/50 text-sky-100' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'}`;
+      });
+      let L;
+      try {
+        L = await loadLeaflet();
+      } catch (err) {
+        box.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">${esc(err.message)}</div>`;
+        return;
+      }
+      if (!devMap) {
+        box.innerHTML = '';
+        devMap = L.map(box, { zoomControl: true, attributionControl: true, worldCopyJump: true }).setView([13.2, 101.0], 5);
+        // OpenStreetMap tiles want to know the site (Referer); the page itself sends no referrer, so the tiles do
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          referrerPolicy: 'strict-origin-when-cross-origin',
+          className: 'tn-dark-tiles',
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+        }).addTo(devMap);
+        devMapLayer = L.layerGroup().addTo(devMap);
+        devMap.on('popupopen', () => { devMapPopupOpen = true; });
+        devMap.on('popupclose', () => { devMapPopupOpen = false; });
+        // the card can be drawn while its tab is hidden: fix the size once it shows
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => devMap && devMap.invalidateSize()).observe(box);
+      }
+      if (devMapPopupOpen && !focusId) return;
+      devMapLayer.clearLayers();
+      devMapGroups.clear();
+      const bounds = [];
+      for (const g of groups.values()) {
+        const n = g.devices.length;
+        const anyOnline = g.devices.some((d) => d.online);
+        g.focusId = focusId;
+        const m = L.circleMarker([g.lat, g.lng], {
+          radius: Math.min(26, 6 + Math.sqrt(n) * 3.2),
+          color: anyOnline ? '#4ade80' : '#a78bfa',
+          weight: 2,
+          fillColor: anyOnline ? '#22c55e' : '#8b5cf6',
+          fillOpacity: anyOnline ? 0.55 : 0.35,
+        }).addTo(devMapLayer);
+        m.bindTooltip(`${esc(g.city || g.region || countryName(g.country) || '?')} · ${fmtN(n)} เครื่อง`, { direction: 'top' });
+        m.bindPopup(() => devMapPopup(g), { maxWidth: 280 });
+        g.marker = m;
+        devMapGroups.set(g.key, g);
+        bounds.push([g.lat, g.lng]);
+      }
+      if (!devMapFitted && bounds.length && !focusId) {
+        devMapFitted = true;
+        if (bounds.length === 1) devMap.setView(bounds[0], 9);
+        else devMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 9 });
+      }
+    }
+
+    async function showDeviceMap(deviceId) {
+      const d = lastDevices.find((x) => x.deviceId === deviceId);
+      if (!d || !hasPlace(d)) return;
+      if (devMapFilter === 'online' && !d.online) devMapFilter = 'all';
+      document.getElementById('devMapCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      await renderDeviceMap(deviceId);
+      const g = devMapGroups.get(placeKey(d));
+      if (!devMap || !g) return;
+      devMap.invalidateSize();
+      devMap.setView([g.lat, g.lng], Math.max(devMap.getZoom(), 10));
+      setTimeout(() => g.marker.openPopup(), 350);
+    }
+
     function renderDevices() {
       const online = lastDevices.filter((d) => d.online)
         .sort((a, b) => (Number(a.sessionStartMs) || Infinity) - (Number(b.sessionStartMs) || Infinity));
@@ -3015,6 +3195,7 @@
       };
       fill('devOnlineList', online, 'ไม่มีเครื่องที่ออนไลน์ในช่วง 3 นาทีนี้');
       fill('devOfflineList', offline, 'ยังไม่มีเครื่องที่เลิกใช้ใน 30 วันนี้');
+      renderDeviceMap();
     }
 
     function kpiTile(label, value, unit, sub = '') {
