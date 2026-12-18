@@ -1316,7 +1316,7 @@
         (isError ? 'border-rose-500 text-rose-200' : 'border-emerald-400/60');
       el.classList.remove('hidden');
       clearTimeout(window.__t);
-      window.__t = setTimeout(() => el.classList.add('hidden'), 3200);
+      window.__t = setTimeout(() => el.classList.add('hidden'), isError ? 9000 : 3200);
     }
 
     function utf8ToBase64(str) {
@@ -4094,25 +4094,29 @@
         configSha = updated.content?.sha || configSha;
 
         // Instant zero-cache push to Cloudflare Worker KV so Maintenance Mode (ON & OFF) takes effect in <1s globally!
-        try {
-          const ep = (document.getElementById('telEndpointUrl')?.value || 'https://telemetry.melodae.com').trim().replace(/\/+$/, '');
-          if (ep.startsWith('https://') && adminToken && configData.siteControl) {
-            const pushHeaders = { 'Content-Type': 'application/json' };
-            await adminFetch(ep + '/api/admin/maintenance', {
-              method: 'POST',
-              headers: pushHeaders,
-              body: JSON.stringify(configData.siteControl),
-            });
-            if (configData.campaigns) {
-              await adminFetch(ep + '/api/admin/campaigns', {
-                method: 'POST',
-                headers: pushHeaders,
-                body: JSON.stringify(configData.campaigns),
-              });
+        // GitHub already has the new config at this point; a failed push only delays it (the site falls back to monetization.json).
+        const pushFailed = [];
+        const ep = (document.getElementById('telEndpointUrl')?.value || 'https://telemetry.melodae.com').trim().replace(/\/+$/, '');
+        if (!ep.startsWith('https://') || !adminToken) {
+          pushFailed.push('ไม่มีที่อยู่เซิร์ฟเวอร์/เซสชัน');
+        } else {
+          const pushHeaders = { 'Content-Type': 'application/json' };
+          const pushOne = async (path, data, label) => {
+            try {
+              const r = await adminFetch(ep + path, { method: 'POST', headers: pushHeaders, body: JSON.stringify(data) });
+              if (!r.ok) pushFailed.push(`${label} (HTTP ${r.status})`);
+            } catch (e) {
+              pushFailed.push(`${label} (${e.message || 'เชื่อมต่อไม่ได้'})`);
             }
-          }
-        } catch {}
+          };
+          if (configData.siteControl) await pushOne('/api/admin/maintenance', configData.siteControl, 'สถานะเว็บ/ปุ่มดาวน์โหลด');
+          if (configData.campaigns) await pushOne('/api/admin/campaigns', configData.campaigns, 'Pop-Up');
+        }
 
+        if (pushFailed.length) {
+          showToast('⚠️ บันทึกลง GitHub แล้ว แต่ส่งเข้าเซิร์ฟเวอร์ไม่สำเร็จ: ' + pushFailed.join(', ') + ' — หน้าเว็บจะอัปเดตช้ากว่าปกติ (ประมาณ 1–10 นาที) ลองกดบันทึกอีกครั้ง', true);
+          return;
+        }
         showToast('✅ บันทึกและอัปเดตทันที (เปิด/ปิดระบบมีผลทันทีภายใน 1–2 วินาที)!');
       } catch (err) {
         showToast('❌ ' + err.message, true);
