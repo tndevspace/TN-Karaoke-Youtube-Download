@@ -85,6 +85,19 @@
       height: 1px;
       background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.4), transparent);
     }
+    .apple-logo {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    /* Admin can hide platforms' download cards: the remaining desktop cards share the row */
+    @media (min-width: 1024px) {
+      #downloadCardsGrid[data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #downloadCardsGrid[data-cols='1'] { grid-template-columns: minmax(0, 1fr); }
+      #downloadCardsGrid #iosCard { grid-column: 1 / -1; }
+    }
     .gold-ring {
       box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 0 50px rgba(212, 175, 55, 0.2), 0 0 90px rgba(192, 38, 211, 0.22);
     }
@@ -245,7 +258,7 @@
     <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/35 text-amber-200 text-xs font-bold tracking-wide mb-7">
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span data-i18n="heroBadge">แจกฟรี 100% • รองรับทั้ง Windows & macOS • ไม่มีโฆษณากวนใจ</span>
+        <span data-i18n="heroBadge">แจกฟรี 100% • รองรับ Windows, macOS, Android & iPhone • ไม่มีโฆษณากวนใจ</span>
       </div>
 
       <div class="flex justify-center mb-7">
@@ -291,7 +304,7 @@
         <div class="ktv-card rounded-2xl p-4 sm:p-5">
           <div data-i18n="statVerLabel" class="text-[11px] font-semibold text-amber-200/70">เวอร์ชันล่าสุด</div>
           <div id="statVersion" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-300 mt-1">v2.3.6</div>
-          <div class="text-[10px] text-slate-400 mt-1">Windows, macOS & Android</div>
+          <div class="text-[10px] text-slate-400 mt-1">Windows, macOS, Android & iPhone</div>
         </div>
       </div>
 
@@ -304,6 +317,14 @@
           class="px-8 py-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-rose-600 hover:brightness-110 text-white font-extrabold text-sm sm:text-base border border-fuchsia-300/30 shadow-2xl shadow-fuchsia-600/30 transition"
         >
           ⬇️ ดาวน์โหลด TN Karaoke KTV
+        </a>
+        <a
+          id="heroBtnIos"
+          href="#iosCard"
+          class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-slate-100 to-white hover:brightness-95 text-slate-950 font-extrabold text-sm sm:text-base border border-white/60 shadow-2xl shadow-sky-600/20 transition"
+        >
+          <svg class="apple-logo w-5 h-5 -mt-0.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+          <span data-i18n="heroBtnIos">ใช้บน iPhone / iPad</span>
         </a>
         <a
           id="heroBtnCoffee"
@@ -411,7 +432,7 @@
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div class="rounded-xl bg-slate-950/60 border border-sky-500/30 p-3.5">
-          <div data-i18n="n1Title" class="font-bold text-sky-300 mb-1">🍏 ใช้บน iPhone / iPad ได้แล้ว</div>
+          <div data-i18n="n1Title" class="font-bold text-sky-300 mb-1">📱 ใช้บน iPhone / iPad ได้แล้ว</div>
           <p data-i18n="n1Desc" class="text-slate-400 leading-relaxed">เปิดผ่าน Safari แล้วเพิ่มไปยังหน้าจอโฮม ได้แอปเต็มจอไว้ร้องเพลงในไอคอนเดียว ไม่ต้องลงจาก App Store รองรับทุกรุ่นทุกขนาดจอ ทั้งแนวตั้งและแนวนอน</p>
         </div>
         <div class="rounded-xl bg-slate-950/60 border border-emerald-500/30 p-3.5">
@@ -449,7 +470,7 @@
 
       <div id="downloadCardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Windows VIP Card -->
-        <div class="ktv-card rounded-3xl p-7 flex flex-col justify-between">
+        <div id="winCard" class="ktv-card rounded-3xl p-7 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-5">
               <div class="flex items-center gap-3.5">
@@ -498,12 +519,12 @@
         </div>
 
         <!-- macOS VIP Card -->
-        <div class="ktv-card rounded-3xl p-7 flex flex-col justify-between">
+        <div id="macCard" class="ktv-card rounded-3xl p-7 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between gap-2 mb-5">
               <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500/20 to-purple-600/20 border border-fuchsia-400/35 flex items-center justify-center text-2xl">
-                  🍎
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500/20 to-purple-600/20 border border-fuchsia-400/35 flex items-center justify-center text-2xl text-white">
+                  <svg class="apple-logo w-6 h-6 -mt-0.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
                 </div>
                 <div>
                   <h3 class="text-lg font-extrabold text-white">macOS (Apple Silicon & Intel)</h3>
@@ -559,7 +580,7 @@
         </div>
 
         <!-- Android VIP Card -->
-        <div class="ktv-card rounded-3xl p-7 flex flex-col justify-between border-emerald-400/30">
+        <div id="androidCard" class="ktv-card rounded-3xl p-7 flex flex-col justify-between border-emerald-400/30">
           <div>
             <div class="flex items-center justify-between gap-2 mb-5">
               <div class="flex items-center gap-3.5">
@@ -606,8 +627,8 @@
           <div class="flex flex-col md:flex-row md:items-center gap-6">
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-3.5 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/25 to-indigo-600/20 border border-sky-400/40 flex items-center justify-center text-2xl shrink-0">
-                  🍏
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500/25 to-indigo-600/20 border border-sky-400/40 flex items-center justify-center text-2xl shrink-0 text-white">
+                  <svg class="apple-logo w-6 h-6 -mt-0.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
                 </div>
                 <div class="min-w-0">
                   <h3 class="text-lg font-extrabold text-white">iPhone / iPad</h3>
@@ -1291,6 +1312,43 @@
       return '';
     }
 
+    // Admin "which download buttons show": hide a platform's card; the other desktop cards share the row
+    function applyDownloadTargets(t) {
+      t = t && typeof t === 'object' ? t : {};
+      let desk = 0;
+      let shown = 0;
+      [['winCard', 'windows'], ['macCard', 'macos'], ['androidCard', 'android'], ['iosCard', 'ios']].forEach(([id, k]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const on = t[k] !== false;
+        el.classList.toggle('hidden', !on);
+        if (on) {
+          shown++;
+          if (k !== 'ios') desk++;
+        }
+      });
+      const grid = document.getElementById('downloadCardsGrid');
+      if (grid) {
+        grid.setAttribute('data-cols', String(Math.max(1, desk)));
+        grid.classList.toggle('hidden', shown === 0);
+      }
+      const hb = document.getElementById('heroBtnIos');
+      if (hb) hb.classList.toggle('hidden', t.ios === false);
+      if (shown === 0) {
+        document.getElementById('downloadsDisabledMsg').textContent =
+          (window.__latestSiteControl && window.__latestSiteControl.downloadsDisabledMessage) || 'ยังไม่เปิดให้ดาวน์โหลดในขณะนี้';
+        document.getElementById('downloadsDisabledBanner').classList.remove('hidden');
+      }
+    }
+    // On an iPhone / iPad the hero button opens the web app straight away
+    (() => {
+      try {
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const hb = document.getElementById('heroBtnIos');
+        if (ios && hb) hb.href = 'https://karaoke.melodae.com/app-ios/?openExternalBrowser=1';
+      } catch {}
+    })();
+
     // 3. Load Admin Site Controls, Download Overrides, Affiliate Gear & Support Info
     async function loadMonetization() {
       let cfg = null;
@@ -1338,6 +1396,7 @@
           bar.textContent = sc.announcement.trim();
           bar.classList.remove('hidden');
         }
+        applyDownloadTargets(sc.downloadTargets);
         if (sc.downloadsEnabled === false) {
           document.getElementById('downloadsDisabledMsg').textContent =
             sc.downloadsDisabledMessage || 'ปิดการดาวน์โหลดไฟล์ชั่วคราว';
@@ -1673,7 +1732,7 @@
         navCoffeeBtn: '☕ เลี้ยงกาแฟ',
         navSocialBtn: 'ติดตามโซเชียล',
         navSocialMenuTitle: '🌐 ติดตามข่าวสาร & ชุมชน',
-        heroBadge: 'แจกฟรี 100% • รองรับ Windows, macOS & Android • ไม่มีโฆษณากวนใจ',
+        heroBadge: 'แจกฟรี 100% • รองรับ Windows, macOS, Android & iPhone • ไม่มีโฆษณากวนใจ',
         heroTitle1: 'เปลี่ยนคอมและทีวีที่บ้าน ให้เป็น',
         heroTitleHighlight: 'ห้องคาราโอเกะ VIP KTV',
         heroTitle2: 'ระดับพรีเมียม',
@@ -1684,6 +1743,7 @@
         statViewSub: 'ยอดเข้าชมสะสม',
         statVerLabel: 'เวอร์ชันล่าสุด',
         heroBtnDl: '⬇️ ดาวน์โหลด TN Karaoke KTV',
+        heroBtnIos: 'ใช้บน iPhone / iPad',
         heroBtnManual: '📖 อ่านคู่มือการใช้งาน',
         heroBtnCoffee: '☕ เลี้ยงกาแฟผู้พัฒนา',
         featuresTitle: 'ฟีเจอร์ครบเครื่องสไตล์ห้อง VIP KTV',
@@ -1706,7 +1766,7 @@
         f8Desc: 'ล็อกอิน Google ซิงก์เพลย์ลิสต์ข้าม Windows/Mac/Android จำการล็อกอินข้ามการอัปเดตถาวร + แชร์ Shortlink ทาง LINE',
         newBadge: '✨ ฟีเจอร์ใหม่ล่าสุดใน v2.3.6',
         newSub: 'รองรับครบทั้ง Windows, macOS, Android และ iPhone / iPad',
-        n1Title: '🍏 ใช้บน iPhone / iPad ได้แล้ว',
+        n1Title: '📱 ใช้บน iPhone / iPad ได้แล้ว',
         n1Desc: 'เปิดผ่าน Safari แล้วเพิ่มไปยังหน้าจอโฮม ได้แอปเต็มจอไว้ร้องเพลงในไอคอนเดียว ไม่ต้องลงจาก App Store รองรับทุกรุ่นทุกขนาดจอ ทั้งแนวตั้งและแนวนอน',
         n2Title: '🌐 ภาษาตามเครื่องของคุณ',
         n2Desc: 'เปิดครั้งแรก แอปและเว็บเลือกภาษาไทยหรืออังกฤษให้ตามภาษาที่ตั้งไว้ในเครื่อง และยังเปลี่ยนเองได้ทุกเมื่อ',
@@ -1738,7 +1798,7 @@
         navCoffeeBtn: '☕ Buy Coffee',
         navSocialBtn: 'Follow Us',
         navSocialMenuTitle: '🌐 Follow & Community',
-        heroBadge: '100% Free • Windows, macOS & Android • Zero Pop-up Ads',
+        heroBadge: '100% Free • Windows, macOS, Android & iPhone • Zero Pop-up Ads',
         heroTitle1: 'Turn Your PC, Mac & Android into a',
         heroTitleHighlight: 'Luxury VIP KTV',
         heroTitle2: 'Karaoke Lounge',
@@ -1749,6 +1809,7 @@
         statViewSub: 'Total visits',
         statVerLabel: 'Latest Version',
         heroBtnDl: '⬇️ Download TN Karaoke KTV',
+        heroBtnIos: 'Use on iPhone / iPad',
         heroBtnManual: '📖 Read User Manual',
         heroBtnCoffee: '☕ Buy Me a Coffee',
         featuresTitle: 'Signature VIP KTV Lounge Features',
@@ -1771,7 +1832,7 @@
         f8Desc: 'Sign in with Google to sync playlists across Windows/Mac/Android, stay logged in across app updates, and share short links on LINE.',
         newBadge: '✨ What’s New in v2.3.6',
         newSub: 'Available across Windows, macOS, Android & iPhone / iPad',
-        n1Title: '🍏 Now on iPhone & iPad',
+        n1Title: '📱 Now on iPhone & iPad',
         n1Desc: 'Open it in Safari and add it to your Home Screen for a full-screen karaoke app on its own icon. No App Store needed, works on every model and screen size, portrait or landscape',
         n2Title: '🌐 Speaks Your Device\'s Language',
         n2Desc: 'On first launch the app and website pick Thai or English to match your device, and you can switch any time',
@@ -1869,6 +1930,7 @@
       "Android (มือถือ / แท็บเล็ต / TV)": "Android (phone / tablet / TV)",
       "ไม่ต้องดาวน์โหลด เปิดใน Safari แล้วเพิ่มไปยังหน้าจอโฮม": "No download needed: open it in Safari and add it to your Home Screen",
       "📲 เปิดแอปบน iPhone / iPad": "📲 Open the app on iPhone / iPad",
+      "ยังไม่เปิดให้ดาวน์โหลดในขณะนี้": "Downloads are not available right now",
       "ฟรี": "Free",
       "เปิดลิงก์ด้วย Safari": "Open the link in Safari",
       "แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)": "Tap the Share button (square with an up arrow)",
