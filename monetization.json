@@ -18,7 +18,7 @@
       "windows": true,
       "macos": true,
       "android": true,
-      "ios": false
+      "ios": true
     },
     "announcement": "",
     "uiButtons": {
