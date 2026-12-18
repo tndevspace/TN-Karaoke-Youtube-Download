@@ -1363,11 +1363,24 @@
       });
       const none = document.getElementById('installNone');
       if (none) none.classList.toggle('hidden', !firstBlock);
-      if (shown === 0) {
-        document.getElementById('downloadsDisabledMsg').textContent =
-          (window.__latestSiteControl && window.__latestSiteControl.downloadsDisabledMessage) || 'ยังไม่เปิดให้ดาวน์โหลดในขณะนี้';
-        document.getElementById('downloadsDisabledBanner').classList.remove('hidden');
+      return shown;
+    }
+    // Download section from the admin switches: per-platform cards + the master "allow downloads" switch.
+    // Works both ways (switching back on undoes it), so it can run on every settings check.
+    function applyDownloadsUI(sc) {
+      sc = sc || {};
+      const shown = applyDownloadTargets(sc.downloadTargets);
+      const off = sc.downloadsEnabled === false;
+      const banner = document.getElementById('downloadsDisabledBanner');
+      const msg = document.getElementById('downloadsDisabledMsg');
+      if (off || shown === 0) {
+        msg.textContent = sc.downloadsDisabledMessage || (off ? 'ปิดการดาวน์โหลดไฟล์ชั่วคราว' : 'ยังไม่เปิดให้ดาวน์โหลดในขณะนี้');
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
       }
+      const gridEl = document.getElementById('downloadCardsGrid');
+      if (gridEl) ['opacity-35', 'pointer-events-none', 'select-none'].forEach((c) => gridEl.classList.toggle(c, off));
     }
     // On an iPhone / iPad the hero button opens the web app straight away
     (() => {
@@ -1425,16 +1438,7 @@
           bar.textContent = sc.announcement.trim();
           bar.classList.remove('hidden');
         }
-        applyDownloadTargets(sc.downloadTargets);
-        if (sc.downloadsEnabled === false) {
-          document.getElementById('downloadsDisabledMsg').textContent =
-            sc.downloadsDisabledMessage || 'ปิดการดาวน์โหลดไฟล์ชั่วคราว';
-          document.getElementById('downloadsDisabledBanner').classList.remove('hidden');
-          const gridEl = document.getElementById('downloadCardsGrid');
-          if (gridEl) {
-            gridEl.classList.add('opacity-35', 'pointer-events-none', 'select-none');
-          }
-        }
+        applyDownloadsUI(sc);
       }
 
       if (cfg.recommendedChannels) {
@@ -2705,6 +2709,11 @@
         const d = await res.json();
         if (d?.ok && d.maintenance && typeof applyMaintenanceUI === 'function') {
           applyMaintenanceUI(d.maintenance);
+        }
+        // the server copy also carries the download switches (admin saves push them there instantly)
+        if (d?.ok && d.maintenance && (d.maintenance.downloadTargets || typeof d.maintenance.downloadsEnabled === 'boolean')) {
+          window.__latestSiteControl = { ...(window.__latestSiteControl || {}), ...d.maintenance };
+          applyDownloadsUI(window.__latestSiteControl);
         }
       } catch {}
     }
