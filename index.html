@@ -651,7 +651,7 @@
                 <li class="p-3 rounded-xl bg-white/5 border border-sky-400/20"><span class="font-extrabold text-sky-300">2.</span> <span>แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)</span></li>
                 <li class="p-3 rounded-xl bg-white/5 border border-sky-400/20"><span class="font-extrabold text-sky-300">3.</span> <span>เลือก "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดจากไอคอน</span></li>
               </ol>
-              <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">* รองรับ iPhone และ iPad ทุกรุ่นทุกขนาดจอ แอปอัปเดตเองอัตโนมัติ</p>
+              <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">* รองรับ iPhone และ iPad ทุกรุ่นทุกขนาดจอ แอปอัปเดตเองอัตโนมัติ <a href="#ios-install" class="text-sky-300 font-bold underline underline-offset-2 whitespace-nowrap" onclick="var t=document.querySelector('.manual-tab[data-tab=&quot;install&quot;]'); if(t) t.click();">📖 ดูวิธีติดตั้งทีละขั้น</a></p>
             </div>
             <div id="iosQrBox" class="hidden md:flex flex-col items-center gap-2 shrink-0">
               <div class="p-2.5 rounded-2xl bg-white shadow-lg shadow-sky-900/30">
@@ -825,7 +825,7 @@
     <!-- Manual Content Panels -->
     <div class="ktv-card rounded-3xl p-6 sm:p-9 text-sm text-slate-300 leading-relaxed">
       <div id="tab-install" class="manual-panel space-y-5">
-        <div>
+        <div id="win-install" class="install-block">
           <h3 class="text-base font-extrabold text-amber-300 mb-2">🪟 การติดตั้งบน Windows 10 / 11</h3>
           <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
             <li>ดาวน์โหลดไฟล์ <strong>TN-Karaoke-KTV-Setup.exe</strong> จากปุ่มด้านบน</li>
@@ -834,8 +834,7 @@
             <li>หรือหากใช้แบบ <strong>Portable (.exe)</strong> สามารถดับเบิลคลิกเปิดใช้งานได้ทันทีโดยไม่ต้องติดตั้ง</li>
           </ol>
         </div>
-        <div class="ktv-divider my-5"></div>
-        <div>
+        <div id="mac-install" class="install-block border-t border-amber-400/20 pt-5">
           <h3 class="text-base font-extrabold text-fuchsia-300 mb-2">🍎 การติดตั้งบน macOS</h3>
           <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
             <li>ดาวน์โหลดไฟล์ <strong>.zip</strong> ให้ตรงกับชิปเครื่องของคุณ (M1–M4 เลือก Apple Silicon / รุ่นเก่าเลือก Intel)</li>
@@ -855,8 +854,7 @@
             </li>
           </ol>
         </div>
-        <div class="ktv-divider my-5"></div>
-        <div id="android-install" style="scroll-margin-top: 90px">
+        <div id="android-install" class="install-block border-t border-amber-400/20 pt-5" style="scroll-margin-top: 90px">
           <h3 class="text-base font-extrabold text-emerald-300 mb-2">📱 การติดตั้งบน Android (มือถือ / แท็บเล็ต)</h3>
           <p class="text-xs text-slate-400 mb-2">ใช้ได้กับ Android 8 ขึ้นไปทุกยี่ห้อ แอปไม่ได้อยู่ใน Play Store จึงติดตั้งจากไฟล์ <strong>.apk</strong> โดยตรง (ปลอดภัย ไม่มีโฆษณา)</p>
           <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
@@ -873,6 +871,23 @@
             <div>❓ ติดตั้งไม่ได้ ขึ้น <em>&quot;แอปไม่ได้ติดตั้ง&quot;</em>: พื้นที่เครื่องอาจไม่พอ (ต้องการราว 100 MB) หรือไฟล์โหลดมาไม่ครบ ให้ลบไฟล์แล้วดาวน์โหลดใหม่</div>
           </div>
         </div>
+        <div id="ios-install" class="install-block border-t border-amber-400/20 pt-5" style="scroll-margin-top: 90px">
+          <h3 class="text-base font-extrabold text-sky-300 mb-2 flex items-center gap-2"><svg class="apple-logo w-4 h-4 -mt-0.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>การติดตั้งบน iPhone / iPad</span></h3>
+          <p class="text-xs text-slate-400 mb-2">ไม่ต้องดาวน์โหลดไฟล์ และไม่ต้องลงจาก App Store ใช้เป็นเว็บแอปผ่าน Safari ได้ฟรี รองรับ iPhone และ iPad ทุกรุ่น</p>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-300">
+            <li>เปิด <strong>Safari</strong> แล้วไปที่ <a href="https://karaoke.melodae.com/app-ios/?openExternalBrowser=1" target="_blank" rel="noopener" class="text-sky-300 font-bold underline underline-offset-2">karaoke.melodae.com/app-ios</a> หรือใช้กล้องสแกน QR ในการ์ด iPhone / iPad ด้านบน</li>
+            <li>แตะปุ่ม <strong>แชร์</strong> (สี่เหลี่ยมมีลูกศรชี้ขึ้น) ที่แถบด้านล่างของ Safari บน iPad ปุ่มนี้อยู่มุมขวาบน</li>
+            <li>เลื่อนลงแล้วเลือก <strong>เพิ่มไปยังหน้าจอโฮม</strong> จากนั้นแตะ <strong>เพิ่ม</strong></li>
+            <li>เปิดแอปจากไอคอน <strong>TN Karaoke</strong> บนหน้าจอโฮม จะได้แอปเต็มจอเหมือนแอปทั่วไป</li>
+            <li>ถ้าขึ้นปุ่ม <strong>แตะเพื่อเล่นเพลง</strong> ให้แตะหนึ่งครั้ง iPhone ให้แตะก่อนจึงจะเล่นเสียงได้</li>
+          </ol>
+          <div class="mt-3 p-3 rounded-xl bg-sky-400/10 border border-sky-400/25 text-xs text-sky-100 space-y-1">
+            <div>🔄 <strong>อัปเดตเวอร์ชันใหม่:</strong> แอปอัปเดตเองอัตโนมัติ ไม่ต้องติดตั้งใหม่ เพลย์ลิสต์และคิวเพลงอยู่ครบ</div>
+            <div>💬 <strong>เปิดลิงก์จาก LINE / Facebook:</strong> ให้เปิดใน Safari ก่อน เพราะเบราว์เซอร์ในแอปเหล่านี้เพิ่มไปยังหน้าจอโฮมไม่ได้</div>
+            <div>💡 <strong>ข้อจำกัดของ iPhone / iPad:</strong> ยังไม่มีตัดเสียงร้อง, EQ ปรับเสียงเพลง และเล่นต่อตอนปิดจอ เพราะ iOS ไม่อนุญาตให้เว็บแอปทำได้</div>
+          </div>
+        </div>
+        <p id="installNone" class="hidden text-slate-400">ยังไม่เปิดให้ดาวน์โหลดในขณะนี้</p>
       </div>
 
       <div id="tab-queue" class="manual-panel hidden space-y-4">
@@ -1334,6 +1349,20 @@
       }
       const hb = document.getElementById('heroBtnIos');
       if (hb) hb.classList.toggle('hidden', t.ios === false);
+      // install guide: only the platforms that are on, a line between the ones left
+      let firstBlock = true;
+      [['win-install', 'windows'], ['mac-install', 'macos'], ['android-install', 'android'], ['ios-install', 'ios']].forEach(([id, k]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const on = t[k] !== false;
+        el.classList.toggle('hidden', !on);
+        el.classList.toggle('border-t', on && !firstBlock);
+        el.classList.toggle('border-amber-400/20', on && !firstBlock);
+        el.classList.toggle('pt-5', on && !firstBlock);
+        if (on) firstBlock = false;
+      });
+      const none = document.getElementById('installNone');
+      if (none) none.classList.toggle('hidden', !firstBlock);
       if (shown === 0) {
         document.getElementById('downloadsDisabledMsg').textContent =
           (window.__latestSiteControl && window.__latestSiteControl.downloadsDisabledMessage) || 'ยังไม่เปิดให้ดาวน์โหลดในขณะนี้';
@@ -1981,6 +2010,30 @@
       "หรือหากใช้แบบ": "Using the",
       "สามารถดับเบิลคลิกเปิดใช้งานได้ทันทีโดยไม่ต้องติดตั้ง": "version? Just double-click to run — no install needed",
       "🍎 การติดตั้งบน macOS": "🍎 Installing on macOS",
+      "การติดตั้งบน iPhone / iPad": "Installing on iPhone / iPad",
+      "ไม่ต้องดาวน์โหลดไฟล์ และไม่ต้องลงจาก App Store ใช้เป็นเว็บแอปผ่าน Safari ได้ฟรี รองรับ iPhone และ iPad ทุกรุ่น": "Nothing to download and no App Store needed. It is a free web app you add from Safari, and it works on every iPhone and iPad",
+      "เปิด": "Open",
+      "แล้วไปที่": "and go to",
+      "หรือใช้กล้องสแกน QR ในการ์ด iPhone / iPad ด้านบน": "or scan the QR code in the iPhone / iPad card above with your camera",
+      "แตะปุ่ม": "Tap the",
+      "แชร์": "Share",
+      "(สี่เหลี่ยมมีลูกศรชี้ขึ้น) ที่แถบด้านล่างของ Safari บน iPad ปุ่มนี้อยู่มุมขวาบน": "button (a square with an arrow pointing up) in Safari's bottom bar. On iPad it is at the top right",
+      "เลื่อนลงแล้วเลือก": "Scroll down and choose",
+      "เพิ่มไปยังหน้าจอโฮม": "Add to Home Screen",
+      "จากนั้นแตะ": "then tap",
+      "เพิ่ม": "Add",
+      "เปิดแอปจากไอคอน": "Open the app from the",
+      "บนหน้าจอโฮม จะได้แอปเต็มจอเหมือนแอปทั่วไป": "icon on your Home Screen. It runs full screen like any other app",
+      "ถ้าขึ้นปุ่ม": "If you see",
+      "แตะเพื่อเล่นเพลง": "Tap to play",
+      "ให้แตะหนึ่งครั้ง iPhone ให้แตะก่อนจึงจะเล่นเสียงได้": ", tap it once. iPhone needs a tap before it plays sound",
+      "อัปเดตเวอร์ชันใหม่:": "New versions:",
+      "แอปอัปเดตเองอัตโนมัติ ไม่ต้องติดตั้งใหม่ เพลย์ลิสต์และคิวเพลงอยู่ครบ": "the app updates itself. No reinstall needed, and your playlists and queue stay",
+      "เปิดลิงก์จาก LINE / Facebook:": "Links opened in LINE / Facebook:",
+      "ให้เปิดใน Safari ก่อน เพราะเบราว์เซอร์ในแอปเหล่านี้เพิ่มไปยังหน้าจอโฮมไม่ได้": "open them in Safari first. The browsers inside those apps cannot add to the Home Screen",
+      "ข้อจำกัดของ iPhone / iPad:": "iPhone / iPad limits:",
+      "ยังไม่มีตัดเสียงร้อง, EQ ปรับเสียงเพลง และเล่นต่อตอนปิดจอ เพราะ iOS ไม่อนุญาตให้เว็บแอปทำได้": "no vocal cut, music EQ or playing with the screen off yet, because iOS does not allow web apps to do these",
+      "📖 ดูวิธีติดตั้งทีละขั้น": "📖 Step-by-step guide",
       "ให้ตรงกับชิปเครื่องของคุณ (M1–M4 เลือก Apple Silicon / รุ่นเก่าเลือก Intel)": "that matches your Mac's chip (M1–M4: Apple Silicon / older Macs: Intel)",
       "ดับเบิลคลิกแตกไฟล์": "Double-click the",
       "แล้วลากไอคอน": "to unzip, then drag",
