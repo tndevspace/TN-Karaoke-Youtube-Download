@@ -46,8 +46,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "2.3.9",
-    "releaseNotes": "👁 ซ่อน / แสดงเมนูได้ด้วยปุ่มตา\n🔋 ประหยัดเน็ตและแบตมากขึ้น\n📱 ใช้บน iPhone / iPad ได้แล้ว\n🔧 แก้ปัญหาและปรับให้ลื่นขึ้น",
+    "latestVersion": "2.4.0",
+    "releaseNotes": "🔧 หน้าต่างแจ้งอัปเดตไม่ล้นจอ ปุ่มดาวน์โหลดกดได้เสมอ\n👁 ซ่อน / แสดงเมนูได้ด้วยปุ่มตา\n🔋 ประหยัดเน็ตและแบตมากขึ้น\n📱 ใช้บน iPhone / iPad ได้แล้ว",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
