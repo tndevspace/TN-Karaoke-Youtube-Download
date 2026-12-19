@@ -171,7 +171,7 @@
   </div>
 
   <!-- Admin Dashboard -->
-  <div id="dashboardView" class="hidden min-h-screen flex flex-col">
+  <div id="dashboardView" class="hidden min-h-screen flex flex-col pb-20">
     <!-- Top Bar -->
     <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
       <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -1267,6 +1267,37 @@
         </div>
       </div>
     </div>
+
+    <!-- Chat box: member messages from any tab, laid out like the admin inbox in the app -->
+    <button id="chatwFab" type="button" title="ข้อความจากผู้ใช้" aria-label="ข้อความจากผู้ใช้" class="fixed bottom-4 right-4 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-2xl shadow-2xl shadow-black/60 border-2 border-slate-950 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">💬<span id="chatwBadge" class="hidden absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-500 border-2 border-slate-950 text-[11px] font-extrabold text-white items-center justify-center"></span></button>
+    <div id="chatwPanel" role="dialog" aria-label="ข้อความจากผู้ใช้" class="hidden fixed z-40 left-2 right-2 bottom-2 top-2 sm:left-auto sm:top-auto sm:right-4 sm:bottom-20 sm:w-[400px] sm:h-[min(640px,calc(100vh-7rem))] rounded-2xl bg-slate-900 border border-amber-400/40 shadow-2xl shadow-black/70 flex-col overflow-hidden">
+      <div class="px-3 py-2.5 border-b border-slate-800 flex items-center gap-2 shrink-0">
+        <button id="chatwBack" type="button" title="กลับไปรายการ" aria-label="กลับไปรายการ" class="hidden w-8 h-8 rounded-lg text-xl leading-none text-slate-300 hover:bg-slate-800 cursor-pointer shrink-0">‹</button>
+        <div class="min-w-0 flex-1">
+          <div id="chatwTitle" class="text-sm font-extrabold text-white truncate">🛡️ กล่องแอดมิน</div>
+          <div id="chatwSub" class="text-[10px] text-slate-400 truncate">ข้อความจากผู้ใช้ และสมาชิกที่สมัครล่าสุด</div>
+        </div>
+        <button id="chatwReload" type="button" title="โหลดใหม่" aria-label="โหลดใหม่" class="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0">🔄</button>
+        <button id="chatwClose" type="button" title="ปิด" aria-label="ปิด" class="w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer shrink-0">✕</button>
+      </div>
+      <div id="chatwMeta" class="hidden px-3 py-1.5 text-[10px] text-sky-200 bg-sky-500/10 border-b border-slate-800 truncate shrink-0"></div>
+      <div id="chatwListView" class="flex-1 min-h-0 flex flex-col">
+        <div class="grid grid-cols-2 gap-1.5 p-2 border-b border-slate-800 shrink-0">
+          <button type="button" data-chatw-tab="messages" class="chatw-tab py-2 rounded-lg text-xs font-extrabold cursor-pointer">📩 ข้อความ</button>
+          <button type="button" data-chatw-tab="members" class="chatw-tab py-2 rounded-lg text-xs font-extrabold cursor-pointer">👤 สมาชิกใหม่</button>
+        </div>
+        <div id="chatwList" class="flex-1 min-h-0 overflow-y-auto text-xs"></div>
+      </div>
+      <div id="chatwThreadView" class="hidden flex-1 min-h-0 flex-col">
+        <div id="chatwMsgs" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-2 bg-slate-950/60"></div>
+        <div class="p-2.5 border-t border-slate-800 flex gap-2 items-end shrink-0">
+          <input id="chatwImageInput" type="file" accept="image/*" class="hidden" />
+          <div id="chatwImageSlot" class="shrink-0"></div>
+          <textarea id="chatwReply" rows="2" maxlength="1000" placeholder="พิมพ์ตอบกลับ… (Enter ส่ง · Shift+Enter ขึ้นบรรทัดใหม่)" class="flex-1 min-w-0 resize-none px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 text-xs text-white placeholder-slate-500 outline-none"></textarea>
+          <button id="chatwSend" type="button" class="h-10 px-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer shrink-0">ตอบ</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Toast -->
@@ -1463,6 +1494,7 @@
 
     function showLoginView(msg = '') {
       clearTimeout(idleLockTimer);
+      try { chatwClosePanel(); chatwShowList(); chatwLastUnread = -1; document.title = CHATW_BASE_TITLE; } catch {}
       setupTurnstile();
       document.getElementById('dashboardView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
@@ -1992,8 +2024,32 @@
         const fresh = (d.members || []).filter((m) => m.isNew).length;
         document.getElementById('inboxCount').textContent = String(unread + (markSeen ? 0 : fresh));
         renderInboxList();
+        chatwSync();
       } catch (e) {
         document.getElementById('inboxList').innerHTML = `<div class="p-4 text-rose-300">${esc(e.message)}</div>`;
+        if (chatwOpen && !chatwUser) document.getElementById('chatwList').innerHTML = `<div class="p-4 text-rose-300">${esc(e.message)}</div>`;
+      }
+    }
+    // chat bubbles, shared by the Inbox tab and the floating chat box
+    function inboxMsgsHtml(messages) {
+      return (messages || []).length
+        ? messages
+            .map(
+              (m) => `<div class="flex ${m.fromAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words ${m.fromAdmin ? 'bg-amber-500 text-slate-950 rounded-br-md' : 'bg-slate-800 text-slate-100 rounded-bl-md'}">${m.image ? inboxImageHtml(m.image) : ''}${esc(m.body)}<div class="text-[9px] mt-1 opacity-70">${inboxTime(m.createdMs)}</div></div></div>`
+            )
+            .join('')
+        : '<div class="text-center text-[11px] text-slate-500 py-8">ยังไม่มีข้อความ เริ่มทักได้เลย</div>';
+    }
+    // what a conversation looks like now; an unchanged one is not redrawn on the timed refresh
+    const inboxThreadSig = (d) => (d.messages || []).map((m) => m.id + (m.image ? ':' + (m.image.keep ? 1 : 0) + (m.image.expired ? 'x' : '') : '')).join(',');
+    // draw messages into a scroll box: keep the reader's place unless they were at the bottom
+    function inboxFillMsgs(box, d, force) {
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      box.innerHTML = inboxMsgsHtml(d.messages);
+      loadInboxImages(box);
+      if (force || atBottom) {
+        box.scrollTop = box.scrollHeight;
+        box.querySelectorAll('img[data-inbox-img]').forEach((img) => img.addEventListener('load', () => { box.scrollTop = box.scrollHeight; }, { once: true }));
       }
     }
     function renderInboxList() {
@@ -2036,24 +2092,21 @@
       }
       box.querySelectorAll('.inbox-open').forEach((b) => b.addEventListener('click', () => openInboxThread(b.dataset.user)));
     }
-    function renderInboxThread(d) {
+    let inboxTabSig = '';
+    function renderInboxThread(d, quiet) {
+      const sig = d.user?.id + '|' + inboxThreadSig(d);
+      if (quiet && sig === inboxTabSig) return;
+      const force = sig.split('|')[0] !== inboxTabSig.split('|')[0] || !quiet;
+      inboxTabSig = sig;
       const u = d.user || {};
       const meta = d.meta || {};
       const metaLine = [meta.platform, meta.device, meta.os, meta.appVersion && 'v' + meta.appVersion].filter(Boolean).join(' · ');
       document.getElementById('inboxThreadHead').innerHTML = `<div class="text-sm font-extrabold text-white">${esc(u.name || 'สมาชิก')}</div><div class="text-[11px] text-slate-400">${esc(u.email || '')}${metaLine ? ' · <span class="text-sky-300">' + esc(metaLine) + '</span>' : ''}</div>`;
-      const box = document.getElementById('inboxThreadMsgs');
-      box.innerHTML = (d.messages || []).length
-        ? d.messages
-            .map(
-              (m) => `<div class="flex ${m.fromAdmin ? 'justify-end' : 'justify-start'}"><div class="max-w-[80%] px-3 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap break-words ${m.fromAdmin ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-100'}">${m.image ? inboxImageHtml(m.image) : ''}${esc(m.body)}<div class="text-[9px] mt-1 opacity-70">${inboxTime(m.createdMs)}</div></div></div>`
-            )
-            .join('')
-        : '<div class="text-center text-[11px] text-slate-500 py-8">ยังไม่มีข้อความ เริ่มทักได้เลย</div>';
-      box.scrollTop = box.scrollHeight;
-      loadInboxImages(box);
+      inboxFillMsgs(document.getElementById('inboxThreadMsgs'), d, force);
       document.getElementById('inboxReply').disabled = false;
       document.getElementById('inboxSend').disabled = false;
-      document.getElementById('inboxImageBtn').disabled = false;
+      const imgBtn = document.getElementById('inboxImageBtn'); // absent while a picture is attached
+      if (imgBtn) imgBtn.disabled = false;
     }
 
     // ---- Inbox pictures (fetched with the admin token; 📌 keeps one past the 90-day clean-up) ----
@@ -2092,7 +2145,8 @@
         const d = await res.json();
         if (!d.ok) throw new Error(d.error || 'ไม่สำเร็จ');
         showToast(keep ? '📌 เก็บรูปนี้ถาวรแล้ว' : 'ยกเลิกเก็บถาวรแล้ว (ลบเมื่อครบ 90 วัน)');
-        if (inboxUser) openInboxThread(inboxUser);
+        if (inboxUser) openInboxThread(inboxUser, true);
+        if (chatwOpen && chatwUser) chatwOpenThread(chatwUser, true);
       } catch (e) {
         showToast('❌ ' + e.message, true);
       }
@@ -2143,18 +2197,27 @@
         showToast('❌ ใช้รูปนี้ไม่ได้: ' + err.message, true);
       }
     });
-    async function openInboxThread(userId) {
+    async function openInboxThread(userId, quiet) {
       inboxUser = userId;
       try {
         const res = await adminFetch(`${ADMIN_API}/api/admin/inbox/thread?user=${encodeURIComponent(userId)}`);
         const d = await res.json();
         if (!d.ok) throw new Error(d.error || 'โหลดไม่สำเร็จ');
-        renderInboxThread(d);
-        const t = (inboxData.threads || []).find((x) => x.userId === userId);
-        if (t) t.unread = 0;
-        renderInboxList();
+        if (inboxUser !== userId) return; // another conversation was opened meanwhile
+        renderInboxThread(d, quiet);
+        if (!quiet) renderInboxList(); // highlight the open conversation
+        inboxMarkRead(userId);
       } catch (e) {
-        alert(e.message);
+        if (!quiet) alert(e.message);
+      }
+    }
+    // the server marks a conversation read when it is opened: mirror that in the list, the counts and the chat button
+    function inboxMarkRead(userId) {
+      const t = (inboxData.threads || []).find((x) => x.userId === userId);
+      if (t && t.unread) {
+        t.unread = 0;
+        renderInboxList();
+        chatwSync();
       }
     }
     document.getElementById('inboxSend').addEventListener('click', async () => {
@@ -2175,6 +2238,7 @@
         inboxReplyImage = '';
         renderInboxImageSlot();
         renderInboxThread(d);
+        if (chatwOpen && chatwUser === inboxUser) chatwRenderThread(d, true);
         loadInbox(false);
       } catch (e) {
         alert(e.message);
@@ -2188,6 +2252,237 @@
         renderInboxList();
       })
     );
+    // Enter sends, Shift+Enter starts a new line (not while a Thai/IME word is still being composed)
+    function sendOnEnter(textareaId, buttonId) {
+      document.getElementById(textareaId).addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+        e.preventDefault();
+        const btn = document.getElementById(buttonId);
+        if (!btn.disabled) btn.click();
+      });
+    }
+    sendOnEnter('inboxReply', 'inboxSend');
+
+    // ---- Floating chat box: read and answer members from any tab, like the admin inbox in the app ----
+    // Refresh: the list every 60 s and an open conversation every 20 s, only while this browser tab is in view
+    // (Cloudflare free plan: no fast polling).
+    var chatwOpen = false;
+    var chatwTab = 'messages';
+    var chatwUser = '';
+    var chatwSig = '';
+    var chatwImage = '';
+    var chatwLastUnread = -1;
+    const CHATW_BASE_TITLE = document.title;
+    const chatwAvatar = (s) => esc(String(s || '?').trim().slice(0, 1).toUpperCase() || '?');
+    function chatwShow(el, on) {
+      el.classList.toggle('hidden', !on);
+      el.classList.toggle('flex', on);
+    }
+    // keep the chat button badge, the page title and an open list in step with inboxData
+    function chatwSync() {
+      const unread = (inboxData.threads || []).filter((t) => t.unread).length;
+      const badge = document.getElementById('chatwBadge');
+      badge.textContent = unread > 99 ? '99+' : String(unread);
+      chatwShow(badge, unread > 0);
+      document.title = (unread ? `(${unread}) ` : '') + CHATW_BASE_TITLE;
+      if (chatwLastUnread >= 0 && unread > chatwLastUnread) {
+        const fab = document.getElementById('chatwFab');
+        fab.classList.add('animate-bounce');
+        setTimeout(() => fab.classList.remove('animate-bounce'), 4000);
+      }
+      chatwLastUnread = unread;
+      if (chatwOpen && !chatwUser) chatwRenderList();
+    }
+    function chatwRenderList() {
+      const threads = inboxData.threads || [];
+      const members = inboxData.members || [];
+      const unreadTotal = threads.filter((t) => t.unread).length;
+      const newCount = members.filter((m) => m.isNew).length;
+      document.querySelectorAll('.chatw-tab').forEach((b) => {
+        const k = b.dataset.chatwTab;
+        const on = k === chatwTab;
+        b.className = 'chatw-tab py-2 rounded-lg text-xs font-extrabold cursor-pointer ' + (on ? 'bg-amber-400 text-slate-950' : 'bg-slate-950 text-slate-300 hover:bg-slate-800');
+        b.textContent = k === 'messages' ? `📩 ข้อความ${unreadTotal ? ` (${unreadTotal})` : ''}` : `👤 สมาชิกใหม่${newCount ? ` (${newCount})` : ''}`;
+      });
+      const box = document.getElementById('chatwList');
+      if (chatwTab === 'messages') {
+        box.innerHTML = threads.length
+          ? threads
+              .map(
+                (t) => `<button type="button" data-user="${esc(t.userId)}" class="chatw-open w-full text-left px-3 py-2.5 border-b border-slate-800/80 hover:bg-slate-800/60 flex items-start gap-2.5 cursor-pointer">
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-fuchsia-600 to-purple-700 flex items-center justify-center text-sm font-extrabold text-white shrink-0">${chatwAvatar(t.name || t.email)}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex justify-between gap-2"><span class="truncate ${t.unread ? 'font-extrabold text-white' : 'font-bold text-slate-300'}">${esc(t.name || t.email)}</span><span class="text-[10px] text-slate-500 shrink-0">${inboxTime(t.lastMs)}</span></div>
+                    <div class="truncate text-[11px] ${t.unread ? 'text-slate-200' : 'text-slate-500'}">${t.lastFromAdmin ? 'คุณ: ' : ''}${esc(t.lastBody)}</div>
+                  </div>
+                  ${t.unread ? `<span class="mt-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-[10px] font-extrabold text-white flex items-center justify-center shrink-0">${t.unread}</span>` : ''}
+                </button>`
+              )
+              .join('')
+          : '<div class="p-6 text-center text-[11px] text-slate-500">ยังไม่มีข้อความจากผู้ใช้</div>';
+      } else {
+        box.innerHTML = members.length
+          ? members
+              .map(
+                (m) => `<div class="px-3 py-2.5 border-b border-slate-800/80 flex items-center gap-2 ${m.isNew ? 'bg-emerald-500/10' : ''}">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5"><span class="font-bold text-white truncate">${esc(m.name)}</span>${m.isNew ? '<span class="px-1.5 rounded bg-emerald-500 text-[9px] font-extrabold text-slate-950 shrink-0">ใหม่</span>' : ''}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${esc(m.email)} · ${m.provider === 'google' ? 'Google' : 'อีเมล'}${m.platform ? ' · ' + esc(m.platform) : ''}</div>
+                  </div>
+                  <div class="text-right shrink-0"><div class="text-[10px] text-slate-400">${inboxTime(Date.parse(m.createdAt))}</div>
+                  <button type="button" data-user="${esc(m.id)}" class="chatw-open text-[10px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer">💬 ทักทาย</button></div>
+                </div>`
+              )
+              .join('')
+          : '<div class="p-6 text-center text-[11px] text-slate-500">ยังไม่มีสมาชิก</div>';
+      }
+      box.querySelectorAll('.chatw-open').forEach((b) => b.addEventListener('click', () => chatwOpenThread(b.dataset.user)));
+    }
+    function chatwShowList() {
+      chatwUser = '';
+      chatwSig = '';
+      document.getElementById('chatwBack').classList.add('hidden');
+      document.getElementById('chatwReload').classList.remove('hidden');
+      document.getElementById('chatwTitle').textContent = '🛡️ กล่องแอดมิน';
+      document.getElementById('chatwSub').textContent = 'ข้อความจากผู้ใช้ และสมาชิกที่สมัครล่าสุด';
+      document.getElementById('chatwMeta').classList.add('hidden');
+      chatwShow(document.getElementById('chatwThreadView'), false);
+      chatwShow(document.getElementById('chatwListView'), true);
+      chatwRenderList();
+    }
+    function chatwRenderThread(d, quiet) {
+      const sig = inboxThreadSig(d);
+      if (quiet && sig === chatwSig) return;
+      const first = !chatwSig;
+      chatwSig = sig || 'empty';
+      const u = d.user || {};
+      const meta = d.meta || {};
+      document.getElementById('chatwTitle').textContent = u.name || 'สมาชิก';
+      document.getElementById('chatwSub').textContent = u.email || '';
+      const metaLine = [meta.platform, meta.device, meta.os, meta.appVersion && 'v' + meta.appVersion].filter(Boolean).join(' · ');
+      const metaEl = document.getElementById('chatwMeta');
+      metaEl.textContent = metaLine;
+      metaEl.classList.toggle('hidden', !metaLine);
+      inboxFillMsgs(document.getElementById('chatwMsgs'), d, first || !quiet);
+    }
+    async function chatwOpenThread(userId, quiet) {
+      if (!quiet) {
+        chatwUser = userId;
+        chatwSig = '';
+        chatwImage = '';
+        chatwRenderImageSlot();
+        document.getElementById('chatwReply').value = '';
+        document.getElementById('chatwBack').classList.remove('hidden');
+        document.getElementById('chatwReload').classList.add('hidden');
+        document.getElementById('chatwMeta').classList.add('hidden');
+        const t = (inboxData.threads || []).find((x) => x.userId === userId);
+        const m = (inboxData.members || []).find((x) => x.id === userId);
+        document.getElementById('chatwTitle').textContent = t?.name || m?.name || 'สมาชิก';
+        document.getElementById('chatwSub').textContent = t?.email || m?.email || '';
+        document.getElementById('chatwMsgs').innerHTML = '<div class="py-10 text-center text-[11px] text-slate-500">กำลังโหลด…</div>';
+        chatwShow(document.getElementById('chatwListView'), false);
+        chatwShow(document.getElementById('chatwThreadView'), true);
+        setTimeout(() => document.getElementById('chatwReply').focus(), 50);
+      }
+      try {
+        const res = await adminFetch(`${ADMIN_API}/api/admin/inbox/thread?user=${encodeURIComponent(userId)}`);
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'โหลดไม่สำเร็จ');
+        if (!chatwOpen || chatwUser !== userId) return; // closed or switched meanwhile
+        chatwRenderThread(d, quiet);
+        inboxMarkRead(userId);
+        if (inboxUser === userId && !document.getElementById('panel-inbox').classList.contains('hidden')) renderInboxThread(d, true);
+      } catch (e) {
+        if (!quiet && chatwUser === userId) document.getElementById('chatwMsgs').innerHTML = `<div class="py-10 text-center text-[11px] text-rose-300">${esc(e.message)}</div>`;
+      }
+    }
+    function chatwRenderImageSlot() {
+      const slot = document.getElementById('chatwImageSlot');
+      slot.innerHTML = chatwImage
+        ? `<div class="relative"><img src="${chatwImage}" alt="" class="h-10 w-10 rounded-lg object-cover border border-slate-600" /><button type="button" id="chatwImageClear" title="เอารูปออก" aria-label="เอารูปออก" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] leading-4 cursor-pointer">×</button></div>`
+        : `<button type="button" id="chatwImageBtn" title="แนบรูป" aria-label="แนบรูป" class="h-10 w-10 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-400 text-base cursor-pointer">🖼️</button>`;
+      document.getElementById('chatwImageBtn')?.addEventListener('click', () => document.getElementById('chatwImageInput').click());
+      document.getElementById('chatwImageClear')?.addEventListener('click', () => { chatwImage = ''; chatwRenderImageSlot(); });
+    }
+    document.getElementById('chatwImageInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        chatwImage = await shrinkInboxImage(f);
+        chatwRenderImageSlot();
+      } catch (err) {
+        showToast('❌ ใช้รูปนี้ไม่ได้: ' + err.message, true);
+      }
+    });
+    document.getElementById('chatwSend').addEventListener('click', async () => {
+      const ta = document.getElementById('chatwReply');
+      const body = ta.value.trim();
+      const userId = chatwUser;
+      if ((!body && !chatwImage) || !userId) return;
+      const btn = document.getElementById('chatwSend');
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่ง…';
+      try {
+        const res = await adminFetch(`${ADMIN_API}/api/admin/inbox/thread`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, body, ...(chatwImage ? { image: chatwImage } : {}) }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'ส่งไม่สำเร็จ');
+        if (chatwUser === userId) {
+          ta.value = '';
+          chatwImage = '';
+          chatwRenderImageSlot();
+          chatwRenderThread(d, false);
+        }
+        if (inboxUser === userId) renderInboxThread(d, true);
+        loadInbox(false);
+      } catch (e) {
+        showToast('❌ ส่งไม่สำเร็จ: ' + e.message, true);
+      }
+      btn.disabled = false;
+      btn.textContent = 'ตอบ';
+      ta.focus();
+    });
+    sendOnEnter('chatwReply', 'chatwSend');
+    function chatwOpenPanel() {
+      chatwOpen = true;
+      chatwShow(document.getElementById('chatwPanel'), true);
+      document.getElementById('chatwFab').classList.add('max-sm:hidden');
+      if (chatwUser) chatwOpenThread(chatwUser, true);
+      else chatwShowList();
+      loadInbox(true);
+    }
+    function chatwClosePanel() {
+      chatwOpen = false;
+      chatwShow(document.getElementById('chatwPanel'), false);
+      document.getElementById('chatwFab').classList.remove('max-sm:hidden');
+    }
+    document.getElementById('chatwFab').addEventListener('click', () => (chatwOpen ? chatwClosePanel() : chatwOpenPanel()));
+    document.getElementById('chatwClose').addEventListener('click', chatwClosePanel);
+    document.getElementById('chatwBack').addEventListener('click', () => { chatwShowList(); loadInbox(false); });
+    document.getElementById('chatwReload').addEventListener('click', () => loadInbox(true));
+    document.querySelectorAll('.chatw-tab').forEach((b) => b.addEventListener('click', () => { chatwTab = b.dataset.chatwTab; chatwRenderList(); }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chatwOpen) chatwClosePanel(); });
+    chatwRenderImageSlot();
+    // timed refresh, only while signed in and this browser tab is in view
+    const chatwActive = () => adminToken && !document.hidden && !document.getElementById('dashboardView').classList.contains('hidden');
+    let chatwListAt = 0;
+    function chatwRefreshList() {
+      chatwListAt = Date.now();
+      loadInbox(false);
+    }
+    setInterval(() => { if (chatwActive() && Date.now() - chatwListAt >= 55000) chatwRefreshList(); }, 60000);
+    setInterval(() => {
+      if (!chatwActive()) return;
+      if (chatwOpen && chatwUser) chatwOpenThread(chatwUser, true);
+      else if (inboxUser && !document.getElementById('panel-inbox').classList.contains('hidden')) openInboxThread(inboxUser, true);
+    }, 20000);
+    document.addEventListener('visibilitychange', () => {
+      if (chatwActive() && Date.now() - chatwListAt > 60000) chatwRefreshList();
+    });
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
