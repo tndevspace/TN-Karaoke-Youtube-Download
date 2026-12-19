@@ -1268,6 +1268,11 @@
       </div>
     </div>
 
+    <!-- Back to top (like the homepage), above the chat button; hidden while the chat box is open -->
+    <button id="backToTopBtn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="ขึ้นด้านบนสุด" aria-label="ขึ้นด้านบนสุด" class="fixed bottom-[5.25rem] right-4 z-40 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 text-slate-950 border border-amber-200/60 shadow-xl shadow-black/50 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 opacity-0 pointer-events-none translate-y-4 transition-all duration-300 cursor-pointer hover:brightness-110">
+      <span>↑</span><span>ขึ้นบนสุด</span>
+    </button>
+
     <!-- Chat box: member messages from any tab, laid out like the admin inbox in the app -->
     <button id="chatwFab" type="button" title="ข้อความจากผู้ใช้" aria-label="ข้อความจากผู้ใช้" class="fixed bottom-4 right-4 z-40 w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-2xl shadow-2xl shadow-black/60 border-2 border-slate-950 flex items-center justify-center cursor-pointer hover:scale-105 transition-transform">💬<span id="chatwBadge" class="hidden absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-500 border-2 border-slate-950 text-[11px] font-extrabold text-white items-center justify-center"></span></button>
     <div id="chatwPanel" role="dialog" aria-label="ข้อความจากผู้ใช้" class="hidden fixed z-40 left-2 right-2 bottom-2 top-2 sm:left-auto sm:top-auto sm:right-4 sm:bottom-20 sm:w-[400px] sm:h-[min(640px,calc(100vh-7rem))] rounded-2xl bg-slate-900 border border-amber-400/40 shadow-2xl shadow-black/70 flex-col overflow-hidden">
@@ -2447,8 +2452,20 @@
       ta.focus();
     });
     sendOnEnter('chatwReply', 'chatwSend');
+    // back-to-top button: shown after scrolling down 300 px, never while the chat box is open
+    function updateBackToTop() {
+      const b = document.getElementById('backToTopBtn');
+      const show = window.scrollY > 300 && !chatwOpen;
+      b.classList.toggle('opacity-0', !show);
+      b.classList.toggle('pointer-events-none', !show);
+      b.classList.toggle('translate-y-4', !show);
+      b.tabIndex = show ? 0 : -1;
+    }
+    window.addEventListener('scroll', updateBackToTop, { passive: true });
+    updateBackToTop();
     function chatwOpenPanel() {
       chatwOpen = true;
+      updateBackToTop();
       chatwShow(document.getElementById('chatwPanel'), true);
       document.getElementById('chatwFab').classList.add('max-sm:hidden');
       if (chatwUser) chatwOpenThread(chatwUser, true);
@@ -2457,6 +2474,7 @@
     }
     function chatwClosePanel() {
       chatwOpen = false;
+      updateBackToTop();
       chatwShow(document.getElementById('chatwPanel'), false);
       document.getElementById('chatwFab').classList.remove('max-sm:hidden');
     }
