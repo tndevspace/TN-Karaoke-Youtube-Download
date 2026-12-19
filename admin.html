@@ -774,6 +774,18 @@
 
       <!-- TAB 2: Download Links -->
       <section id="panel-downloads" class="admin-panel hidden space-y-4">
+        <!-- Free GitHub Actions build minutes left this month -->
+        <div class="card p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-base font-extrabold text-white">🏗️ โควตา build ฟรี (GitHub Actions)</h2>
+              <p class="text-xs text-slate-400 mt-1">เวลาที่ใช้สร้างไฟล์ติดตั้ง (Windows / Mac / Android) ในเดือนนี้ เทียบกับโควตาฟรี — หมดแล้ว GitHub จะหยุด build (ไม่เก็บเงิน)</p>
+            </div>
+            <button id="buildQuotaReload" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer shrink-0">🔄 เช็คใหม่</button>
+          </div>
+          <div id="buildQuotaBody" class="text-xs text-slate-400">กำลังโหลด…</div>
+        </div>
+
         <div class="card p-5 sm:p-6 space-y-4">
           <div>
             <h2 class="text-base font-extrabold text-white">⬇️ กำหนดลิงก์ดาวน์โหลดเอง (Download Overrides)</h2>
@@ -1383,6 +1395,7 @@
         });
         if (target === 'stats' && Date.now() - statsLoadedAt > 30000) loadStatsDashboard();
         if (target === 'inbox') loadInbox(true);
+        if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
       });
     });
@@ -1564,6 +1577,74 @@
         // signed out or offline: nothing to show
       }
     }
+
+    // ---- Free GitHub Actions build minutes (card in the download links tab) ----
+    const BUILD_QUOTA_HELP = `<ol class="list-decimal pl-5 space-y-1 text-slate-300">
+        <li>เปิด <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-sky-300 underline">github.com/settings/personal-access-tokens/new</a> ด้วยบัญชี <strong>tndevspace</strong></li>
+        <li>Repository access: <strong>Public repositories</strong> · Account permissions → <strong>Plan</strong> → <strong>Read-only</strong> (ไม่ต้องให้สิทธิ์อื่น)</li>
+        <li>รัน <code class="px-1 rounded bg-black/30">npx wrangler secret put GITHUB_BILLING_TOKEN</code> ในโฟลเดอร์ workers/telemetry-worker แล้ววาง token</li>
+      </ol>`;
+    let buildQuotaAt = 0;
+    async function loadBuildQuota(fresh) {
+      const box = document.getElementById('buildQuotaBody');
+      if (!fresh && Date.now() - buildQuotaAt < 60000) return;
+      buildQuotaAt = Date.now();
+      box.innerHTML = '<div class="text-slate-400">กำลังโหลด…</div>';
+      try {
+        const res = await adminFetch(`${ADMIN_API}/api/admin/github/usage${fresh ? '?fresh=1' : ''}`);
+        const d = await res.json().catch(() => ({}));
+        if (d.notConfigured) {
+          box.innerHTML = `<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2"><div class="font-bold text-amber-200">ยังไม่ได้เชื่อมกับ GitHub — ตั้งค่าครั้งเดียว:</div>${BUILD_QUOTA_HELP}</div>`;
+          return;
+        }
+        if (!d.ok) throw new Error(d.error || 'โหลดไม่สำเร็จ');
+        renderBuildQuota(d);
+      } catch (e) {
+        buildQuotaAt = 0;
+        box.innerHTML = `<div class="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-rose-100 space-y-2"><div class="font-bold">⚠️ อ่านโควตาไม่ได้: ${esc(e.message)}</div>${/สิทธิ์|หมดอายุ/.test(e.message) ? BUILD_QUOTA_HELP : ''}</div>`;
+      }
+    }
+    function renderBuildQuota(d) {
+      const used = Number(d.usedFreeMinutes) || 0;
+      const total = Number(d.includedMinutes) || 2000;
+      const pct = Math.min(100, Math.round((used / total) * 100));
+      const left = Math.max(0, total - used);
+      const out = used >= total;
+      const tone = out || pct >= 85 ? 'rose' : pct >= 60 ? 'amber' : 'emerald';
+      const bar = { rose: '#f43f5e', amber: '#f59e0b', emerald: '#10b981' }[tone];
+      const reset = new Date(d.resetAt).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+      const status = out
+        ? `⛔ โควตาฟรีเดือนนี้หมดแล้ว — build บน GitHub ไม่ได้จนถึง ${reset} (build บนเครื่องแทนได้)`
+        : pct >= 85
+          ? `⚠️ ใกล้หมด เหลือประมาณ ${fmtN(left)} นาที — ออกเวอร์ชันได้อีกไม่กี่ครั้ง`
+          : `✅ เหลือประมาณ ${fmtN(left)} นาที`;
+      const rows = (d.skus || [])
+        .map((s) => `<div class="flex items-center justify-between gap-3 py-1.5 border-b border-slate-800/80 last:border-0">
+            <span class="text-slate-300 truncate">${esc(s.sku)}</span>
+            <span class="text-slate-400 tabular-nums shrink-0">${fmtN(s.minutes)} นาที${s.multiplier > 1 ? ` × ${s.multiplier} = <strong class="text-slate-200">${fmtN(s.minutes * s.multiplier)}</strong>` : ''}</span>
+          </div>`)
+        .join('');
+      document.getElementById('buildQuotaBody').innerHTML = `
+        <div class="space-y-3">
+          <div>
+            <div class="flex items-end justify-between gap-3 mb-1.5">
+              <div class="text-sm font-extrabold text-white tabular-nums">${fmtN(used)} <span class="text-xs font-semibold text-slate-400">/ ${fmtN(total)} นาที</span></div>
+              <div class="text-sm font-extrabold tabular-nums" style="color:${bar}">${pct}%</div>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="ใช้โควตา build ไปแล้ว">
+              <div class="h-full rounded-full" style="width:${pct}%;background:${bar}"></div>
+            </div>
+            <div class="mt-2 font-bold ${tone === 'rose' ? 'text-rose-200' : tone === 'amber' ? 'text-amber-200' : 'text-emerald-200'}">${status}</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2"><div class="text-[11px] text-slate-400">ถูกเก็บเงินจริงเดือนนี้</div><div class="text-sm font-extrabold ${d.billed > 0 ? 'text-rose-300' : 'text-emerald-300'}">$${Number(d.billed || 0).toFixed(2)} ${d.billed > 0 ? '⚠️ เช็คหน้า Billing' : '✅'}</div></div>
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2"><div class="text-[11px] text-slate-400">โควตาฟรีรีเซ็ต</div><div class="text-sm font-extrabold text-slate-100">${esc(reset)}</div></div>
+          </div>
+          ${rows ? `<div class="rounded-xl bg-slate-950/50 border border-slate-800 px-3 py-1">${rows}</div>` : '<div class="text-slate-500">เดือนนี้ยังไม่มีการ build</div>'}
+          <p class="text-[10px] text-slate-500">ตัวเลขเป็นค่าประมาณ: Windows นับ ×2, macOS ×10 (Linux ×1) อาจต่างจากหน้า <a href="https://github.com/settings/billing/usage" target="_blank" rel="noopener" class="underline">GitHub Billing</a> เล็กน้อย · บัญชี ${esc(d.account || '')} · อัปเดต ${esc(new Date(d.checkedAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }))} น.</p>
+        </div>`;
+    }
+    document.getElementById('buildQuotaReload').addEventListener('click', () => loadBuildQuota(true));
 
     // Cloudflare Turnstile (bot protection) — shown only when the Worker has it configured
     let turnstileToken = '';
