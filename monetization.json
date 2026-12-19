@@ -268,7 +268,7 @@
   },
   "idleAutoPlay": {
     "enabled": true,
-    "delayMinutes": 2,
+    "delayMinutes": 30,
     "muted": true,
     "channelUrl": "https://www.youtube.com/@TNMyMelody/videos"
   },
