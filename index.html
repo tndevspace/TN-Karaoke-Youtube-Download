@@ -101,6 +101,7 @@
     .gold-ring {
       box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 0 50px rgba(212, 175, 55, 0.2), 0 0 90px rgba(192, 38, 211, 0.22);
     }
+    section[id] { scroll-margin-top: 64px; }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400/30 selection:text-amber-200">
@@ -205,6 +206,37 @@
       </nav>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap">
+        <!-- Section menu for phones / tablets (the inline nav above only shows on wide screens) -->
+        <div id="navMenuWrap" class="relative xl:hidden">
+          <button
+            type="button"
+            onclick="toggleNavSectionMenu(event)"
+            aria-label="เมนู"
+            class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/25 text-amber-100 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition"
+          >
+            <span class="text-sm leading-none">☰</span>
+            <span data-i18n="navMenuBtn" class="hidden sm:inline">เมนู</span>
+          </button>
+          <div
+            id="navMenuDropdown"
+            class="hidden fixed left-3 right-3 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-64 max-h-[75vh] overflow-y-auto rounded-2xl bg-[#0e0c18]/[0.98] backdrop-blur-xl border border-amber-400/30 shadow-2xl p-2 z-50"
+          >
+            <div data-i18n="navMenuTitle" class="px-2.5 py-1 text-[10px] font-extrabold text-amber-300/90 uppercase tracking-wider border-b border-amber-400/15 mb-1">
+              📍 ไปที่หัวข้อ
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-1 gap-1 text-[13px] font-bold text-slate-200">
+              <a href="#top" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>⬆️</span> <span data-i18n="backToTop">ขึ้นบนสุด</span></a>
+              <a href="#features" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>✨</span> <span data-i18n="navFeatures">ฟีเจอร์เด่น</span></a>
+              <a href="#download" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>⬇️</span> <span data-i18n="navDownload">ดาวน์โหลด</span></a>
+              <a href="#top-chart" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10 text-amber-300"><span data-i18n="navTopChart">🔥 เพลงฮิต</span></a>
+              <a href="#playlists" data-section="playlists" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>🎶</span> <span data-i18n="navPlaylists">เพลย์ลิสต์แนะนำ</span></a>
+              <a href="#channels" data-section="channels" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>🎵</span> <span data-i18n="navChannels">ช่องเพลงแนะนำ</span></a>
+              <a href="#manual" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>📖</span> <span data-i18n="navManual">คู่มือใช้งาน</span></a>
+              <a href="#gear" data-section="gear" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>🎤</span> <span data-i18n="navGear">อุปกรณ์แนะนำ</span></a>
+              <a href="#support" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>☕</span> <span data-i18n="navSupport">สนับสนุน</span></a>
+            </div>
+          </div>
+        </div>
         <!-- Dynamic Top-Bar Social Media Dropdown (Controlled from Admin Panel) -->
         <div id="navSocialWrap" class="hidden relative">
           <button
@@ -1784,6 +1816,10 @@
         navManual: 'คู่มือใช้งาน',
         navGear: 'อุปกรณ์แนะนำ',
         navSupport: 'สนับสนุน',
+        navMenuBtn: 'เมนู',
+        navMenuTitle: '📍 ไปที่หัวข้อ',
+        navPlaylists: 'เพลย์ลิสต์แนะนำ',
+        navChannels: 'ช่องเพลงแนะนำ',
         navCta: 'ดาวน์โหลดฟรี',
         navCoffeeBtn: '☕ เลี้ยงกาแฟ',
         navSocialBtn: 'ติดตามโซเชียล',
@@ -1854,6 +1890,10 @@
         navManual: 'Manual',
         navGear: 'KTV Gear',
         navSupport: 'Support',
+        navMenuBtn: 'Menu',
+        navMenuTitle: '📍 Jump to',
+        navPlaylists: 'Playlists',
+        navChannels: 'Channels',
         navCta: 'Free Download',
         navCoffeeBtn: '☕ Buy Coffee',
         navSocialBtn: 'Follow Us',
@@ -2362,6 +2402,25 @@
       applySiteLang(currentSiteLang === 'th' ? 'en' : 'th');
     }
     applySiteLang(currentSiteLang);
+
+    function toggleNavSectionMenu(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById('navMenuDropdown');
+      if (!dd) return;
+      // Hide links to sections that are currently hidden (e.g. playlists before they load)
+      dd.querySelectorAll('[data-section]').forEach((a) => {
+        const sec = document.getElementById(a.getAttribute('data-section'));
+        a.classList.toggle('hidden', !sec || sec.classList.contains('hidden') || sec.offsetParent === null);
+      });
+      document.getElementById('navSocialDropdown')?.classList.add('hidden');
+      dd.classList.toggle('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('navMenuWrap');
+      const dd = document.getElementById('navMenuDropdown');
+      if (!dd || dd.classList.contains('hidden') || !wrap) return;
+      if (!wrap.contains(e.target) || e.target.closest('.nav-menu-link')) dd.classList.add('hidden');
+    });
 
     function toggleNavSocialMenu(e) {
       if (e) e.stopPropagation();
