@@ -49,8 +49,8 @@
     "latestVersion": "2.4.6",
     "releaseNotes": "🖼️ สร้างรูปโปรโมทเพลย์ลิสต์ โพสต์ FB / IG / สตอรี่\n⏭️ คลิปที่เล่นในแอปไม่ได้ ข้ามไปเพลงถัดไปให้เอง\n🎤 โหมดต้นฉบับลองคลิปอื่นให้อัตโนมัติ\n🔧 แก้ปัญหาและปรับให้ลื่นขึ้น",
     "forceUpdate": false,
-    "winSetupUrl": "https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.4.6/TN-Karaoke-KTV-Setup-2.4.6.exe",
-    "macDmgUrl": "https://karaoke.melodae.com/#download"
+    "winSetupUrl": "",
+    "macDmgUrl": ""
   },
   "affiliateDisclosure": "ลิงก์แนะนำสินค้า (Affiliate) ช่วยสนับสนุนผู้พัฒนาโดยไม่มีค่าใช้จ่ายเพิ่มเติม",
   "promoBanner": {
