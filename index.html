@@ -218,7 +218,7 @@
           </button>
           <div
             id="navSocialDropdown"
-            class="hidden absolute right-0 mt-2 w-56 sm:w-60 max-w-[85vw] rounded-2xl bg-[#0e0c18]/95 backdrop-blur-xl border border-amber-400/30 shadow-2xl p-2 z-50 space-y-1"
+            class="hidden fixed left-3 right-3 top-[68px] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-64 max-h-[75vh] overflow-y-auto rounded-2xl bg-[#0e0c18]/[0.98] backdrop-blur-xl border border-amber-400/30 shadow-2xl p-2 z-50 space-y-1"
           >
             <div data-i18n="navSocialMenuTitle" class="px-2.5 py-1 text-[10px] font-extrabold text-amber-300/90 uppercase tracking-wider border-b border-amber-400/15 mb-1">
               🌐 ติดตามข่าวสาร &amp; ชุมชน
@@ -737,6 +737,29 @@
       </div>
     </div>
   </div>
+
+  <div class="ktv-divider"></div>
+
+  <!-- Recommended playlists: admin picks + the most shared (filled from the server; hidden when empty) -->
+  <section id="playlists" class="hidden py-16 max-w-6xl mx-auto px-4">
+    <div class="text-center mb-8 space-y-3">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/35 text-fuchsia-200 text-[11px] font-extrabold tracking-widest uppercase">
+        <span>🎶</span> PLAYLISTS
+      </div>
+      <h2 data-i18n="plTitle" class="text-2xl sm:text-4xl font-extrabold text-white">เพลย์ลิสต์แนะนำ ร้องต่อได้ทันที</h2>
+      <p data-i18n="plSub" class="text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto">
+        ชุดเพลงที่แอดมินคัดมา และเพลย์ลิสต์ที่คนแชร์กันเยอะที่สุด กดร้องบนเว็บได้เลย ไม่ต้องติดตั้ง หรือเปิดในแอป TN Karaoke KTV
+      </p>
+    </div>
+    <div id="plFeaturedWrap" class="hidden mb-8">
+      <div data-i18n="plFeatured" class="text-sm font-extrabold text-amber-300 mb-3">⭐ แอดมินแนะนำ</div>
+      <div id="plFeatured" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+    <div id="plPopularWrap" class="hidden">
+      <div data-i18n="plPopular" class="text-sm font-extrabold text-fuchsia-300 mb-3">🔥 แชร์กันเยอะ</div>
+      <div id="plPopular" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
+  </section>
 
   <div class="ktv-divider"></div>
 
@@ -1806,6 +1829,10 @@
         n3Title: '⏭️ เล่นต่อเนื่องไม่สะดุด',
         n3Desc: 'คลิปที่เจ้าของให้เล่นเฉพาะบน YouTube แอปจะข้ามไปเพลงถัดไปให้เอง โหมดฟังต้นฉบับก็ลองคลิปอื่นให้อัตโนมัติ',
         chartTitle: '🔥 ชาร์ตเพลงฮิต TOP HOT คาราโอเกะ',
+        plTitle: 'เพลย์ลิสต์แนะนำ ร้องต่อได้ทันที',
+        plSub: 'ชุดเพลงที่แอดมินคัดมา และเพลย์ลิสต์ที่คนแชร์กันเยอะที่สุด กดร้องบนเว็บได้เลย ไม่ต้องติดตั้ง หรือเปิดในแอป TN Karaoke KTV',
+        plFeatured: '⭐ แอดมินแนะนำ',
+        plPopular: '🔥 แชร์กันเยอะ',
         chartSub: 'อันดับเพลงที่ผู้ใช้งาน TN Karaoke KTV ร้องจริงมากที่สุดแบบเรียลไทม์ แบ่งตามแนวเพลง กดฟังตัวอย่างหรือโหลดแอปไปร้องได้เลย!',
         channelsTitle: '🎵 ช่องเพลงแนะนำจากทีมผู้พัฒนา',
         channelsSub: 'ฝากกดติดตามรับฟังเพลงเพราะๆ ปาร์ตี้แดนซ์มันส์ๆ และเพลงฟังสบายๆ ได้ทั้ง 2 ช่องเลยครับ',
@@ -1872,6 +1899,10 @@
         n3Title: '⏭️ Keeps the Music Going',
         n3Desc: 'Videos whose owner allows them only on YouTube are skipped for you, and Original mode tries another clip by itself',
         chartTitle: '🔥 Live TOP HOT Karaoke Chart',
+        plTitle: 'Playlists to Sing Right Now',
+        plSub: 'Picked by our team and the most shared playlists. Sing on the web, no install, or open them in the TN Karaoke KTV app',
+        plFeatured: '⭐ Our picks',
+        plPopular: '🔥 Most shared',
         chartSub: 'Most-sung tracks across TN Karaoke KTV in real time, filtered by genre — preview or jump straight into the app!',
         channelsTitle: '🎵 Official Recommended Music Channels',
         channelsSub: 'Subscribe to our official YouTube channels for chill playlists, nonstop party mixes, and karaoke hits.',
@@ -2375,8 +2406,19 @@
       async function checkHashForPlaylist() {
         const combined = (window.location.hash || '') + '&' + (window.location.search || '');
         const match = combined.match(/[#?&]pl=([A-Za-z0-9_-]+)/);
-        if (!match || !match[1]) return;
-        const token = match[1];
+        if (match && match[1]) return showPlaylistToken(match[1]);
+        // our own short link: karaoke.melodae.com/?s=CODE (the playlist is kept by the server)
+        const sm = combined.match(/[#?&]s=([A-Za-z0-9]{4,12})(?:&|$)/);
+        if (!sm) return;
+        try {
+          const r = await fetch('https://telemetry.melodae.com/api/s?open=1&c=' + encodeURIComponent(sm[1]));
+          const d = await r.json();
+          if (d && d.ok && d.token) showPlaylistToken(d.token);
+        } catch {}
+      }
+      window.__showSharedPlaylist = (token) => showPlaylistToken(token);
+
+      async function showPlaylistToken(token) {
         try {
           const data = await decodeToken(token);
           if (!data || !Array.isArray(data.s) || data.s.length === 0) return;
@@ -2458,8 +2500,13 @@
           dlBtn.textContent = '⬇️ ยังไม่มีโปรแกรม? ดาวน์โหลดฟรี';
           dlBtn.onclick = () => modal.remove();
 
+          // no app yet: open the playlist in the web app right away (works in any browser)
+          const webBtn = document.createElement('a');
+          webBtn.href = '/app-ios/?pl=' + encodeURIComponent(token);
+          webBtn.className = 'w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition';
+          webBtn.textContent = '🌐 ยังไม่มีแอป? ร้องบนเว็บได้เลย (ไม่ต้องติดตั้ง)';
           rowBtns.append(copyBtn, dlBtn);
-          actions.append(openAppBtn, rowBtns);
+          actions.append(openAppBtn, webBtn, rowBtns);
           card.append(header, list, actions);
           modal.appendChild(card);
           modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
@@ -2471,6 +2518,98 @@
 
       checkHashForPlaylist();
       window.addEventListener('hashchange', checkHashForPlaylist);
+    })();
+
+    // === RECOMMENDED PLAYLISTS (admin picks + most shared) ===
+    (function initRecommendedPlaylists() {
+      const covers = [
+        ['#3b0a57', '#ff4f8b', '🎤'], ['#0b1446', '#c86eff', '🎆'], ['#4a070b', '#c8942e', '🪷'],
+        ['#03263d', '#5ef2ff', '🌊'], ['#1d100a', '#e8572a', '💿'], ['#14041f', '#5ad8ff', '🪩'],
+        ['#010813', '#50ffaa', '🌌'], ['#7a2f0c', '#ffd166', '🌾'], ['#3a0b4f', '#ff9be6', '💜'],
+      ];
+      const en = () => (typeof currentSiteLang !== 'undefined' && currentSiteLang === 'en');
+      function card(p, i, offset = 0) {
+        const [c1, c2, emo] = covers[(i + offset) % covers.length];
+        const el = document.createElement('div');
+        el.className = 'group rounded-3xl overflow-hidden border border-white/10 bg-slate-900/80 hover:border-fuchsia-400/50 transition shadow-xl flex flex-col';
+        const cover = document.createElement('div');
+        cover.className = 'relative h-32 p-4 flex flex-col justify-end overflow-hidden';
+        cover.style.background = `radial-gradient(circle at 85% 20%, ${c2}aa, transparent 55%), linear-gradient(135deg, ${c1}, ${c2})`;
+        const big = document.createElement('div');
+        big.className = 'absolute -right-2 -top-3 text-7xl opacity-40 group-hover:scale-110 transition select-none';
+        big.textContent = emo;
+        const badge = document.createElement('div');
+        badge.className = 'absolute left-3 top-3 px-2 py-0.5 rounded-full text-[10px] font-extrabold ' + (p.featured ? 'bg-amber-400 text-slate-950' : 'bg-black/40 text-white border border-white/20');
+        badge.textContent = p.featured ? (en() ? '⭐ Our pick' : '⭐ แอดมินแนะนำ') : (en() ? '🌍 From members' : '🌍 จากสมาชิก');
+        const taken = Number(p.taken ?? p.opens ?? 0);
+        const title = document.createElement('div');
+        title.className = 'relative text-lg font-extrabold text-white leading-tight line-clamp-2 drop-shadow';
+        title.textContent = p.title || (en() ? 'Karaoke playlist' : 'เพลย์ลิสต์คาราโอเกะ');
+        const count = document.createElement('div');
+        count.className = 'relative text-[11px] font-bold text-white/80 mt-0.5';
+        count.textContent = (en() ? `${p.songs} songs` : `${p.songs} เพลง`) +
+          (taken > 0 ? (en() ? ` · 🔥 sung ${taken}×` : ` · 🔥 มีคนเอาไปร้อง ${taken.toLocaleString('th-TH')} ครั้ง`) : '');
+        cover.append(big, badge, title, count);
+        const body = document.createElement('div');
+        body.className = 'p-4 flex-1 flex flex-col gap-3';
+        const list = document.createElement('ol');
+        list.className = 'space-y-1 text-xs text-slate-300 flex-1';
+        (p.preview || []).slice(0, 4).forEach((name, k) => {
+          const li = document.createElement('li');
+          li.className = 'truncate';
+          const n = document.createElement('span');
+          n.className = 'text-fuchsia-300 font-bold mr-1.5';
+          n.textContent = k + 1 + '.';
+          li.append(n, document.createTextNode(String(name || '')));
+          list.appendChild(li);
+        });
+        if (p.songs > 4) {
+          const more = document.createElement('li');
+          more.className = 'text-slate-500';
+          more.textContent = en() ? `…and ${p.songs - 4} more` : `…และอีก ${p.songs - 4} เพลง`;
+          list.appendChild(more);
+        }
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-2 gap-2';
+        const sing = document.createElement('a');
+        sing.href = '/app-ios/?pl=' + encodeURIComponent(p.token);
+        sing.className = 'py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-pink-600 hover:brightness-110 text-white text-xs font-extrabold text-center';
+        sing.textContent = en() ? '▶ Sing on the web' : '▶ ร้องบนเว็บ';
+        // counted for its owner ("people took it N times")
+        sing.addEventListener('click', () => {
+          try {
+            fetch('https://telemetry.melodae.com/api/playlists/used', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: p.code }), keepalive: true }).catch(() => {});
+          } catch {}
+        });
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-extrabold cursor-pointer';
+        open.textContent = en() ? '📋 All songs / app' : '📋 ดูทั้งหมด / เปิดในแอป';
+        open.onclick = () => window.__showSharedPlaylist && window.__showSharedPlaylist(p.token);
+        row.append(sing, open);
+        body.append(list, row);
+        el.append(cover, body);
+        return el;
+      }
+      async function load() {
+        try {
+          const r = await fetch('https://telemetry.melodae.com/api/playlists/recommended');
+          const d = await r.json();
+          if (!d || !d.ok) return;
+          const fill = (id, items, offset) => {
+            const box = document.getElementById(id);
+            const wrap = document.getElementById(id + 'Wrap');
+            if (!box || !wrap || !items || !items.length) return false;
+            box.replaceChildren(...items.map((p, i) => card(p, i, offset)));
+            wrap.classList.remove('hidden');
+            return true;
+          };
+          const a = fill('plFeatured', d.featured, 0);
+          const b = fill('plPopular', d.popular, (d.featured || []).length);
+          if (a || b) document.getElementById('playlists').classList.remove('hidden');
+        } catch {}
+      }
+      load();
     })();
 
     // === VIP TOP HOT KTV CHART ENGINE ===
