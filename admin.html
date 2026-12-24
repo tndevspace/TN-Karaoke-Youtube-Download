@@ -1384,6 +1384,24 @@
               <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="promoCharGlow" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500" /> ขอบเรืองแสงตามสีธีม</label>
             </div>
 
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-extrabold text-white">📺 จอทีวีโชว์หน้าแอป</div>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-white cursor-pointer"><input id="promoTvOn" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500" /> แสดง</label>
+              </div>
+              <div class="grid grid-cols-3 gap-x-3 gap-y-2 text-[11px] text-slate-300">
+                <label>ขนาด <input id="promoTvSize" type="range" min="25" max="95" value="60" class="w-full accent-fuchsia-500" /></label>
+                <label>ซ้าย–ขวา <input id="promoTvX" type="range" min="0" max="100" value="60" class="w-full accent-fuchsia-500" /></label>
+                <label>ขึ้น–ลง <input id="promoTvY" type="range" min="0" max="100" value="30" class="w-full accent-fuchsia-500" /></label>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-white">
+                <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">🖼️ เปลี่ยนภาพในจอ<input id="promoTvFile" type="file" accept="image/*" class="hidden" /></label>
+                <button id="promoTvDefaultBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">⭐ ใช้ภาพนี้เป็นค่าเริ่มต้น</button>
+                <button id="promoTvReset" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold cursor-pointer">↩️ ภาพเริ่มต้น</button>
+              </div>
+              <p id="promoTvName" class="text-[10px] text-slate-500">ภาพหน้าจอแอปตอนใช้งาน · ใส่ภาพหน้าจอตอนกำลังเล่นเพลงแทนได้ (แนวนอน 16:9 ดีที่สุด)</p>
+            </div>
+
             <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
               <div class="text-sm font-extrabold text-white">✏️ ข้อความ <span class="text-[11px] font-normal text-slate-400">(เว้นว่าง = ไม่แสดง)</span></div>
               <div class="grid grid-cols-2 gap-2">
@@ -4985,13 +5003,14 @@
         ['💑 คู่รัก', 'A young Thai couple singing a duet with two microphones at home at night, smiling at each other, a big TV in the background, soft purple and pink lights, romantic cozy mood.'],
       ];
       const TEXT_IDS = { brand: 'promoBrand', h1: 'promoH1', h2: 'promoH2', pill1: 'promoPill1', pill2: 'promoPill2', badge: 'promoBadge', url: 'promoUrl', qrLabel: 'promoQrLabel' };
-      const RANGE_IDS = ['promoZoom', 'promoDark', 'promoPosX', 'promoPosY', 'promoShade', 'promoFont', 'promoCharSize', 'promoCharX'];
+      const RANGE_IDS = ['promoZoom', 'promoDark', 'promoPosX', 'promoPosY', 'promoShade', 'promoFont', 'promoCharSize', 'promoCharX', 'promoTvSize', 'promoTvX', 'promoTvY'];
       const STORE = 'tn_promo_v1';
       const DEFAULT_QR = './qr/tn-karaoke-qr.png';
 
       let theme = 'fuchsia';
       let scene = 0; // 0 = own picture or gradient, 1-10 = docs/scenes
       let bgImg = null, qrImg = null, logoImg = null, customQr = false;
+      let tvImg = null, tvDefaultImg = null, tvCustom = false, tvDirty = false, tvDefaultLoaded = false;
       let bgCustom = false, bgDirty = false; // own picture (file / paste / AI) that has to be stored with a saved design
 
       const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
@@ -4999,7 +5018,7 @@
 
       // ---- settings kept on this device ----
       function getState() {
-        const d = { size: $('promoSize').value, theme, scene, qr: $('promoShowQr').checked, logo: $('promoShowLogo').checked, t: {}, r: {}, cap: $('promoCaption').value, ai: $('promoAiPrompt').value, cg: charGroup, cglow: $('promoCharGlow').checked };
+        const d = { size: $('promoSize').value, theme, scene, qr: $('promoShowQr').checked, logo: $('promoShowLogo').checked, t: {}, r: {}, cap: $('promoCaption').value, ai: $('promoAiPrompt').value, cg: charGroup, cglow: $('promoCharGlow').checked, tv: $('promoTvOn').checked };
         for (const k in TEXT_IDS) d.t[k] = $(TEXT_IDS[k]).value;
         for (const id of RANGE_IDS) d.r[id] = $(id).value;
         return d;
@@ -5009,6 +5028,7 @@
       function restore() {
         let d = null;
         try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch {}
+        if (d && !('tv' in d)) d.tv = true; // settings from before the TV existed: show it
         applyState(d);
       }
       function applyState(d) {
@@ -5016,12 +5036,13 @@
         $('promoCaption').value = CAPTIONS.th;
         $('promoAiPrompt').value = AI_IDEAS[0][1];
         $('promoSize').value = 'sq'; theme = 'fuchsia'; scene = 0; charGroup = 'none';
-        $('promoShowQr').checked = true; $('promoShowLogo').checked = true; $('promoCharGlow').checked = true;
+        $('promoShowQr').checked = true; $('promoShowLogo').checked = true; $('promoCharGlow').checked = true; $('promoTvOn').checked = true;
         for (const id of RANGE_IDS) $(id).value = $(id).defaultValue;
         if (!d) return;
         if (typeof d.cap === 'string' && d.cap.trim()) $('promoCaption').value = d.cap;
         if (CHAR_GROUPS[d.cg]) charGroup = d.cg;
         $('promoCharGlow').checked = d.cglow !== false;
+        $('promoTvOn').checked = d.tv === true; // pictures saved before the TV existed stay without it
         if (typeof d.ai === 'string' && d.ai.trim()) $('promoAiPrompt').value = d.ai;
         if (SIZES[d.size]) $('promoSize').value = d.size;
         if (THEMES[d.theme]) theme = d.theme;
@@ -5154,6 +5175,34 @@
           const g2 = ctx.createLinearGradient(0, H * 0.72, 0, H);
           g2.addColorStop(0, 'rgba(0,0,0,0)'); g2.addColorStop(1, `rgba(0,0,0,${0.45 * shade})`);
           ctx.fillStyle = g2; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+        }
+
+        // wall TV showing the app
+        if ($('promoTvOn').checked && tvImg) {
+          const sw = W * num('promoTvSize') / 100, sh = sw * 9 / 16, bz = Math.max(6 * s, sw * 0.018);
+          const fw = sw + bz * 2, fh = sh + bz * 2;
+          const tx = (W - fw) * num('promoTvX') / 100;
+          const yBot = H - fh - pad * 0.3, yTop = Math.min(yBot, textBottom + 14 * s);
+          const ty = yTop + (yBot - yTop) * num('promoTvY') / 100;
+          // light from the screen on the wall
+          const lg = ctx.createRadialGradient(tx + fw / 2, ty + fh / 2, 0, tx + fw / 2, ty + fh / 2, fw * 0.85);
+          lg.addColorStop(0, th.glow + '55'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = lg; ctx.fillRect(tx - fw * 0.4, ty - fh * 0.6, fw * 1.8, fh * 2.2);
+          rr(tx, ty, fw, fh, bz * 1.3);
+          ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 30 * s; ctx.shadowOffsetY = 12 * s;
+          ctx.fillStyle = '#07070d'; ctx.fill(); noShadow();
+          ctx.lineWidth = Math.max(1, 2 * s); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
+          // screen: picture covers the 16:9 area
+          const ix = tx + bz, iy = ty + bz;
+          const k = Math.max(sw / tvImg.naturalWidth, sh / tvImg.naturalHeight);
+          const dw = tvImg.naturalWidth * k, dh = tvImg.naturalHeight * k;
+          ctx.save(); rr(ix, iy, sw, sh, bz * 0.4); ctx.clip();
+          ctx.drawImage(tvImg, ix + (sw - dw) / 2, iy + (sh - dh) / 2, dw, dh);
+          const gl = ctx.createLinearGradient(ix, iy, ix + sw * 0.6, iy + sh);
+          gl.addColorStop(0, 'rgba(255,255,255,0.14)'); gl.addColorStop(0.45, 'rgba(255,255,255,0.03)'); gl.addColorStop(0.46, 'rgba(255,255,255,0)');
+          ctx.fillStyle = gl; ctx.fillRect(ix, iy, sw, sh);
+          ctx.restore();
+          ctx.fillStyle = th.glow; ctx.beginPath(); ctx.arc(tx + fw / 2, ty + fh - bz / 2, Math.max(1.5, bz * 0.18), 0, Math.PI * 2); ctx.fill();
         }
 
         // badge
@@ -5473,13 +5522,13 @@
         $('promoSaveBtn').textContent = d ? '💾 บันทึกทับ' : '💾 บันทึก';
       }
       // own background → JPEG under ~950 KB so it can be read back through the GitHub contents API
-      function bgToBase64() {
+      function bgToBase64(img = bgImg) {
         let side = 1600, q = 0.85, out = '';
         for (let i = 0; i < 8; i++) {
-          const k = Math.min(1, side / Math.max(bgImg.naturalWidth, bgImg.naturalHeight));
+          const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
           const c = document.createElement('canvas');
-          c.width = Math.round(bgImg.naturalWidth * k); c.height = Math.round(bgImg.naturalHeight * k);
-          c.getContext('2d').drawImage(bgImg, 0, 0, c.width, c.height);
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
           out = c.toDataURL('image/jpeg', q).split(',')[1];
           if (out.length < 950000) break;
           if (q > 0.6) q -= 0.1; else side = Math.round(side * 0.8);
@@ -5499,19 +5548,22 @@
           const state = getState();
           state.name = name;
           state.bg = bgCustom && bgImg ? `${id}-bg.jpg` : null;
+          state.tvPic = tvCustom && tvImg ? `${id}-tv.jpg` : null;
           showToast('⏳ กำลังบันทึกรูป…');
           if (state.bg && (bgDirty || !old || !old.bg)) await ghPutFile(`promo/${state.bg}`, bgToBase64(), `admin: promo background ${id}`);
           if (!state.bg && old?.bg) await ghDeleteFile(`promo/${id}-bg.jpg`).catch(() => {});
+          if (state.tvPic && (tvDirty || !old || !old.tvPic)) await ghPutFile(`promo/${state.tvPic}`, bgToBase64(tvImg), `admin: promo TV picture ${id}`);
+          if (!state.tvPic && old?.tvPic) await ghDeleteFile(`promo/${id}-tv.jpg`).catch(() => {});
           await ghPutFile(`promo/${id}.json`, utf8ToBase64(JSON.stringify(state)), `admin: promo settings ${id}`, old ? undefined : null);
           await ghPutFile(`promo/${id}.jpg`, cv.toDataURL('image/jpeg', 0.9).split(',')[1], `admin: promo picture ${id}`, old ? undefined : null);
           const t = document.createElement('canvas'); const k = 360 / Math.max(cv.width, cv.height);
           t.width = Math.round(cv.width * k); t.height = Math.round(cv.height * k);
           t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
           thumbs[id] = t.toDataURL('image/jpeg', 0.8);
-          const entry = { id, name, w: cv.width, h: cv.height, size: state.size, bg: !!state.bg, updatedAt: Date.now() };
+          const entry = { id, name, w: cv.width, h: cv.height, size: state.size, bg: !!state.bg, tvPic: !!state.tvPic, updatedAt: Date.now() };
           designs = [entry, ...designs.filter((x) => x.id !== id)];
           await saveIndex();
-          currentId = id; bgDirty = false;
+          currentId = id; bgDirty = false; tvDirty = false;
           $('promoName').value = name;
           renderList(); showEditing();
           showToast('✅ บันทึกแล้ว · ลิงก์รูปจะใช้ได้ในประมาณ 1 นาที');
@@ -5539,6 +5591,12 @@
           } else {
             $('promoBgName').textContent = 'ไม่มีรูป · ใช้พื้นไล่สี';
           }
+          tvCustom = false; tvDirty = false; tvImg = tvDefaultImg;
+          if (state.tvPic) {
+            const tvf = await ghGet(`promo/${state.tvPic}`);
+            if (tvf?.content) { tvImg = await loadImg('data:image/jpeg;base64,' + tvf.content.replace(/\s/g, '')); tvCustom = true; }
+          }
+          showTvButtons();
           currentId = id;
           $('promoName').value = state.name || d.name;
           drawThemeButtons(); drawSceneButtons(); drawCharButtons();
@@ -5556,6 +5614,7 @@
         try {
           for (const p of [`promo/${id}.jpg`, `promo/${id}.json`]) await ghDeleteFile(p);
           if (d.bg) await ghDeleteFile(`promo/${id}-bg.jpg`).catch(() => {});
+          if (d.tvPic) await ghDeleteFile(`promo/${id}-tv.jpg`).catch(() => {});
           designs = designs.filter((x) => x.id !== id);
           await saveIndex();
           if (currentId === id) currentId = null;
@@ -5570,6 +5629,7 @@
         $('promoName').value = '';
         applyState(null);
         bgImg = null; bgCustom = false; bgDirty = false;
+        tvImg = tvDefaultImg; tvCustom = false; tvDirty = false; showTvButtons();
         $('promoBgName').textContent = 'ยังไม่ได้เลือกรูป';
         drawThemeButtons(); drawSceneButtons(); drawCharButtons();
         render(); save(); renderList(); showEditing();
@@ -5583,6 +5643,42 @@
           const u = `https://karaoke.melodae.com/promo/${encodeURIComponent(lk.dataset.promoLink)}.jpg`;
           navigator.clipboard.writeText(u).then(() => showToast('✅ คัดลอกลิงก์รูปแล้ว'), () => window.prompt('คัดลอกลิงก์นี้', u));
         }
+      });
+      function showTvButtons() {
+        $('promoTvDefaultBtn').classList.toggle('hidden', !tvCustom);
+        $('promoTvReset').classList.toggle('hidden', !tvCustom);
+      }
+      async function loadTvDefault() {
+        if (tvDefaultLoaded) return;
+        tvDefaultLoaded = true;
+        try {
+          const f = await ghGet('promo/tv-default.jpg');
+          if (f?.content) {
+            const img = await loadImg('data:image/jpeg;base64,' + f.content.replace(/\s/g, ''));
+            const wasDefault = !tvCustom;
+            tvDefaultImg = img;
+            if (wasDefault) { tvImg = img; schedule(); }
+          }
+        } catch {}
+      }
+      $('promoTvFile').addEventListener('change', async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (!f) return;
+        try {
+          tvImg = await loadImg(URL.createObjectURL(f)); tvCustom = true; tvDirty = true;
+          $('promoTvOn').checked = true; showTvButtons(); schedule();
+        } catch { showToast('❌ เปิดรูปนี้ไม่ได้', true); }
+      });
+      $('promoTvReset').addEventListener('click', () => { tvImg = tvDefaultImg; tvCustom = false; tvDirty = true; showTvButtons(); schedule(); });
+      $('promoTvDefaultBtn').addEventListener('click', async () => {
+        if (!tvImg) return;
+        const btn = $('promoTvDefaultBtn'); btn.disabled = true;
+        try {
+          await ghPutFile('promo/tv-default.jpg', bgToBase64(tvImg), 'admin: default TV picture for promo images');
+          tvDefaultImg = tvImg;
+          showToast('✅ ตั้งเป็นภาพจอเริ่มต้นแล้ว รูปใหม่จะใช้ภาพนี้');
+        } catch (err) { showToast('❌ ' + err.message, true); }
+        finally { btn.disabled = false; }
       });
       $('promoSaveBtn').addEventListener('click', () => saveDesign(false));
       $('promoSaveAsBtn').addEventListener('click', () => saveDesign(true));
@@ -5598,11 +5694,12 @@
       Promise.all([
         loadImg(DEFAULT_QR).then((i) => { if (!customQr) qrImg = i; }).catch(() => {}),
         loadImg('./logo.png').then((i) => { logoImg = i; }).catch(() => {}),
+        loadImg('./scenes/app-screen.jpg').then((i) => { if (!tvDefaultImg) tvDefaultImg = i; if (!tvImg) tvImg = tvDefaultImg; }).catch(() => {}),
         scene ? useScene(scene) : null,
         document.fonts ? Promise.all(['600', '700', '800'].map((w) => document.fonts.load(`${w} 40px "Noto Sans Thai"`, 'กขค ABC'))).catch(() => {}) : null,
       ]).then(render);
       document.fonts?.ready.then(render);
-      document.querySelector('[data-tab="promo"]')?.addEventListener('click', () => { setTimeout(render, 0); if (!listLoaded) loadList(); });
+      document.querySelector('[data-tab="promo"]')?.addEventListener('click', () => { setTimeout(render, 0); if (!listLoaded) loadList(); loadTvDefault(); });
       showEditing();
     })();
   </script>
