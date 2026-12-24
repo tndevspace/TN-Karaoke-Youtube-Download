@@ -1319,9 +1319,11 @@
                   </select>
                 </label>
                 <div class="text-xs font-bold text-slate-300">ข้อความสำเร็จรูป
-                  <div class="flex gap-2 mt-1">
-                    <button type="button" data-promo-preset="th" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">🇹🇭 ไทย</button>
-                    <button type="button" data-promo-preset="en" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">🇬🇧 English</button>
+                  <div class="grid grid-cols-2 gap-1.5 mt-1">
+                    <button type="button" data-promo-preset="th" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">🇹🇭 แอป</button>
+                    <button type="button" data-promo-preset="en" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">🇬🇧 App</button>
+                    <button type="button" data-promo-preset="thc" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">🇹🇭 ชุมชน</button>
+                    <button type="button" data-promo-preset="enc" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">🇬🇧 Community</button>
                   </div>
                 </div>
               </div>
@@ -1341,6 +1343,13 @@
                 <span id="promoBgName" class="text-[11px] text-slate-400">ยังไม่ได้เลือกรูป</span>
                 <input id="promoFile" type="file" accept="image/*" class="hidden" />
               </label>
+              <div class="p-3 rounded-xl bg-fuchsia-500/[0.07] border border-fuchsia-500/30 space-y-2">
+                <div class="text-xs font-extrabold text-fuchsia-200">✨ ให้ AI วาดรูปพื้นหลัง (มีคนได้ · ฟรีวันละหลายสิบรูป)</div>
+                <div id="promoAiIdeas" class="flex flex-wrap gap-1.5"></div>
+                <textarea id="promoAiPrompt" rows="3" class="input !text-xs" placeholder="อธิบายรูปที่อยากได้ (ภาษาอังกฤษได้ผลดีที่สุด) หรือกดหัวข้อด้านบน"></textarea>
+                <button id="promoAiBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 disabled:opacity-50 text-sm font-extrabold text-white cursor-pointer">✨ สร้างรูปด้วย AI</button>
+                <p class="text-[10px] text-slate-500 leading-relaxed">รอประมาณ 5–20 วินาที · ได้รูปสี่เหลี่ยม 1024×1024 ถ้าทำรูปแนวตั้งหรือแนวนอน ใช้แถบซูมและเลื่อนตำแหน่งช่วย · ไม่ถูกใจก็กดสร้างใหม่ได้ ได้รูปไม่ซ้ำกันทุกครั้ง</p>
+              </div>
               <div>
                 <div class="text-[11px] text-slate-400 mb-1">หรือใช้ฉากที่มีอยู่</div>
                 <div id="promoScenes" class="grid grid-cols-6 gap-1.5"></div>
@@ -1353,6 +1362,16 @@
                 <label>เงาดำด้านบน (ให้อ่านหัวข้อง่าย) <input id="promoShade" type="range" min="0" max="100" value="85" class="w-full accent-fuchsia-500" /></label>
                 <label>ขนาดตัวอักษร <input id="promoFont" type="range" min="70" max="130" value="100" class="w-full accent-fuchsia-500" /></label>
               </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+              <div class="text-sm font-extrabold text-white">🧑‍🤝‍🧑 ตัวละครการ์ตูน <span class="text-[11px] font-normal text-slate-400">(วาดในเครื่อง ไม่ต้องใช้ AI)</span></div>
+              <div id="promoCharGroups" class="flex flex-wrap gap-1.5"></div>
+              <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] text-slate-300">
+                <label>ขนาดตัวละคร <input id="promoCharSize" type="range" min="50" max="150" value="100" class="w-full accent-fuchsia-500" /></label>
+                <label>ตำแหน่งซ้าย–ขวา <input id="promoCharX" type="range" min="0" max="100" value="30" class="w-full accent-fuchsia-500" /></label>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="promoCharGlow" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500" /> ขอบเรืองแสงตามสีธีม</label>
             </div>
 
             <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
@@ -1376,6 +1395,18 @@
                 <button id="promoQrReset" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer">↩️ QR เดิม</button>
               </div>
               <p class="text-[10px] text-slate-500">QR เริ่มต้นพาไปที่ karaoke.melodae.com</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-sm font-extrabold text-white">📝 ข้อความโพสต์คู่กับรูป</div>
+                <div class="flex gap-1.5">
+                  <button type="button" data-promo-caption="th" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white cursor-pointer">🇹🇭 ไทย</button>
+                  <button type="button" data-promo-caption="en" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white cursor-pointer">🇬🇧 English</button>
+                </div>
+              </div>
+              <textarea id="promoCaption" rows="9" class="input !text-xs leading-relaxed"></textarea>
+              <button id="promoCaptionCopy" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-white cursor-pointer">📋 คัดลอกข้อความโพสต์</button>
             </div>
           </div>
 
@@ -4746,9 +4777,197 @@
       const PRESETS = {
         th: { brand: 'TN Karaoke KTV', h1: 'คาราโอเกะจอใหญ่', h2: 'สนุกได้ทั้งแก๊ง!', pill1: 'ใช้ได้ทั้ง Windows • macOS • Android • iOS', pill2: '📱 สแกน QR ขอเพลงจากมือถือได้เลย!', badge: 'ฟรี 100%', url: 'karaoke.melodae.com', qrLabel: 'สแกนเพื่อดาวน์โหลด' },
         en: { brand: 'TN Karaoke KTV', h1: 'Big-Screen Karaoke', h2: 'Fun for the Whole Crew!', pill1: 'Supports Windows • macOS • Android • iOS', pill2: '📱 Request Songs via QR Code on Your Phone!', badge: '100% FREE', url: 'karaoke.melodae.com', qrLabel: 'SCAN TO DOWNLOAD' },
+        thc: { brand: 'TN Karaoke KTV', h1: 'ชุมชนคนรักคาราโอเกะ', h2: 'อย่างเป็นทางการ', pill1: '🎶 แชร์เพลงฮิต & เพลย์ลิสต์มันส์ๆ', pill2: '🎙️ คุยเรื่องไมค์ ลำโพง มิกเซอร์ ตั้งค่าเสียง', badge: 'ฟรี 100%', url: 'karaoke.melodae.com', qrLabel: 'สแกนเลย' },
+        enc: { brand: 'TN Karaoke KTV', h1: 'Official User', h2: 'Community', pill1: '🎶 Share Hit Songs & Karaoke Playlists', pill2: '🎙️ Mics, Speakers, Mixers & Sound Tips', badge: '100% FREE', url: 'karaoke.melodae.com', qrLabel: 'SCAN TO JOIN' },
       };
+      const CAPTIONS = {
+        th: `🎤 ชุมชนผู้ใช้งาน TN Karaoke KTV อย่างเป็นทางการ (ฟรี 100%)
+💻📱 รองรับครบทุกแพลตฟอร์ม: Windows • macOS • Android • iOS
+✨ แจ้งข่าวอัปเดตเวอร์ชันใหม่ล่าสุดก่อนใคร
+🎶 แชร์ลิสต์เพลงฮิตและเพลย์ลิสต์คาราโอเกะมันส์ๆ
+🎙️ พูดคุยแนะนำไมค์ ลำโพง มิกเซอร์ และวิธีตั้งค่าเสียงให้เพราะระดับห้อง VIP
+🌐 เว็บไซต์หลัก: https://karaoke.melodae.com
+#คาราโอเกะ #ร้องเพลง #TNKaraoke #คาราโอเกะฟรี #โปรแกรมคาราโอเกะ #เพลงฮิต #พูลวิลล่า #ปาร์ตี้ #ไมค์ลอย #karaoke`,
+        en: `🎤 Official TN Karaoke KTV User Community (100% Free)
+💻📱 Available on all platforms: Windows • macOS • Android • iOS
+✨ Be the first to get the latest version updates
+🎶 Share hit song lists and fun karaoke playlists
+🎙️ Discuss and recommend mics, speakers, mixers, and audio settings for VIP lounge-quality sound
+🌐 Official Website: https://karaoke.melodae.com
+#Karaoke #Singing #TNKaraoke #FreeKaraoke #KaraokeApp #HitSongs #PoolVilla #Party #WirelessMic #HomeKaraoke`,
+      };
+      // ---- cartoon people (flat style, drawn here; no pictures loaded) ----
+      // Flat cartoon karaoke people drawn on a 2D canvas. drawPerson(ctx, cx, footY, height, o)
+      function drawPerson(ctx, cx, footY, H, o) {
+        const r = H * 0.125;                 // head radius
+        const top = footY - H;
+        const hy = top + r * 1.05;           // head centre
+        const shY = hy + r * 1.55;           // shoulder line
+        const hipY = footY - H * 0.36;
+        const shW = r * 1.25;                // half shoulder width
+        const hipW = r * 1.0;
+        const armW = r * 0.46, legW = r * 0.62;
+        const f = o.flip ? -1 : 1;
+        const ln = (x1, y1, x2, y2, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+        const circ = (x, y, rad, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); };
+        const ell = (x, y, rx, ry, c, rot = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.fill(); };
+        const shade = (c, k) => { const n = parseInt(c.slice(1), 16); const ch = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`; };
+
+        // ground shadow
+        ell(cx, footY + r * 0.08, r * 1.5, r * 0.22, 'rgba(0,0,0,0.35)');
+
+        // arm angles (radians from straight down, positive = outward) per pose: [upper, fore] for the side nearer the viewer's right (+f) and left
+        const P = {
+          sing:  { R: [-2.35, -2.9], L: [0.35, 0.15], mic: 'R' },     // right hand brings mic to mouth
+          sing2: { R: [-2.35, -2.9], L: [2.5, 2.9], mic: 'R' },       // other arm raised
+          cheer: { R: [2.6, 2.95], L: [2.6, 2.95] },
+          clap:  { R: [-0.7, -2.2], L: [-0.7, -2.2] },
+          wave:  { R: [2.4, 2.9], L: [0.3, 0.2] },
+          hold:  { R: [0.25, -0.6], L: [0.3, 0.1] },                    // holding a drink
+        }[o.pose || 'sing'];
+
+        const arm = (side, behind) => {
+          const s = side === 'R' ? f : -f;
+          const [a1, a2] = P[side];
+          const sx = cx + s * shW * 0.92, sy = shY + r * 0.15;
+          const L1 = H * 0.17, L2 = H * 0.16;
+          const ex = sx + s * Math.sin(a1) * L1, ey = sy + Math.cos(a1) * L1;
+          let hx = ex + s * Math.sin(a2) * L2, hy2 = ey + Math.cos(a2) * L2;
+          if (P.mic === side) { hx = cx + s * r * 0.55; hy2 = hy + r * 1.15; }           // hand right under the mouth
+          if (o.pose === 'clap') { hx = cx + s * r * 0.12; hy2 = shY + r * 0.75; }
+          const sleeve = o.shirt;
+          ln(sx, sy, ex, ey, armW * 1.12, sleeve);
+          ln(ex, ey, hx, hy2, armW, o.skin);
+          ln(sx, sy, sx + (ex - sx) * 0.55, sy + (ey - sy) * 0.55, armW * 1.25, sleeve);
+          circ(hx, hy2, armW * 0.62, o.skin);
+          if (P.mic === side) {
+            ctx.save(); ctx.translate(hx, hy2); ctx.rotate(s * -0.35);
+            ctx.fillStyle = '#1f2937'; ctx.beginPath(); ctx.roundRect(-r * 0.13, -r * 0.2, r * 0.26, r * 0.95, r * 0.1); ctx.fill();
+            circ(0, -r * 0.32, r * 0.24, '#9ca3af'); circ(-r * 0.07, -r * 0.39, r * 0.08, '#e5e7eb');
+            ctx.restore();
+            circ(hx, hy2 + r * 0.05, armW * 0.62, o.skin);
+          }
+          if (o.pose === 'hold' && side === 'R') {
+            ctx.fillStyle = 'rgba(253,230,138,0.9)'; ctx.beginPath(); ctx.roundRect(hx - r * 0.22, hy2 - r * 0.55, r * 0.44, r * 0.6, r * 0.06); ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(hx - r * 0.22, hy2 - r * 0.55, r * 0.44, r * 0.1);
+            circ(hx, hy2, armW * 0.62, o.skin);
+          }
+        };
+
+        // long hair behind
+        if (o.hairStyle === 'long') {
+          ctx.fillStyle = o.hair; ctx.beginPath();
+          ctx.moveTo(cx - r * 1.08, hy - r * 0.1);
+          ctx.quadraticCurveTo(cx - r * 1.3, shY + r * 0.9, cx - r * 0.9, shY + r * 1.1);
+          ctx.lineTo(cx + r * 0.9, shY + r * 1.1);
+          ctx.quadraticCurveTo(cx + r * 1.3, shY + r * 0.9, cx + r * 1.08, hy - r * 0.1);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // legs
+        const legC = o.pants;
+        if (o.skirt) {
+          ln(cx - hipW * 0.45, hipY + r * 0.4, cx - hipW * 0.5, footY - r * 0.2, legW * 0.8, o.skin);
+          ln(cx + hipW * 0.45, hipY + r * 0.4, cx + hipW * 0.5, footY - r * 0.2, legW * 0.8, o.skin);
+        } else {
+          ln(cx - hipW * 0.45, hipY, cx - hipW * 0.55, footY - r * 0.25, legW, legC);
+          ln(cx + hipW * 0.45, hipY, cx + hipW * 0.55, footY - r * 0.25, legW, legC);
+        }
+        // shoes
+        ell(cx - hipW * 0.6 - r * 0.1, footY - r * 0.12, r * 0.42, r * 0.2, o.shoes || '#f8fafc');
+        ell(cx + hipW * 0.6 + r * 0.1, footY - r * 0.12, r * 0.42, r * 0.2, o.shoes || '#f8fafc');
+
+        // arms that go behind the body (lowered ones) first
+        arm('L'); 
+
+        // torso
+        ctx.fillStyle = o.shirt; ctx.beginPath();
+        ctx.moveTo(cx - shW, shY + r * 0.25);
+        ctx.quadraticCurveTo(cx - shW, shY - r * 0.05, cx - shW + r * 0.4, shY - r * 0.05);
+        ctx.lineTo(cx + shW - r * 0.4, shY - r * 0.05);
+        ctx.quadraticCurveTo(cx + shW, shY - r * 0.05, cx + shW, shY + r * 0.25);
+        ctx.lineTo(cx + hipW * 1.05, hipY + r * 0.15);
+        ctx.lineTo(cx - hipW * 1.05, hipY + r * 0.15);
+        ctx.closePath(); ctx.fill();
+        if (o.skirt) {
+          ctx.fillStyle = o.pants; ctx.beginPath();
+          ctx.moveTo(cx - hipW * 1.05, hipY); ctx.lineTo(cx + hipW * 1.05, hipY);
+          ctx.lineTo(cx + hipW * 1.45, hipY + r * 1.0); ctx.lineTo(cx - hipW * 1.45, hipY + r * 1.0); ctx.closePath(); ctx.fill();
+        }
+        // shirt detail
+        if (o.print) { circ(cx, shY + (hipY - shY) * 0.45, r * 0.32, o.print); }
+        // neck
+        ctx.fillStyle = shade(o.skin, 0.88); ctx.fillRect(cx - r * 0.22, hy + r * 0.8, r * 0.44, r * 0.5);
+
+        // head
+        circ(cx, hy, r, o.skin);
+        circ(cx - r * 0.98, hy + r * 0.1, r * 0.2, o.skin); circ(cx + r * 0.98, hy + r * 0.1, r * 0.2, o.skin);
+        // hair on top
+        ctx.fillStyle = o.hair;
+        if (o.hairStyle !== 'bald') {
+          ctx.beginPath(); ctx.arc(cx, hy - r * 0.05, r * 1.06, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx + f * r * 0.25, hy - r * 0.42, r * 0.85, r * 0.42, f * 0.25, 0, Math.PI * 2); ctx.fill();
+          if (o.hairStyle === 'long') { ctx.beginPath(); ctx.ellipse(cx - f * r * 0.55, hy - r * 0.3, r * 0.6, r * 0.45, -f * 0.5, 0, Math.PI * 2); ctx.fill(); }
+          if (o.hairStyle === 'bun') circ(cx, hy - r * 1.12, r * 0.42, o.hair);
+          if (o.hairStyle === 'spiky') for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(cx + i * r * 0.4 - r * 0.25, hy - r * 0.75); ctx.lineTo(cx + i * r * 0.42, hy - r * 1.35); ctx.lineTo(cx + i * r * 0.4 + r * 0.25, hy - r * 0.75); ctx.fill(); }
+        } else {
+          ctx.beginPath(); ctx.arc(cx, hy, r * 1.02, Math.PI * 0.85, Math.PI * 1.15); ctx.lineTo(cx - r * 0.7, hy); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, hy, r * 1.02, Math.PI * 1.85, Math.PI * 2.15); ctx.lineTo(cx + r * 0.7, hy); ctx.fill();
+        }
+        // face
+        const ey = hy + r * 0.12, ex = r * 0.38;
+        ctx.strokeStyle = '#1f1720'; ctx.lineWidth = r * 0.11; ctx.lineCap = 'round';
+        if (o.eyes === 'closed' || o.pose === 'sing' || o.pose === 'sing2') {
+          for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(cx + s * ex, ey + r * 0.04, r * 0.14, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+        } else {
+          for (const s of [-1, 1]) { circ(cx + s * ex, ey, r * 0.11, '#1f1720'); circ(cx + s * ex + r * 0.04, ey - r * 0.04, r * 0.035, '#fff'); }
+        }
+        if (o.glasses) { ctx.lineWidth = r * 0.07; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(cx + s * ex, ey, r * 0.24, 0, Math.PI * 2); ctx.stroke(); } ln(cx - ex + r * 0.24, ey, cx + ex - r * 0.24, ey, r * 0.07, '#1f1720'); }
+        // cheeks
+        ell(cx - r * 0.62, hy + r * 0.45, r * 0.17, r * 0.1, 'rgba(244,114,182,0.55)');
+        ell(cx + r * 0.62, hy + r * 0.45, r * 0.17, r * 0.1, 'rgba(244,114,182,0.55)');
+        // mouth
+        if (o.pose === 'sing' || o.pose === 'sing2' || o.pose === 'cheer') {
+          ell(cx, hy + r * 0.55, r * 0.2, r * 0.24, '#7f1d1d'); ell(cx, hy + r * 0.66, r * 0.12, r * 0.08, '#f87171');
+        } else {
+          ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.arc(cx, hy + r * 0.42, r * 0.26, 0.1 * Math.PI, 0.9 * Math.PI); ctx.closePath(); ctx.fill();
+        }
+
+        // front arm last
+        arm('R');
+      }
+      const SKIN = ['#f5d0b0', '#e8b48a', '#c98d62', '#a86f48'];
+      const PEOPLE = {
+        singerM: { skin: SKIN[1], hair: '#1c1917', hairStyle: 'short', shirt: '#f1f5f9', pants: '#1e3a8a', pose: 'sing', print: '#c026d3' },
+        singerF: { skin: SKIN[0], hair: '#3b2416', hairStyle: 'long', shirt: '#ec4899', pants: '#334155', pose: 'sing', flip: true },
+        cheerM: { skin: SKIN[2], hair: '#111827', hairStyle: 'spiky', shirt: '#22d3ee', pants: '#0f172a', pose: 'cheer' },
+        clapF: { skin: SKIN[1], hair: '#111827', hairStyle: 'bun', shirt: '#facc15', pants: '#7c3aed', pose: 'clap', skirt: true },
+        drinkM: { skin: SKIN[0], hair: '#292524', hairStyle: 'short', shirt: '#4f46e5', pants: '#475569', pose: 'hold', glasses: true },
+        waveF: { skin: SKIN[2], hair: '#1c1917', hairStyle: 'long', shirt: '#10b981', pants: '#1e293b', pose: 'wave' },
+        grandpa: { skin: SKIN[1], hair: '#d1d5db', hairStyle: 'bald', shirt: '#f97316', pants: '#57534e', pose: 'clap', glasses: true },
+        kid: { skin: SKIN[0], hair: '#1c1917', hairStyle: 'bun', shirt: '#a855f7', pants: '#0ea5e9', pose: 'sing2', skirt: true },
+      };
+
+      const CHAR_GROUPS = {
+        none: { name: 'ไม่ใส่', list: [] },
+        gang: { name: '🎉 แก๊งเพื่อน', list: ['cheerM', 'singerF', 'singerM', 'clapF'] },
+        duet: { name: '🎤 คู่ดูเอ็ต', list: ['singerM', 'singerF'] },
+        family: { name: '👨‍👩‍👧 ครอบครัว', list: ['drinkM', 'singerF', 'kid', 'grandpa'] },
+        solo: { name: '🙋 ร้องเดี่ยว', list: ['singerF'] },
+        party: { name: '🥳 ปาร์ตี้ใหญ่', list: ['waveF', 'clapF', 'singerM', 'singerF', 'cheerM', 'drinkM'] },
+      };
+      let charGroup = 'none';
+      const AI_TAIL = ' Photorealistic, natural happy faces, cinematic warm lighting, high detail. The upper third of the picture is dark and plain with nothing in it. No text, no letters, no words, no logos, no watermark.';
+      const AI_IDEAS = [
+        ['🏠 ปาร์ตี้ที่บ้าน', 'A group of Thai friends having a karaoke party in a modern living room at night. Two people sing into microphones in front of a big wall-mounted TV, the others laugh and clap on a sofa, snacks and drinks on the table, purple and pink party lights, a disco ball.'],
+        ['🏝️ พูลวิลล่า', 'Thai friends having a karaoke party at a pool villa at night. People singing into wireless microphones by the pool, a big TV on the terrace, string lights, palm trees, glowing pool water, purple and pink lights.'],
+        ['👨‍👩‍👧 ครอบครัว', 'A happy Thai family singing karaoke together in the living room in the evening: grandparents, parents and kids, a child holding a microphone, a big TV on the wall, warm cozy lights with soft purple accents.'],
+        ['🎤 ห้อง KTV', 'Young Thai friends singing in a luxury private KTV room. Neon purple and pink lights, a large screen, velvet sofas, people cheering and holding microphones, a party atmosphere.'],
+        ['🏢 เพื่อนออฟฟิศ', 'Thai office coworkers celebrating with karaoke after work in a stylish lounge. Someone sings with a microphone, others cheer and raise glasses, a big screen, colorful party lights.'],
+        ['💑 คู่รัก', 'A young Thai couple singing a duet with two microphones at home at night, smiling at each other, a big TV in the background, soft purple and pink lights, romantic cozy mood.'],
+      ];
       const TEXT_IDS = { brand: 'promoBrand', h1: 'promoH1', h2: 'promoH2', pill1: 'promoPill1', pill2: 'promoPill2', badge: 'promoBadge', url: 'promoUrl', qrLabel: 'promoQrLabel' };
-      const RANGE_IDS = ['promoZoom', 'promoDark', 'promoPosX', 'promoPosY', 'promoShade', 'promoFont'];
+      const RANGE_IDS = ['promoZoom', 'promoDark', 'promoPosX', 'promoPosY', 'promoShade', 'promoFont', 'promoCharSize', 'promoCharX'];
       const STORE = 'tn_promo_v1';
       const DEFAULT_QR = './qr/tn-karaoke-qr.png';
 
@@ -4761,7 +4980,7 @@
 
       // ---- settings kept on this device ----
       function save() {
-        const d = { size: $('promoSize').value, theme, scene, qr: $('promoShowQr').checked, logo: $('promoShowLogo').checked, t: {}, r: {} };
+        const d = { size: $('promoSize').value, theme, scene, qr: $('promoShowQr').checked, logo: $('promoShowLogo').checked, t: {}, r: {}, cap: $('promoCaption').value, ai: $('promoAiPrompt').value, cg: charGroup, cglow: $('promoCharGlow').checked };
         for (const k in TEXT_IDS) d.t[k] = $(TEXT_IDS[k]).value;
         for (const id of RANGE_IDS) d.r[id] = $(id).value;
         try { localStorage.setItem(STORE, JSON.stringify(d)); } catch {}
@@ -4771,7 +4990,13 @@
         let d = null;
         try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch {}
         applyPreset(PRESETS.th);
+        $('promoCaption').value = CAPTIONS.th;
+        $('promoAiPrompt').value = AI_IDEAS[0][1];
         if (!d) return;
+        if (typeof d.cap === 'string' && d.cap.trim()) $('promoCaption').value = d.cap;
+        if (CHAR_GROUPS[d.cg]) charGroup = d.cg;
+        $('promoCharGlow').checked = d.cglow !== false;
+        if (typeof d.ai === 'string' && d.ai.trim()) $('promoAiPrompt').value = d.ai;
         if (SIZES[d.size]) $('promoSize').value = d.size;
         if (THEMES[d.theme]) theme = d.theme;
         if (d.scene >= 1 && d.scene <= 10) scene = d.scene;
@@ -4962,6 +5187,7 @@
         }
 
         // link pill (bottom centre, moved left of the QR box when they would touch)
+        let link = null;
         if (t.url) {
           let px = 60 * s * fs;
           const right = qrBox ? qrBox.x - 26 * s : W - pad;
@@ -4971,9 +5197,36 @@
           if (w > room) { px = px * room / w; setFont(700, px); w = ctx.measureText(t.url).width + px * 1.7; }
           let cx = W / 2;
           if (cx + w / 2 > right) cx = right - w / 2;
-          const h = px * 1.85;
-          pill(t.url, cx, H - pad - h - (qrBox ? 14 * s : 0), px, room, s, th, true);
+          const lh = px * 1.85;
+          link = { px, cx, room, y: H - pad - lh - (qrBox ? 14 * s : 0), h: lh };
         }
+
+        // cartoon people: stand on the link pill, between the text and the bottom, left of the QR box
+        const group = CHAR_GROUPS[charGroup]?.list || [];
+        if (group.length) {
+          const footY = link ? link.y + link.h * 0.3 : H - pad * 0.3;
+          const want = Math.min(W, H) * 0.46 * num('promoCharSize') / 100;
+          const left = pad * 0.3, right = qrBox ? qrBox.x - 6 * s : W - pad * 0.3;
+          const fitW = (right - left) / (0.42 * (group.length - 1) + 0.55); // whole group fits beside the QR box
+          const ph = Math.min(fitW, Math.max(Math.min(W, H) * 0.2, Math.min(want, footY - textBottom - 12 * s)));
+          const step = ph * 0.42;
+          const gw = step * (group.length - 1) + ph * 0.55;
+          const lo = left + gw / 2, hi = Math.max(lo, right - gw / 2);
+          const gcx = lo + (hi - lo) * num('promoCharX') / 100;
+          const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+          const octx = oc.getContext('2d');
+          const mid = (group.length - 1) / 2;
+          group.map((k, i) => ({ k, i, d: Math.abs(i - mid) }))
+            .sort((a, b) => b.d - a.d)
+            .forEach(({ k, i }) => {
+              const hh = ph * (k === 'kid' ? 0.66 : k === 'grandpa' ? 0.94 : 1) * (1 - Math.abs(i - mid) * 0.03);
+              drawPerson(octx, gcx + (i - mid) * step, footY, hh, PEOPLE[k]);
+            });
+          if ($('promoCharGlow').checked) { ctx.shadowColor = th.glow; ctx.shadowBlur = 22 * s; }
+          ctx.drawImage(oc, 0, 0);
+          noShadow();
+        }
+        if (link) pill(t.url, link.cx, link.y, link.px, link.room, s, th, true);
 
         $('promoInfo').textContent = `${W} × ${H} px` + (bgImg ? '' : ' · ยังไม่มีรูปพื้นหลัง ใช้พื้นไล่สีแทน');
       }
@@ -4985,6 +5238,10 @@
       function drawThemeButtons() {
         $('promoThemes').innerHTML = Object.entries(THEMES).map(([k, v]) =>
           `<button type="button" data-promo-theme="${k}" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${k === theme ? 'bg-slate-700 text-white ring-2 ring-white/70' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}"><span class="w-3.5 h-3.5 rounded-full" style="background:${v.glow};box-shadow:0 0 8px ${v.glow}"></span>${v.name}</button>`).join('');
+      }
+      function drawCharButtons() {
+        $('promoCharGroups').innerHTML = Object.entries(CHAR_GROUPS).map(([k, v]) =>
+          `<button type="button" data-promo-chars="${k}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${k === charGroup ? 'bg-fuchsia-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${v.name}</button>`).join('');
       }
       function drawSceneButtons() {
         let h = `<button type="button" data-promo-scene="0" class="aspect-video rounded-lg text-[10px] font-bold text-white cursor-pointer bg-gradient-to-br from-indigo-950 via-fuchsia-950 to-slate-950 ${scene === 0 && !bgImg ? 'ring-2 ring-fuchsia-400' : ''}" title="ไม่ใช้รูป ใช้พื้นไล่สี">🎨</button>`;
@@ -5018,7 +5275,46 @@
         const sb = e.target.closest('[data-promo-scene]');
         if (sb) { useScene(Number(sb.dataset.promoScene)); return; }
         const pb = e.target.closest('[data-promo-preset]');
-        if (pb) { applyPreset(PRESETS[pb.dataset.promoPreset]); schedule(); }
+        if (pb) { applyPreset(PRESETS[pb.dataset.promoPreset]); schedule(); return; }
+        const gb = e.target.closest('[data-promo-chars]');
+        if (gb) { charGroup = gb.dataset.promoChars; drawCharButtons(); schedule(); return; }
+        const cb = e.target.closest('[data-promo-caption]');
+        if (cb) { $('promoCaption').value = CAPTIONS[cb.dataset.promoCaption]; save(); return; }
+        const ib = e.target.closest('[data-promo-idea]');
+        if (ib) { $('promoAiPrompt').value = AI_IDEAS[Number(ib.dataset.promoIdea)][1]; save(); }
+      });
+      $('promoAiIdeas').innerHTML = AI_IDEAS.map(([label], i) =>
+        `<button type="button" data-promo-idea="${i}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">${label}</button>`).join('');
+      $('promoCaptionCopy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText($('promoCaption').value); showToast('✅ คัดลอกข้อความโพสต์แล้ว'); }
+        catch { $('promoCaption').select(); showToast('กด Ctrl+C เพื่อคัดลอก', true); }
+      });
+      $('promoAiBtn').addEventListener('click', async () => {
+        const btn = $('promoAiBtn');
+        const text = $('promoAiPrompt').value.trim();
+        if (text.length < 5) return showToast('❌ กรุณาพิมพ์คำอธิบายรูป หรือกดหัวข้อด้านบน', true);
+        btn.disabled = true;
+        const started = Date.now();
+        const tick = setInterval(() => { btn.textContent = `⏳ AI กำลังวาดรูป… ${Math.round((Date.now() - started) / 1000)} วิ`; }, 500);
+        try {
+          const res = await adminFetch(`${ADMIN_API}/api/admin/promo/ai-image`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: text + AI_TAIL }),
+          });
+          const j = await res.json().catch(() => ({}));
+          if (res.status === 404) throw new Error('ปุ่ม AI ยังใช้ไม่ได้ ต้องอัปเดตเซิร์ฟเวอร์ (worker) ก่อน');
+          if (!res.ok || !j.ok || !j.image) throw new Error(j.error || `เซิร์ฟเวอร์ตอบ HTTP ${res.status}`);
+          bgImg = await loadImg(j.image);
+          scene = 0;
+          $('promoBgName').textContent = `รูปจาก AI · ${bgImg.naturalWidth}×${bgImg.naturalHeight}`;
+          drawSceneButtons(); schedule();
+          showToast('✅ AI วาดรูปเสร็จแล้ว');
+        } catch (err) {
+          showToast('❌ ' + err.message, true);
+        } finally {
+          clearInterval(tick); btn.disabled = false; btn.textContent = '✨ สร้างรูปด้วย AI';
+        }
       });
       $('panel-promo').addEventListener('input', schedule);
       $('panel-promo').addEventListener('change', schedule);
@@ -5071,6 +5367,7 @@
       restore();
       drawThemeButtons();
       drawSceneButtons();
+      drawCharButtons();
       render();
       Promise.all([
         loadImg(DEFAULT_QR).then((i) => { if (!customQr) qrImg = i; }).catch(() => {}),
