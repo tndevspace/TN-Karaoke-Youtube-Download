@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://challenges.cloudflare.com https://unpkg.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev; object-src 'none'; base-uri 'self';"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://challenges.cloudflare.com https://unpkg.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' https://raw.githubusercontent.com https: data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com https://telemetry.melodae.com https://*.workers.dev https://unpkg.com https://storage.googleapis.com; object-src 'none'; base-uri 'self';"
   />
   <meta name="referrer" content="no-referrer" />
   <title>Admin Panel — TN Karaoke KTV</title>
@@ -1395,7 +1395,9 @@
               </div>
               <p id="promoTvPinHelp" class="text-[11px] leading-relaxed text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-lg p-2">ใช้กับรูปพื้นหลังที่มีทีวีอยู่แล้ว (รูปจาก Gemini หรือให้ AI วาด) · <b>ลากจุดสีบนรูปตัวอย่างทั้ง 4 มุมให้ตรงกับมุมจอทีวีในรูป</b> ภาพแอปจะบิดตามมุมมองของทีวีให้เอง · ลากตรงกลางเพื่อเลื่อนทั้งจอ · จุดจะไม่ติดไปในไฟล์ที่ดาวน์โหลด</p>
               <div id="promoMaskTools" class="space-y-2 p-2.5 rounded-lg bg-slate-950/60 border border-slate-700">
-                <div class="text-[11px] font-bold text-white">🖐️ มีมือหรือคนบังจออยู่? ระบายทับส่วนนั้น ระบบจะเอาคนจากรูปเดิมกลับมาไว้หน้าจอ</div>
+                <label class="flex items-start gap-2 text-[11px] font-bold text-white cursor-pointer"><input id="promoAutoPeople" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-fuchsia-500" /> <span>✨ ให้คนในรูปอยู่หน้าจออัตโนมัติ <span class="font-normal text-slate-400">(AI หาคนในรูปให้ ทำในเบราว์เซอร์นี้ · ครั้งแรกโหลดโมเดลราว 3 MB)</span></span></label>
+                <p id="promoAutoStatus" class="hidden text-[10px] text-sky-300"></p>
+                <div class="text-[11px] font-bold text-white">🖐️ ยังมีส่วนที่ถูกจอบัง (หรือมีส่วนเกิน)? ใช้พู่กันเก็บเพิ่ม</div>
                 <div class="flex flex-wrap gap-1.5">
                   <button type="button" data-promo-brush="paint" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">🖌️ ระบายคนที่บังจอ</button>
                   <button type="button" data-promo-brush="erase" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">🧽 ยางลบ</button>
@@ -5039,6 +5041,7 @@
       let bgImg = null, qrImg = null, logoImg = null, customQr = false;
       let tvMode = 'float', tvPin = [[0.52, 0.5], [0.92, 0.47], [0.92, 0.75], [0.52, 0.76]]; // corners TL, TR, BR, BL (0–1 of the picture)
       let showHandles = true, dragPin = null, warpCache = null;
+      let autoMask = null, autoKey = '', autoBusy = false, autoTimer = 0, segmenterP = null, bgSerial = 0;
       let tvMask = [], brushMode = null, curStroke = null; // strokes {e: erase?, r: radius (0–1 of width), p: [[x,y]...] (0–1)}
       let tvImg = null, tvDefaultImg = null, tvCustom = false, tvDirty = false, tvDefaultLoaded = false;
       let bgCustom = false, bgDirty = false; // own picture (file / paste / AI) that has to be stored with a saved design
@@ -5048,7 +5051,7 @@
 
       // ---- settings kept on this device ----
       function getState() {
-        const d = { size: $('promoSize').value, theme, scene, qr: $('promoShowQr').checked, logo: $('promoShowLogo').checked, t: {}, r: {}, cap: $('promoCaption').value, ai: $('promoAiPrompt').value, cg: charGroup, cglow: $('promoCharGlow').checked, tv: $('promoTvOn').checked, tvMode, tvPin, tvMask };
+        const d = { size: $('promoSize').value, theme, scene, qr: $('promoShowQr').checked, logo: $('promoShowLogo').checked, t: {}, r: {}, cap: $('promoCaption').value, ai: $('promoAiPrompt').value, cg: charGroup, cglow: $('promoCharGlow').checked, tv: $('promoTvOn').checked, tvMode, tvPin, tvMask, autoPeople: $('promoAutoPeople').checked };
         for (const k in TEXT_IDS) d.t[k] = $(TEXT_IDS[k]).value;
         for (const id of RANGE_IDS) d.r[id] = $(id).value;
         return d;
@@ -5075,6 +5078,7 @@
         $('promoCharGlow').checked = d.cglow !== false;
         $('promoTvOn').checked = d.tv === true; // pictures saved before the TV existed stay without it
         if (d.tvMode === 'pin' || d.tvMode === 'float') tvMode = d.tvMode;
+        $('promoAutoPeople').checked = d.autoPeople !== false;
         if (Array.isArray(d.tvMask)) tvMask = d.tvMask.filter((st) => st && Array.isArray(st.p) && st.p.length && Number.isFinite(st.r)).slice(0, 400);
         if (Array.isArray(d.tvPin) && d.tvPin.length === 4 && d.tvPin.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v)))) tvPin = d.tvPin.map((p) => [p[0], p[1]]);
         if (typeof d.ai === 'string' && d.ai.trim()) $('promoAiPrompt').value = d.ai;
@@ -5179,11 +5183,86 @@
         return c;
       }
       const pinPx = (W, H) => tvPin.map(([u, v]) => [u * W, v * H]);
+      function bgPlace(W, H) {
+        const z = num('promoZoom') / 100;
+        const k = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight) * z;
+        const w = bgImg.naturalWidth * k, hh = bgImg.naturalHeight * k;
+        return { x: (W - w) * num('promoPosX') / 100, y: (H - hh) * num('promoPosY') / 100, w, h: hh };
+      }
+      function bgKey(W, H) {
+        if (!bgImg) return '';
+        if (!bgImg.__serial) bgImg.__serial = ++bgSerial;
+        return [bgImg.__serial, W, H, $('promoZoom').value, $('promoPosX').value, $('promoPosY').value].join('|');
+      }
+      // ---- people finder: MediaPipe image segmenter (DeepLab v3, class 15 = person), run on overlapping tiles for detail ----
+      const MP_VER = '1.5.0';
+      function getSegmenter() {
+        if (!segmenterP) segmenterP = (async () => {
+          const { FilesetResolver, ImageSegmenter } = await import(`https://unpkg.com/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
+          const files = await FilesetResolver.forVisionTasks(`https://unpkg.com/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+          return ImageSegmenter.createFromOptions(files, {
+            baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite', delegate: 'CPU' },
+            runningMode: 'IMAGE', outputCategoryMask: true, outputConfidenceMasks: false,
+          });
+        })().catch((e) => { segmenterP = null; throw e; });
+        return segmenterP;
+      }
+      function autoStatus(msg) { const el = $('promoAutoStatus'); el.textContent = msg || ''; el.classList.toggle('hidden', !msg); }
+      async function findPeople() {
+        const W = cv.width, H = cv.height, key = bgKey(W, H);
+        if (!key || autoBusy || (autoMask && autoMask.key === key)) return;
+        autoBusy = true;
+        try {
+          autoStatus(segmenterP ? '✨ กำลังหาคนในรูป…' : '✨ กำลังโหลด AI หาคน (ครั้งแรกเท่านั้น)…');
+          const seg = await getSegmenter();
+          autoStatus('✨ กำลังหาคนในรูป…');
+          // the photo alone, as placed on the picture
+          const src = document.createElement('canvas'); src.width = W; src.height = H;
+          const b = bgPlace(W, H); src.getContext('2d').drawImage(bgImg, b.x, b.y, b.w, b.h);
+          const out = document.createElement('canvas'); out.width = W; out.height = H;
+          const ox = out.getContext('2d');
+          const T = Math.round(Math.min(W, H) * 0.5), step = Math.round(T * 0.75);
+          const xs = [], ys = [];
+          for (let x = 0; ; x += step) { xs.push(Math.min(x, W - T)); if (x + T >= W) break; }
+          for (let y = 0; ; y += step) { ys.push(Math.min(y, H - T)); if (y + T >= H) break; }
+          const tile = document.createElement('canvas'); tile.width = T; tile.height = T;
+          const tx = tile.getContext('2d');
+          const md = document.createElement('canvas'); const mx = md.getContext('2d');
+          for (const y0 of ys) for (const x0 of xs) {
+            tx.clearRect(0, 0, T, T); tx.drawImage(src, -x0, -y0);
+            const r = seg.segment(tile);
+            const m = r.categoryMask, arr = m.getAsUint8Array();
+            md.width = m.width; md.height = m.height;
+            const id = mx.createImageData(m.width, m.height);
+            for (let i = 0; i < arr.length; i++) if (arr[i] === 15) { id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = 255; id.data[i * 4 + 3] = 255; }
+            mx.putImageData(id, 0, 0);
+            m.close?.(); r.close?.();
+            ox.drawImage(md, x0, y0, T, T);
+            await new Promise((res) => setTimeout(res, 0)); // keep the page responsive
+          }
+          if (bgKey(W, H) === key) { autoMask = { key, canvas: out }; schedule(); }
+          autoStatus('');
+        } catch (e) {
+          autoStatus('❌ หาคนอัตโนมัติไม่สำเร็จ: ' + String(e?.message || e).slice(0, 120) + ' · ใช้พู่กันแทนได้');
+        } finally {
+          autoBusy = false;
+          // the picture may have changed while we were busy
+          if ($('promoAutoPeople').checked && bgKey(cv.width, cv.height) !== (autoMask?.key || '')) queueFindPeople();
+        }
+      }
+      function queueFindPeople() {
+        clearTimeout(autoTimer);
+        autoTimer = setTimeout(() => {
+          if ($('promoAutoPeople').checked && $('promoTvOn').checked && tvMode === 'pin' && bgImg) findPeople();
+        }, 700);
+      }
       function maskCanvas(W, H, extra) {
         const strokes = extra ? [...tvMask, extra] : tvMask;
-        if (!strokes.length) return null;
+        const auto = $('promoAutoPeople').checked && autoMask && autoMask.key === bgKey(W, H) ? autoMask.canvas : null;
+        if (!strokes.length && !auto) return null;
         const c = document.createElement('canvas'); c.width = W; c.height = H;
         const x = c.getContext('2d');
+        if (auto) x.drawImage(auto, 0, 0, W, H);
         x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#fff'; x.fillStyle = '#fff';
         for (const st of strokes) {
           x.globalCompositeOperation = st.e ? 'destination-out' : 'source-over';
@@ -5215,10 +5294,8 @@
         base.addColorStop(0, '#0b1026'); base.addColorStop(0.6, '#1e0b3a'); base.addColorStop(1, '#0b1026');
         ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
         if (bgImg) {
-          const z = num('promoZoom') / 100;
-          const k = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight) * z;
-          const dw = bgImg.naturalWidth * k, dh = bgImg.naturalHeight * k;
-          ctx.drawImage(bgImg, (W - dw) * num('promoPosX') / 100, (H - dh) * num('promoPosY') / 100, dw, dh);
+          const b = bgPlace(W, H);
+          ctx.drawImage(bgImg, b.x, b.y, b.w, b.h);
         } else {
           for (const [cx, cy, c] of [[0.15, 0.25, 'rgba(192,38,211,0.35)'], [0.9, 0.85, 'rgba(34,211,238,0.22)']]) {
             const rg = ctx.createRadialGradient(W * cx, H * cy, 0, W * cx, H * cy, Math.max(W, H) * 0.55);
@@ -5436,6 +5513,7 @@
         }
         if (link) pill(t.url, link.cx, link.y, link.px, link.room, s, th, true);
 
+        if (tvShown && tvMode === 'pin' && bgImg && $('promoAutoPeople').checked && (!autoMask || autoMask.key !== bgKey(W, H)) && !autoBusy) queueFindPeople();
         if (showHandles && mask && brushMode) {
           const o = document.createElement('canvas'); o.width = W; o.height = H;
           const ox = o.getContext('2d'); ox.drawImage(mask, 0, 0);
