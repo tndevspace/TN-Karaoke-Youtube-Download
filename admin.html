@@ -1303,7 +1303,17 @@
       <section id="panel-promo" class="admin-panel hidden space-y-4">
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
           <h2 class="text-lg font-extrabold text-white">🖼️ สร้างรูปโปรโมทแอป</h2>
-          <p class="text-xs text-slate-400">ใส่รูปพื้นหลัง (เช่น รูปจาก Gemini ที่ไม่มีตัวหนังสือ) แล้วระบบจะวางหัวข้อ ป้าย QR และลิงก์ให้เอง · ทำในเบราว์เซอร์นี้ทั้งหมด ไม่ส่งรูปขึ้นที่ไหน · ลากรูปมาวาง หรือกด Ctrl+V วางรูปได้</p>
+          <p class="text-xs text-slate-400">ใส่รูปพื้นหลัง (รูปจาก Gemini, ให้ AI วาด หรือฉากที่มีอยู่) แล้วระบบจะวางหัวข้อ ป้าย QR และลิงก์ให้เอง · ลากรูปมาวาง หรือกด Ctrl+V วางรูปได้ · กด 💾 บันทึก เพื่อเก็บรูปไว้ในรายการด้านล่าง (เปิดจากเครื่องไหนก็เห็น และมีลิงก์ไว้แชร์)</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="text-sm font-extrabold text-white">🗂️ รูปที่สร้างไว้ (<span id="promoListCount">0</span>)</div>
+            <div class="flex gap-2">
+              <button id="promoListReload" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer">🔄 โหลดใหม่</button>
+              <button id="promoNew" type="button" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-extrabold text-white cursor-pointer">➕ สร้างรูปใหม่</button>
+            </div>
+          </div>
+          <div id="promoList" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
         </div>
         <div class="grid lg:grid-cols-2 gap-4 items-start">
           <div class="space-y-3">
@@ -1413,6 +1423,14 @@
           <div class="lg:sticky lg:top-4 space-y-3">
             <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center">
               <canvas id="promoCanvas" width="1080" height="1080" class="block max-w-full h-auto rounded-xl" style="max-height:72vh;width:auto"></canvas>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+              <div id="promoEditing" class="text-[11px] text-slate-400">✨ รูปใหม่ (ยังไม่ได้บันทึก)</div>
+              <div class="flex gap-2">
+                <input id="promoName" class="input" maxlength="60" placeholder="ตั้งชื่อรูป เช่น โพสต์ปีใหม่ FB" />
+                <button id="promoSaveBtn" type="button" class="shrink-0 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-sm font-extrabold text-white cursor-pointer">💾 บันทึก</button>
+              </div>
+              <button id="promoSaveAsBtn" type="button" class="hidden w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-xs font-bold text-white cursor-pointer">📄 บันทึกเป็นรูปใหม่ (ไม่ทับรูปเดิม)</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <button id="promoDownload" type="button" class="py-3 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-sm font-extrabold text-white cursor-pointer">⬇️ ดาวน์โหลด PNG</button>
@@ -4974,24 +4992,32 @@
       let theme = 'fuchsia';
       let scene = 0; // 0 = own picture or gradient, 1-10 = docs/scenes
       let bgImg = null, qrImg = null, logoImg = null, customQr = false;
+      let bgCustom = false, bgDirty = false; // own picture (file / paste / AI) that has to be stored with a saved design
 
       const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
       const num = (id) => Number($(id).value);
 
       // ---- settings kept on this device ----
-      function save() {
+      function getState() {
         const d = { size: $('promoSize').value, theme, scene, qr: $('promoShowQr').checked, logo: $('promoShowLogo').checked, t: {}, r: {}, cap: $('promoCaption').value, ai: $('promoAiPrompt').value, cg: charGroup, cglow: $('promoCharGlow').checked };
         for (const k in TEXT_IDS) d.t[k] = $(TEXT_IDS[k]).value;
         for (const id of RANGE_IDS) d.r[id] = $(id).value;
-        try { localStorage.setItem(STORE, JSON.stringify(d)); } catch {}
+        return d;
       }
+      function save() { try { localStorage.setItem(STORE, JSON.stringify(getState())); } catch {} }
       function applyPreset(p) { for (const k in TEXT_IDS) $(TEXT_IDS[k]).value = p[k] || ''; }
       function restore() {
         let d = null;
         try { d = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch {}
+        applyState(d);
+      }
+      function applyState(d) {
         applyPreset(PRESETS.th);
         $('promoCaption').value = CAPTIONS.th;
         $('promoAiPrompt').value = AI_IDEAS[0][1];
+        $('promoSize').value = 'sq'; theme = 'fuchsia'; scene = 0; charGroup = 'none';
+        $('promoShowQr').checked = true; $('promoShowLogo').checked = true; $('promoCharGlow').checked = true;
+        for (const id of RANGE_IDS) $(id).value = $(id).defaultValue;
         if (!d) return;
         if (typeof d.cap === 'string' && d.cap.trim()) $('promoCaption').value = d.cap;
         if (CHAR_GROUPS[d.cg]) charGroup = d.cg;
@@ -5254,13 +5280,13 @@
         const url = URL.createObjectURL(file);
         try {
           bgImg = await loadImg(url);
-          scene = 0;
+          scene = 0; bgCustom = true; bgDirty = true;
           $('promoBgName').textContent = `${file.name || 'รูปที่วาง'} · ${bgImg.naturalWidth}×${bgImg.naturalHeight}`;
           drawSceneButtons(); schedule();
         } catch { showToast('❌ เปิดรูปนี้ไม่ได้', true); }
       }
       async function useScene(i) {
-        scene = i;
+        scene = i; bgCustom = false;
         if (i === 0) { bgImg = null; $('promoBgName').textContent = 'ไม่มีรูป · ใช้พื้นไล่สี'; }
         else {
           try { bgImg = await loadImg(`./scenes/scene-${i}.jpg`); $('promoBgName').textContent = `ฉากที่ ${i}`; }
@@ -5306,7 +5332,7 @@
           if (res.status === 404) throw new Error('ปุ่ม AI ยังใช้ไม่ได้ ต้องอัปเดตเซิร์ฟเวอร์ (worker) ก่อน');
           if (!res.ok || !j.ok || !j.image) throw new Error(j.error || `เซิร์ฟเวอร์ตอบ HTTP ${res.status}`);
           bgImg = await loadImg(j.image);
-          scene = 0;
+          scene = 0; bgCustom = true; bgDirty = true;
           $('promoBgName').textContent = `รูปจาก AI · ${bgImg.naturalWidth}×${bgImg.naturalHeight}`;
           drawSceneButtons(); schedule();
           showToast('✅ AI วาดรูปเสร็จแล้ว');
@@ -5363,6 +5389,206 @@
         catch { window.prompt('คัดลอกคำสั่งนี้ไปวางใน Gemini', p); }
       });
 
+      // ---- saved designs: promo/index.json (list), promo/<id>.json (settings), promo/<id>.jpg (picture), promo/<id>-bg.jpg (own background) ----
+      let designs = [], indexSha = null, currentId = null, listLoaded = false;
+      const thumbs = {}; // fresh thumbnails until GitHub Pages has the new picture
+      const escH = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const notReady = (msg) => /ไม่อนุญาต/.test(msg) ? 'ระบบเก็บรูปยังใช้ไม่ได้ ต้องอัปเดตเซิร์ฟเวอร์ (worker) ก่อน' : msg;
+      async function ghGet(path) {
+        const res = await adminFetch(`${ADMIN_API}/api/admin/github/contents?path=${encodeURIComponent(path)}`);
+        if (res.status === 404) return null;
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(notReady(j.message || j.error || 'HTTP ' + res.status));
+        return j;
+      }
+      async function ghPutFile(path, b64, message, sha) {
+        if (sha === undefined) sha = (await ghGet(path))?.sha || null;
+        const res = await githubPut(path, sha ? { content: b64, message, sha } : { content: b64, message });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(notReady(j.message || 'HTTP ' + res.status));
+        return j.content?.sha || null;
+      }
+      async function ghDeleteFile(path) {
+        const cur = await ghGet(path);
+        if (!cur?.sha) return;
+        const res = await adminFetch(`${ADMIN_API}/api/admin/github/contents`, {
+          method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path, sha: cur.sha, message: 'admin: delete ' + path }),
+        });
+        if (!res.ok && res.status !== 404) { const j = await res.json().catch(() => ({})); throw new Error(notReady(j.message || 'HTTP ' + res.status)); }
+      }
+      async function saveIndex() {
+        const b64 = utf8ToBase64(JSON.stringify({ items: designs }, null, 1));
+        try { indexSha = await ghPutFile('promo/index.json', b64, 'admin: promo list', indexSha); }
+        catch (e) {
+          // someone else changed the list meanwhile: take theirs, put ours on top, try once more
+          const cur = await ghGet('promo/index.json');
+          const theirs = cur ? (JSON.parse(base64ToUtf8(cur.content)).items || []) : [];
+          const mine = new Map(designs.map((d) => [d.id, d]));
+          designs = [...designs, ...theirs.filter((d) => !mine.has(d.id))];
+          indexSha = await ghPutFile('promo/index.json', utf8ToBase64(JSON.stringify({ items: designs }, null, 1)), 'admin: promo list', cur?.sha || null);
+        }
+      }
+      async function loadList() {
+        const box = $('promoList');
+        box.innerHTML = '<div class="col-span-full text-xs text-slate-400">⏳ กำลังโหลด…</div>';
+        try {
+          const j = await ghGet('promo/index.json');
+          designs = j ? (JSON.parse(base64ToUtf8(j.content)).items || []) : [];
+          indexSha = j?.sha || null;
+          listLoaded = true;
+          renderList();
+        } catch (e) {
+          box.innerHTML = `<div class="col-span-full text-xs text-rose-300">❌ ${escH(e.message)}</div>`;
+        }
+      }
+      function renderList() {
+        $('promoListCount').textContent = designs.length;
+        const box = $('promoList');
+        if (!designs.length) { box.innerHTML = '<div class="col-span-full text-xs text-slate-400">ยังไม่มีรูปที่บันทึกไว้ · ทำรูปด้านล่างแล้วกด 💾 บันทึก</div>'; return; }
+        box.innerHTML = designs.map((d) => {
+          const src = thumbs[d.id] || `./promo/${encodeURIComponent(d.id)}.jpg?v=${d.updatedAt}`;
+          const when = new Date(d.updatedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+          return `<div class="rounded-xl border ${d.id === currentId ? 'border-fuchsia-500' : 'border-slate-700'} bg-slate-950/60 overflow-hidden flex flex-col">
+            <button type="button" data-promo-edit="${escH(d.id)}" class="block bg-slate-950 cursor-pointer" title="แก้ไข">
+              <img src="${escH(src)}" alt="" loading="lazy" class="w-full aspect-square object-contain" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'w-full aspect-square flex items-center justify-center text-[10px] text-slate-500 p-2 text-center',textContent:'รูปกำลังขึ้นเว็บ (ประมาณ 1 นาที)'}))" />
+            </button>
+            <div class="p-2 space-y-1.5">
+              <div class="text-xs font-bold text-white truncate" title="${escH(d.name)}">${escH(d.name)}</div>
+              <div class="text-[10px] text-slate-500">${d.w}×${d.h} · ${escH(when)}</div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" data-promo-edit="${escH(d.id)}" class="py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer" title="แก้ไข">✏️</button>
+                <a href="./promo/${encodeURIComponent(d.id)}.jpg?v=${d.updatedAt}" download="${escH(d.name)}.jpg" class="py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-center" title="ดาวน์โหลด">⬇️</a>
+                <button type="button" data-promo-link="${escH(d.id)}" class="py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer" title="คัดลอกลิงก์รูป">🔗</button>
+                <button type="button" data-promo-del="${escH(d.id)}" class="py-1 rounded-md bg-rose-900/60 hover:bg-rose-800 text-[11px] cursor-pointer" title="ลบ">🗑️</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+      function showEditing() {
+        const d = designs.find((x) => x.id === currentId);
+        $('promoEditing').textContent = d ? `✏️ กำลังแก้: ${d.name}` : '✨ รูปใหม่ (ยังไม่ได้บันทึก)';
+        $('promoSaveAsBtn').classList.toggle('hidden', !d);
+        $('promoSaveBtn').textContent = d ? '💾 บันทึกทับ' : '💾 บันทึก';
+      }
+      // own background → JPEG under ~950 KB so it can be read back through the GitHub contents API
+      function bgToBase64() {
+        let side = 1600, q = 0.85, out = '';
+        for (let i = 0; i < 8; i++) {
+          const k = Math.min(1, side / Math.max(bgImg.naturalWidth, bgImg.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(bgImg.naturalWidth * k); c.height = Math.round(bgImg.naturalHeight * k);
+          c.getContext('2d').drawImage(bgImg, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/jpeg', q).split(',')[1];
+          if (out.length < 950000) break;
+          if (q > 0.6) q -= 0.1; else side = Math.round(side * 0.8);
+        }
+        return out;
+      }
+      async function saveDesign(asNew) {
+        const btns = [$('promoSaveBtn'), $('promoSaveAsBtn')];
+        btns.forEach((b) => { b.disabled = true; });
+        try {
+          if (!listLoaded) await loadList();
+          if (!listLoaded) throw new Error('โหลดรายการไม่สำเร็จ');
+          const old = !asNew ? designs.find((x) => x.id === currentId) : null;
+          const id = old ? old.id : 'p' + Date.now().toString(36);
+          const name = $('promoName').value.trim() || `รูป ${new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}`;
+          render();
+          const state = getState();
+          state.name = name;
+          state.bg = bgCustom && bgImg ? `${id}-bg.jpg` : null;
+          showToast('⏳ กำลังบันทึกรูป…');
+          if (state.bg && (bgDirty || !old || !old.bg)) await ghPutFile(`promo/${state.bg}`, bgToBase64(), `admin: promo background ${id}`);
+          if (!state.bg && old?.bg) await ghDeleteFile(`promo/${id}-bg.jpg`).catch(() => {});
+          await ghPutFile(`promo/${id}.json`, utf8ToBase64(JSON.stringify(state)), `admin: promo settings ${id}`, old ? undefined : null);
+          await ghPutFile(`promo/${id}.jpg`, cv.toDataURL('image/jpeg', 0.9).split(',')[1], `admin: promo picture ${id}`, old ? undefined : null);
+          const t = document.createElement('canvas'); const k = 360 / Math.max(cv.width, cv.height);
+          t.width = Math.round(cv.width * k); t.height = Math.round(cv.height * k);
+          t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+          thumbs[id] = t.toDataURL('image/jpeg', 0.8);
+          const entry = { id, name, w: cv.width, h: cv.height, size: state.size, bg: !!state.bg, updatedAt: Date.now() };
+          designs = [entry, ...designs.filter((x) => x.id !== id)];
+          await saveIndex();
+          currentId = id; bgDirty = false;
+          $('promoName').value = name;
+          renderList(); showEditing();
+          showToast('✅ บันทึกแล้ว · ลิงก์รูปจะใช้ได้ในประมาณ 1 นาที');
+        } catch (e) {
+          showToast('❌ บันทึกไม่สำเร็จ: ' + notReady(e.message), true);
+        } finally {
+          btns.forEach((b) => { b.disabled = false; });
+        }
+      }
+      async function openDesign(id) {
+        const d = designs.find((x) => x.id === id);
+        if (!d) return;
+        showToast('⏳ กำลังเปิดรูป…');
+        try {
+          const j = await ghGet(`promo/${id}.json`);
+          if (!j) throw new Error('ไม่พบไฟล์ของรูปนี้');
+          const state = JSON.parse(base64ToUtf8(j.content));
+          applyState(state);
+          bgImg = null; bgCustom = false; bgDirty = false;
+          if (state.bg) {
+            const b = await ghGet(`promo/${state.bg}`);
+            if (b?.content) { bgImg = await loadImg('data:image/jpeg;base64,' + b.content.replace(/\s/g, '')); bgCustom = true; scene = 0; $('promoBgName').textContent = 'รูปพื้นหลังของรูปนี้'; }
+          } else if (scene) {
+            await useScene(scene);
+          } else {
+            $('promoBgName').textContent = 'ไม่มีรูป · ใช้พื้นไล่สี';
+          }
+          currentId = id;
+          $('promoName').value = state.name || d.name;
+          drawThemeButtons(); drawSceneButtons(); drawCharButtons();
+          render(); save(); renderList(); showEditing();
+          $('promoCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('✅ เปิดรูปแล้ว แก้ไขแล้วกด 💾 บันทึกทับ');
+        } catch (e) {
+          showToast('❌ เปิดรูปไม่สำเร็จ: ' + e.message, true);
+        }
+      }
+      async function deleteDesign(id) {
+        const d = designs.find((x) => x.id === id);
+        if (!d || !confirm(`ลบรูป "${d.name}" ?\nลิงก์รูปนี้จะใช้ไม่ได้อีก`)) return;
+        showToast('⏳ กำลังลบ…');
+        try {
+          for (const p of [`promo/${id}.jpg`, `promo/${id}.json`]) await ghDeleteFile(p);
+          if (d.bg) await ghDeleteFile(`promo/${id}-bg.jpg`).catch(() => {});
+          designs = designs.filter((x) => x.id !== id);
+          await saveIndex();
+          if (currentId === id) currentId = null;
+          renderList(); showEditing();
+          showToast('🗑️ ลบแล้ว');
+        } catch (e) {
+          showToast('❌ ลบไม่สำเร็จ: ' + e.message, true);
+        }
+      }
+      function newDesign() {
+        currentId = null;
+        $('promoName').value = '';
+        applyState(null);
+        bgImg = null; bgCustom = false; bgDirty = false;
+        $('promoBgName').textContent = 'ยังไม่ได้เลือกรูป';
+        drawThemeButtons(); drawSceneButtons(); drawCharButtons();
+        render(); save(); renderList(); showEditing();
+        $('promoCanvas').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      $('promoList').addEventListener('click', (e) => {
+        const ed = e.target.closest('[data-promo-edit]'); if (ed) return openDesign(ed.dataset.promoEdit);
+        const dl = e.target.closest('[data-promo-del]'); if (dl) return deleteDesign(dl.dataset.promoDel);
+        const lk = e.target.closest('[data-promo-link]');
+        if (lk) {
+          const u = `https://karaoke.melodae.com/promo/${encodeURIComponent(lk.dataset.promoLink)}.jpg`;
+          navigator.clipboard.writeText(u).then(() => showToast('✅ คัดลอกลิงก์รูปแล้ว'), () => window.prompt('คัดลอกลิงก์นี้', u));
+        }
+      });
+      $('promoSaveBtn').addEventListener('click', () => saveDesign(false));
+      $('promoSaveAsBtn').addEventListener('click', () => saveDesign(true));
+      $('promoNew').addEventListener('click', newDesign);
+      $('promoListReload').addEventListener('click', loadList);
+
       // ---- start ----
       restore();
       drawThemeButtons();
@@ -5376,7 +5602,8 @@
         document.fonts ? Promise.all(['600', '700', '800'].map((w) => document.fonts.load(`${w} 40px "Noto Sans Thai"`, 'กขค ABC'))).catch(() => {}) : null,
       ]).then(render);
       document.fonts?.ready.then(render);
-      document.querySelector('[data-tab="promo"]')?.addEventListener('click', () => setTimeout(render, 0));
+      document.querySelector('[data-tab="promo"]')?.addEventListener('click', () => { setTimeout(render, 0); if (!listLoaded) loadList(); });
+      showEditing();
     })();
   </script>
 </body>
