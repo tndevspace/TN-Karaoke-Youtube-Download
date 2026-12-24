@@ -16,6 +16,13 @@
       <p class="text-xs text-slate-400 mt-1">เลือกบัญชี Google เพื่อซิงก์เพลย์ลิสต์ข้าม Windows / macOS / Android</p>
     </div>
 
+    <div id="remoteAppBox" class="hidden space-y-2">
+      <a id="remoteAppBtn" href="#" class="block w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-white font-black text-sm shadow-lg">
+        📱 อนุญาตด้วยแอป TN Karaoke ในมือถือนี้
+      </a>
+      <div class="text-[11px] text-slate-400">ถ้าล็อกอินแอปในมือถือไว้แล้ว กดปุ่มนี้แล้วกด "อนุญาต" ได้เลย ไม่ต้องล็อกอินใหม่</div>
+      <div class="pt-1 text-[11px] text-slate-500">— หรือล็อกอินด้วย Google ด้านล่าง —</div>
+    </div>
     <div id="loadingBox" class="text-xs text-cyan-300 py-3">⏳ กำลังโหลดปุ่ม Sign in with Google...</div>
     <div id="googleBtnSlot" class="flex justify-center min-h-[44px]"></div>
     <div id="errorBox" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200"></div>
@@ -28,6 +35,10 @@
       <div id="webDoneNote" class="hidden p-4 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-400/40 text-[13px] text-white font-bold leading-relaxed">
         📱 กลับไปที่แอป TN Karaoke ได้เลย<br />
         <span class="text-[12px] font-normal text-slate-200">กด <strong>"เสร็จสิ้น"</strong> ที่มุมซ้ายบน หรือปิดหน้านี้ แอปจะเข้าสู่ระบบให้เองภายในไม่กี่วินาที</span>
+      </div>
+      <div id="remoteDoneNote" class="hidden p-4 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 text-[13px] text-white font-bold leading-relaxed">
+        📺 เรียบร้อย! กลับไปดูที่จอทีวี / โปรเจ็คเตอร์ได้เลย<br />
+        <span class="text-[12px] font-normal text-slate-200">จอนั้นจะเข้าสู่ระบบให้เองภายในไม่กี่วินาที ปิดหน้านี้ได้เลย</span>
       </div>
       <div id="handoffNote" class="hidden p-3 rounded-xl bg-cyan-500/10 border border-cyan-400/30 text-[11px] text-cyan-100 font-bold">
         🔄 แอปจะเข้าสู่ระบบให้อัตโนมัติภายในไม่กี่วินาที — ปิดหน้านี้แล้วกลับไปที่แอปได้เลย
@@ -83,7 +94,17 @@
     const handoff = /^[a-f0-9]{32,64}$/.test(params.get('handoff') || '') ? params.get('handoff') : '';
     // iPhone / iPad web app: it waits for this sign-in through the handoff id; there is no app link to open
     const isWebApp = (platform === 'ios' || platform === 'web') && Boolean(handoff);
-    if (isWebApp) {
+    // Signing in on a phone for a TV / projector (QR shown on the TV): never open the app on this phone
+    const isRemote = params.get('remote') === '1' && Boolean(handoff);
+    if (isRemote && /Android/i.test(navigator.userAgent)) {
+      const showAppBtn = () => {
+        document.getElementById('remoteAppBtn').href = 'tnkaraoke://tvlogin?h=' + handoff;
+        document.getElementById('remoteAppBox').classList.remove('hidden');
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showAppBtn);
+      else showAppBtn();
+    }
+    if (isWebApp || isRemote) {
       document.addEventListener('DOMContentLoaded', () => document.getElementById('backToAppPreBtn')?.classList.add('hidden'));
       document.getElementById('backToAppPreBtn')?.classList.add('hidden');
     }
@@ -117,6 +138,12 @@
         document.getElementById('tokenInput').value = data.token;
         document.getElementById('successBox').classList.remove('hidden');
 
+        if (isRemote) {
+          document.getElementById('remoteAppBox')?.classList.add('hidden');
+          ['openAppBtn', 'appSteps', 'tokenBox'].forEach((id) => document.getElementById(id)?.classList.add('hidden'));
+          document.getElementById('remoteDoneNote').classList.remove('hidden');
+          return;
+        }
         if (isWebApp) {
           ['openAppBtn', 'appSteps', 'tokenBox'].forEach((id) => document.getElementById(id)?.classList.add('hidden'));
           document.getElementById('webDoneNote').classList.remove('hidden');
