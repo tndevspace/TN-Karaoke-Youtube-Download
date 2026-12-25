@@ -288,7 +288,7 @@
     ws.onopen = function () {
       open = true; wait = 1000;
       clearInterval(pingT);
-      pingT = setInterval(function () { try { ws.send('ping'); } catch (e) {} }, 30000);
+      pingT = setInterval(function () { try { ws.send('ping'); } catch (e) {} }, 50000);
     };
     ws.onmessage = function (ev) {
       if (ev.data === 'pong') return;
