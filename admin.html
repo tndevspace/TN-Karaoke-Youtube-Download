@@ -309,6 +309,22 @@
 
         <div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
 
+        <!-- Live: devices using the app right now, by app (refreshed every 20 seconds) -->
+        <div class="card p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                <span class="relative flex w-2.5 h-2.5"><span class="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-60 animate-ping"></span><span class="relative inline-flex w-2.5 h-2.5 rounded-full bg-emerald-400"></span></span>
+                ใช้งานอยู่ตอนนี้ — แยกตามแอป (Real-time)
+              </h3>
+              <p id="liveAppsSub" class="text-xs text-slate-400 mt-0.5">กำลังโหลด…</p>
+            </div>
+            <div id="liveAppsTotals" class="flex flex-wrap gap-2 text-[11px]"></div>
+          </div>
+          <div id="liveAppsTop" class="mb-4"></div>
+          <ul id="liveAppsList" class="space-y-2.5"></ul>
+        </div>
+
         <div class="card p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -1634,6 +1650,7 @@
           p.classList.toggle('hidden', p.id !== 'panel-' + target);
         });
         if (target === 'stats' && Date.now() - statsLoadedAt > 30000) loadStatsDashboard();
+        if (target === 'stats') loadLiveApps();
         if (target === 'inbox') loadInbox(true);
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
@@ -1845,6 +1862,7 @@
       populateForm();
       loadCampaignStats();
       loadStatsDashboard();
+      loadLiveApps();
       loadInbox(false);
       checkGithubToken();
       document.getElementById('loginView').classList.add('hidden');
@@ -4425,6 +4443,87 @@
         btn.textContent = '↻ รีเฟรช';
       }
     }
+
+    // ---- Live: using now, by app. Devices send a heartbeat every 90 s and count as online for 3 minutes.
+    const LIVE_APPS = {
+      android: { icon: '📱', name: 'แอป Android (มือถือ / แท็บเล็ต)' },
+      'android-tv': { icon: '📺', name: 'แอป Android TV / กล่องทีวี' },
+      'web-tv': { icon: '🖥️', name: 'เล่นบนเว็บ — สมาร์ททีวี (LG, Samsung …)' },
+      web: { icon: '🌐', name: 'เล่นบนเว็บ — คอม / เบราว์เซอร์' },
+      'ios-web': { icon: '🍎', name: 'iPhone / iPad (เว็บแอป)' },
+      windows: { icon: '🪟', name: 'โปรแกรม Windows' },
+      macos: { icon: '💻', name: 'โปรแกรม macOS' },
+      other: { icon: '❔', name: 'อื่น ๆ / ไม่ทราบ' },
+    };
+    let liveAppsLoading = false;
+    async function loadLiveApps() {
+      if (liveAppsLoading || !adminToken) return;
+      liveAppsLoading = true;
+      const sub = document.getElementById('liveAppsSub');
+      try {
+        const res = await adminFetch(statsEp() + '/api/admin/live-apps');
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || !d.ok) throw new Error(d.error || 'HTTP ' + res.status);
+        renderLiveApps(d);
+      } catch (err) {
+        if (sub) sub.textContent = 'โหลดไม่สำเร็จ: ' + err.message;
+      } finally {
+        liveAppsLoading = false;
+      }
+    }
+    function renderLiveApps(d) {
+      const total = Number(d.total) || 0;
+      const rows = Object.keys(d.apps || {})
+        .map((k) => ({ k, ...d.apps[k], meta: LIVE_APPS[k] || LIVE_APPS.other }))
+        .sort((a, b) => b.online - a.online || b.playing - a.playing);
+      document.getElementById('liveAppsSub').textContent =
+        'อัปเดต ' + new Date(d.at || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) +
+        ' น. • รีเฟรชเองทุก 20 วินาที • นับเครื่องที่เปิดแอปอยู่ในช่วง 3 นาทีล่าสุด';
+      const pill = (txt, cls) => `<span class="px-2.5 py-1 rounded-full font-bold ${cls}">${txt}</span>`;
+      document.getElementById('liveAppsTotals').innerHTML =
+        pill('🟢 ออนไลน์ ' + fmtN(total) + ' เครื่อง', 'bg-emerald-500/15 text-emerald-200 border border-emerald-500/30') +
+        pill('🎤 กำลังเล่นเพลง ' + fmtN(d.playing), 'bg-sky-500/15 text-sky-200 border border-sky-500/30') +
+        pill('👤 สมาชิก ' + fmtN(d.members) + ' / ผู้เยี่ยมชม ' + fmtN(total - (Number(d.members) || 0)), 'bg-slate-800 text-slate-300 border border-slate-700');
+      const top = rows[0];
+      document.getElementById('liveAppsTop').innerHTML = top
+        ? `<div class="flex items-center gap-3 p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 to-transparent border border-amber-400/40">
+            <span class="text-3xl">${top.meta.icon}</span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-amber-300">🏆 ใช้มากที่สุดตอนนี้</div>
+              <div class="text-sm font-extrabold text-white truncate">${esc(top.meta.name)}</div>
+              <div class="text-xs text-slate-300">${fmtN(top.online)} เครื่อง • ${Math.round((top.online / Math.max(1, total)) * 100)}% ของทั้งหมด</div>
+            </div>
+          </div>`
+        : '<div class="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400">ตอนนี้ยังไม่มีใครเปิดแอปอยู่</div>';
+      const max = Math.max(1, ...rows.map((r) => r.online));
+      document.getElementById('liveAppsList').innerHTML = rows
+        .map((r) => {
+          const pct = Math.round((r.online / Math.max(1, total)) * 100);
+          const vers = Object.entries(r.versions || {})
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 4)
+            .map(([v, n]) => `v${esc(v)} (${fmtN(n)})`)
+            .join(' • ');
+          return `<li>
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <span class="flex items-center gap-2 min-w-0"><span class="text-base">${r.meta.icon}</span><span class="font-bold text-slate-100 truncate">${esc(r.meta.name)}</span></span>
+              <span class="shrink-0 tabular-nums text-slate-200"><b class="text-white">${fmtN(r.online)}</b> เครื่อง <span class="text-slate-400">(${pct}%)</span></span>
+            </div>
+            <div class="h-2 mt-1.5 rounded-full bg-slate-800/80"><div class="h-2 rounded-full" style="width:${Math.max(2, (r.online / max) * 100)}%;background:${SERIES_BLUE}"></div></div>
+            <div class="mt-1 text-[11px] text-slate-400">🎤 เล่นเพลงอยู่ ${fmtN(r.playing)} • 👤 สมาชิก ${fmtN(r.members)}${vers ? ' • ' + vers : ''}</div>
+          </li>`;
+        })
+        .join('');
+    }
+    setInterval(() => {
+      const panel = document.getElementById('panel-stats');
+      if (!adminToken || document.hidden || !panel || panel.classList.contains('hidden')) return;
+      loadLiveApps();
+    }, 20000);
+    document.addEventListener('visibilitychange', () => {
+      const panel = document.getElementById('panel-stats');
+      if (!document.hidden && adminToken && panel && !panel.classList.contains('hidden')) loadLiveApps();
+    });
 
     // Auto-refresh every 60s while the stats tab is open
     setInterval(() => {
