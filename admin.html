@@ -1257,6 +1257,24 @@
           </div>
           <button id="inboxReload" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer">🔄 โหลดใหม่</button>
         </div>
+        <!-- Welcome message: sent into a member's inbox the first time the account signs in -->
+        <div class="rounded-2xl bg-slate-900 border border-fuchsia-500/30 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">💌 ข้อความต้อนรับ (ส่งเข้ากล่องข้อความอัตโนมัติ)</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">ส่งให้สมาชิกครั้งเดียว ตอนล็อกอินครั้งแรก (ทั้งสมาชิกใหม่และสมาชิกเดิมที่ยังไม่เคยได้) • ใส่ <code class="text-fuchsia-300">{name}</code> = ชื่อสมาชิก • <span id="welcomeSent"></span></p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer select-none">
+              <input id="welcomeEnabled" type="checkbox" class="w-4 h-4 accent-fuchsia-500" />
+              เปิดใช้งาน
+            </label>
+          </div>
+          <textarea id="welcomeText" rows="5" maxlength="1000" class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-fuchsia-400"></textarea>
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button id="welcomeDefault" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">↺ ข้อความเริ่มต้น</button>
+            <button id="welcomeSave" type="button" class="px-4 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-xs font-extrabold text-white cursor-pointer">💾 บันทึก</button>
+          </div>
+        </div>
         <div class="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3">
           <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden">
             <div class="grid grid-cols-2 gap-1.5 p-2 border-b border-slate-800">
@@ -1651,7 +1669,7 @@
         });
         if (target === 'stats' && Date.now() - statsLoadedAt > 30000) loadStatsDashboard();
         if (target === 'stats') loadLiveApps();
-        if (target === 'inbox') loadInbox(true);
+        if (target === 'inbox') { loadInbox(true); loadWelcome(); }
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
         if (target === 'playlists') loadAdminPlaylists();
@@ -2433,6 +2451,40 @@
     const inboxTime = (ms) => {
       try { return new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return ''; }
     };
+    // ---- Welcome message (worker: /api/admin/welcome, KV welcome_msg)
+    let welcomeDefaultText = '';
+    function renderWelcome(d) {
+      welcomeDefaultText = d.defaultText || '';
+      document.getElementById('welcomeEnabled').checked = d.enabled !== false;
+      document.getElementById('welcomeText').value = d.text || '';
+      document.getElementById('welcomeSent').textContent = 'ส่งไปแล้ว ' + Number(d.sent || 0).toLocaleString('th-TH') + ' คน';
+    }
+    async function loadWelcome() {
+      try {
+        const res = await adminFetch(statsEp() + '/api/admin/welcome');
+        const d = await res.json();
+        if (d.ok) renderWelcome(d);
+      } catch {}
+    }
+    document.getElementById('welcomeDefault').addEventListener('click', () => {
+      if (welcomeDefaultText) document.getElementById('welcomeText').value = welcomeDefaultText;
+    });
+    document.getElementById('welcomeSave').addEventListener('click', async () => {
+      try {
+        const res = await adminFetch(statsEp() + '/api/admin/welcome', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled: document.getElementById('welcomeEnabled').checked, text: document.getElementById('welcomeText').value }),
+        });
+        const d = await res.json();
+        if (!d.ok) throw new Error(d.error || 'HTTP ' + res.status);
+        renderWelcome(d);
+        showToast('✅ บันทึกข้อความต้อนรับแล้ว');
+      } catch (err) {
+        showToast('❌ บันทึกไม่สำเร็จ: ' + err.message, true);
+      }
+    });
+
     async function loadInbox(markSeen) {
       try {
         const res = await adminFetch(`${ADMIN_API}/api/admin/inbox${markSeen ? '?markSeen=1' : ''}`);
