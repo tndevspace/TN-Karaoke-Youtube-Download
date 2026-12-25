@@ -208,7 +208,7 @@
       <nav class="hidden xl:flex items-center gap-5 text-[13px] font-semibold text-slate-300 whitespace-nowrap">
         <a href="#features" data-i18n="navFeatures" class="hover:text-amber-300 transition">ฟีเจอร์เด่น</a>
         <a href="#download" data-i18n="navDownload" class="hover:text-amber-300 transition">ดาวน์โหลด</a>
-        <a href="/web/" data-i18n="navWeb" class="text-sky-300 hover:text-sky-200 font-bold transition">▶️ เล่นบนเว็บ</a>
+        <a href="/web/" target="_blank" rel="noopener" data-i18n="navWeb" class="text-sky-300 hover:text-sky-200 font-bold transition">▶️ เล่นบนเว็บ</a>
         <a href="#top-chart" data-i18n="navTopChart" class="text-amber-300 hover:text-amber-200 font-bold transition">🔥 เพลงฮิต</a>
         <a href="#manual" data-i18n="navManual" class="hover:text-amber-300 transition">คู่มือใช้งาน</a>
         <a href="#gear" data-i18n="navGear" class="hover:text-amber-300 transition">อุปกรณ์แนะนำ</a>
@@ -238,7 +238,7 @@
               <a href="#top" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>⬆️</span> <span data-i18n="backToTop">ขึ้นบนสุด</span></a>
               <a href="#features" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>✨</span> <span data-i18n="navFeatures">ฟีเจอร์เด่น</span></a>
               <a href="#download" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>⬇️</span> <span data-i18n="navDownload">ดาวน์โหลด</span></a>
-              <a href="/web/" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-sky-400/10 text-sky-300"><span data-i18n="navWeb">▶️ เล่นบนเว็บ</span></a>
+              <a href="/web/" target="_blank" rel="noopener" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-sky-400/10 text-sky-300"><span data-i18n="navWeb">▶️ เล่นบนเว็บ</span></a>
               <a href="#top-chart" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10 text-amber-300"><span data-i18n="navTopChart">🔥 เพลงฮิต</span></a>
               <a href="#playlists" data-section="playlists" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>🎶</span> <span data-i18n="navPlaylists">เพลย์ลิสต์แนะนำ</span></a>
               <a href="#channels" data-section="channels" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>🎵</span> <span data-i18n="navChannels">ช่องเพลงแนะนำ</span></a>
@@ -726,7 +726,7 @@
               </div>
               <a
                 id="btnWebApp"
-                href="/web/"
+                href="/web/" target="_blank" rel="noopener"
                 class="w-full md:w-auto md:inline-flex py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-between gap-6 shadow-lg shadow-cyan-600/25 transition"
               >
                 <span>▶️ เล่นบนเว็บเลย</span>
@@ -1491,7 +1491,7 @@
     (() => {
       try {
         if (!/Web0S|webOS|Tizen|SmartTV|SMART-TV|NetCast|HbbTV|VIDAA|Viera/i.test(navigator.userAgent) || /Android/i.test(navigator.userAgent)) return;
-        const go = (e) => { if (window.__tnWebPlayOff) return; e.preventDefault(); window.location.href = '/web/'; };
+        const go = (e) => { if (window.__tnWebPlayOff) return; e.preventDefault(); const w = window.open('/web/', '_blank'); if (w) { try { w.opener = null; } catch (er) {} } else window.location.href = '/web/'; };
         const apk = document.getElementById('btnAndroidApk');
         if (apk) { apk.addEventListener('click', go, true); const t = apk.querySelector('span'); if (t) t.textContent = '📺 เล่นบนทีวีเครื่องนี้ (เว็บ)'; }
         const hd = document.getElementById('heroBtnDl');

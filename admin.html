@@ -573,7 +573,7 @@
                     <button type="button" onclick="setAllMaintTargets(false)" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold cursor-pointer">ล้างเลือก</button>
                   </div>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-bold">
                   <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
                     <input id="maintTargetWeb" type="checkbox" checked class="w-4 h-4 accent-amber-400" />
                     <span class="text-slate-200">🌐 หน้าเว็บ</span>
@@ -589,6 +589,14 @@
                   <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
                     <input id="maintTargetAndroid" type="checkbox" checked class="w-4 h-4 accent-emerald-400" />
                     <span class="text-slate-200">🤖 Android</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+                    <input id="maintTargetIos" type="checkbox" checked class="w-4 h-4 accent-sky-400" />
+                    <span class="text-slate-200">📱 iPhone / iPad</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer">
+                    <input id="maintTargetWebPlay" type="checkbox" checked class="w-4 h-4 accent-cyan-400" />
+                    <span class="text-slate-200">📺 เล่นบนเว็บ</span>
                   </label>
                 </div>
               </div>
@@ -2232,7 +2240,7 @@
     }
 
     function setAllMaintTargets(val) {
-      ['maintTargetWeb', 'maintTargetWin', 'maintTargetMac', 'maintTargetAndroid'].forEach((id) => {
+      ['maintTargetWeb', 'maintTargetWin', 'maintTargetMac', 'maintTargetAndroid', 'maintTargetIos', 'maintTargetWebPlay'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.checked = Boolean(val);
       });
@@ -2256,6 +2264,9 @@
       const elWin = document.getElementById('maintTargetWin'); if (elWin) elWin.checked = mt.windows !== false;
       const elMac = document.getElementById('maintTargetMac'); if (elMac) elMac.checked = mt.macos !== false;
       const elAnd = document.getElementById('maintTargetAndroid'); if (elAnd) elAnd.checked = mt.android !== false;
+      // iPhone web app / play on the web: saved before these existed -> they followed "web"
+      const elIos = document.getElementById('maintTargetIos'); if (elIos) elIos.checked = (mt.ios ?? mt.web) !== false;
+      const elWp = document.getElementById('maintTargetWebPlay'); if (elWp) elWp.checked = (mt.webplay ?? mt.web) !== false;
       document.getElementById('ctrlMaintStartAt').value = toLocalInputVal(sc.maintenanceStartAt);
       document.getElementById('ctrlMaintEndAt').value = toLocalInputVal(sc.maintenanceEndAt);
       document.getElementById('ctrlDownloadsEnabled').checked = sc.downloadsEnabled !== false;
@@ -4601,6 +4612,8 @@
           windows: document.getElementById('maintTargetWin')?.checked !== false,
           macos: document.getElementById('maintTargetMac')?.checked !== false,
           android: document.getElementById('maintTargetAndroid')?.checked !== false,
+          ios: document.getElementById('maintTargetIos')?.checked !== false,
+          webplay: document.getElementById('maintTargetWebPlay')?.checked !== false,
         },
         maintenanceStartAt: fromLocalInputVal(document.getElementById('ctrlMaintStartAt').value),
         maintenanceEndAt: fromLocalInputVal(document.getElementById('ctrlMaintEndAt').value),
