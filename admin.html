@@ -655,6 +655,10 @@
                   <input id="dlTargetIos" type="checkbox" checked class="w-4 h-4 accent-cyan-400" />
                   <span class="text-slate-200">📱 iPhone / iPad</span>
                 </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950 border border-slate-800 cursor-pointer" title="ปิด = ซ่อนเมนู/การ์ด เล่นบนเว็บ และหน้า karaoke.melodae.com/web ขึ้นว่าปิดให้บริการชั่วคราว">
+                  <input id="dlTargetWeb" type="checkbox" checked class="w-4 h-4 accent-cyan-400" />
+                  <span class="text-slate-200">📺 เล่นบนเว็บ (ทีวี / คอม)</span>
+                </label>
               </div>
             </div>
 
@@ -2221,7 +2225,7 @@
     }
 
     function setAllDlTargets(val) {
-      ['dlTargetWin', 'dlTargetMac', 'dlTargetAndroid', 'dlTargetIos'].forEach((id) => {
+      ['dlTargetWin', 'dlTargetMac', 'dlTargetAndroid', 'dlTargetIos', 'dlTargetWeb'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.checked = Boolean(val);
       });
@@ -2257,7 +2261,7 @@
       document.getElementById('ctrlDownloadsEnabled').checked = sc.downloadsEnabled !== false;
       document.getElementById('ctrlDownloadsDisabledMsg').value = sc.downloadsDisabledMessage || '';
       const dt = sc.downloadTargets || {};
-      [['dlTargetWin', 'windows'], ['dlTargetMac', 'macos'], ['dlTargetAndroid', 'android'], ['dlTargetIos', 'ios']].forEach(([id, k]) => {
+      [['dlTargetWin', 'windows'], ['dlTargetMac', 'macos'], ['dlTargetAndroid', 'android'], ['dlTargetIos', 'ios'], ['dlTargetWeb', 'web']].forEach(([id, k]) => {
         const el = document.getElementById(id);
         if (el) el.checked = dt[k] !== false;
       });
@@ -4607,6 +4611,7 @@
           macos: document.getElementById('dlTargetMac')?.checked !== false,
           android: document.getElementById('dlTargetAndroid')?.checked !== false,
           ios: document.getElementById('dlTargetIos')?.checked !== false,
+          web: document.getElementById('dlTargetWeb')?.checked !== false,
         },
         announcement: document.getElementById('ctrlAnnouncement').value.trim(),
         uiButtons: Object.fromEntries(

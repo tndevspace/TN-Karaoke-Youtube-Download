@@ -208,6 +208,7 @@
       <nav class="hidden xl:flex items-center gap-5 text-[13px] font-semibold text-slate-300 whitespace-nowrap">
         <a href="#features" data-i18n="navFeatures" class="hover:text-amber-300 transition">ฟีเจอร์เด่น</a>
         <a href="#download" data-i18n="navDownload" class="hover:text-amber-300 transition">ดาวน์โหลด</a>
+        <a href="/web/" data-i18n="navWeb" class="text-sky-300 hover:text-sky-200 font-bold transition">▶️ เล่นบนเว็บ</a>
         <a href="#top-chart" data-i18n="navTopChart" class="text-amber-300 hover:text-amber-200 font-bold transition">🔥 เพลงฮิต</a>
         <a href="#manual" data-i18n="navManual" class="hover:text-amber-300 transition">คู่มือใช้งาน</a>
         <a href="#gear" data-i18n="navGear" class="hover:text-amber-300 transition">อุปกรณ์แนะนำ</a>
@@ -237,6 +238,7 @@
               <a href="#top" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>⬆️</span> <span data-i18n="backToTop">ขึ้นบนสุด</span></a>
               <a href="#features" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>✨</span> <span data-i18n="navFeatures">ฟีเจอร์เด่น</span></a>
               <a href="#download" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>⬇️</span> <span data-i18n="navDownload">ดาวน์โหลด</span></a>
+              <a href="/web/" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-sky-400/10 text-sky-300"><span data-i18n="navWeb">▶️ เล่นบนเว็บ</span></a>
               <a href="#top-chart" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10 text-amber-300"><span data-i18n="navTopChart">🔥 เพลงฮิต</span></a>
               <a href="#playlists" data-section="playlists" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>🎶</span> <span data-i18n="navPlaylists">เพลย์ลิสต์แนะนำ</span></a>
               <a href="#channels" data-section="channels" class="nav-menu-link px-3 py-2.5 rounded-xl hover:bg-amber-400/10"><span>🎵</span> <span data-i18n="navChannels">ช่องเพลงแนะนำ</span></a>
@@ -699,6 +701,41 @@
                 <img src="./app-qr.png" width="132" height="132" alt="QR เปิดแอปบน iPhone / iPad" class="block w-[132px] h-[132px]" />
               </div>
               <span class="text-[11px] text-sky-200/80 font-semibold">สแกนด้วยกล้อง iPhone / iPad</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Play on the web: smart TVs (LG webOS, Samsung Tizen), any computer or tablet; same app as /app-ios/ -->
+        <div id="webCard" class="ktv-card rounded-3xl p-6 sm:p-7 lg:col-span-3 border-cyan-400/30">
+          <div class="flex flex-col md:flex-row md:items-center gap-5">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-3.5 mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500/25 to-teal-600/20 border border-cyan-400/40 flex items-center justify-center text-2xl shrink-0">📺</div>
+                <div class="min-w-0">
+                  <h3 class="text-lg font-extrabold text-white">เล่นบนเว็บ (ทีวี LG / Samsung / คอมไหนก็ได้)</h3>
+                  <p class="text-xs text-cyan-200/75">ไม่ต้องติดตั้ง เปิดในเบราว์เซอร์แล้วร้องได้เลย สำหรับทีวีที่ลงแอป Android ไม่ได้</p>
+                </div>
+                <span class="ml-auto px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/35 text-cyan-300 text-[11px] font-bold shrink-0">ใหม่!</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-4 text-[11px] font-bold">
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-cyan-400/25 text-cyan-100">📺 ทีวี LG (webOS)</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-cyan-400/25 text-cyan-100">📺 ทีวี Samsung (Tizen)</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-cyan-400/25 text-cyan-100">📽️ โปรเจ็คเตอร์ / สมาร์ททีวีที่มีเบราว์เซอร์</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-cyan-400/25 text-cyan-100">💻 Windows / Mac / Chromebook</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/5 border border-cyan-400/25 text-cyan-100">📱 แท็บเล็ต / มือถือทุกยี่ห้อ</span>
+              </div>
+              <a
+                id="btnWebApp"
+                href="/web/"
+                class="w-full md:w-auto md:inline-flex py-3.5 px-5 rounded-xl bg-gradient-to-r from-cyan-500 via-teal-500 to-emerald-500 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-between gap-6 shadow-lg shadow-cyan-600/25 transition"
+              >
+                <span>▶️ เล่นบนเว็บเลย</span>
+                <span class="text-[11px] font-bold opacity-85">ฟรี</span>
+              </a>
+              <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+                * บนทีวี: เปิดเบราว์เซอร์ของทีวี แล้วพิมพ์ <strong class="text-cyan-200">karaoke.melodae.com/web</strong> ใช้ Magic Remote / ปุ่มลูกศรเลือกเพลงได้
+                · ทีวี Android / กล่อง Android TV ใช้แอป Android ด้านบนจะได้ฟีเจอร์ครบกว่า (ขอเพลงผ่านมือถือ, คุมด้วยมือถือ)
+              </p>
             </div>
           </div>
         </div>
@@ -1396,14 +1433,14 @@
       t = t && typeof t === 'object' ? t : {};
       let desk = 0;
       let shown = 0;
-      [['winCard', 'windows'], ['macCard', 'macos'], ['androidCard', 'android'], ['iosCard', 'ios']].forEach(([id, k]) => {
+      [['winCard', 'windows'], ['macCard', 'macos'], ['androidCard', 'android'], ['iosCard', 'ios'], ['webCard', 'web']].forEach(([id, k]) => {
         const el = document.getElementById(id);
         if (!el) return;
         const on = t[k] !== false;
         el.classList.toggle('hidden', !on);
         if (on) {
           shown++;
-          if (k !== 'ios') desk++;
+          if (k !== 'ios' && k !== 'web') desk++;
         }
       });
       const grid = document.getElementById('downloadCardsGrid');
@@ -1413,6 +1450,9 @@
       }
       const hb = document.getElementById('heroBtnIos');
       if (hb) hb.classList.toggle('hidden', t.ios === false);
+      // "play on the web" (admin switch): menu links too, and smart TVs stop being sent there
+      window.__tnWebPlayOff = t.web === false;
+      document.querySelectorAll('a[href="/web/"]').forEach((a) => { if (a.id !== 'btnWebApp') (a.closest('.nav-menu-link') || a).classList.toggle('hidden', t.web === false); });
       // install guide: only the platforms that are on, a line between the ones left
       let firstBlock = true;
       [['win-install', 'windows'], ['mac-install', 'macos'], ['android-install', 'android'], ['ios-install', 'ios']].forEach(([id, k]) => {
@@ -1446,6 +1486,19 @@
       const gridEl = document.getElementById('downloadCardsGrid');
       if (gridEl) ['opacity-35', 'pointer-events-none', 'select-none'].forEach((c) => gridEl.classList.toggle(c, off));
     }
+    // Smart TVs that cannot install an APK (LG webOS, Samsung Tizen, ...): the Android button and the
+    // hero download button go to the web app instead of a download the TV cannot save.
+    (() => {
+      try {
+        if (!/Web0S|webOS|Tizen|SmartTV|SMART-TV|NetCast|HbbTV|VIDAA|Viera/i.test(navigator.userAgent) || /Android/i.test(navigator.userAgent)) return;
+        const go = (e) => { if (window.__tnWebPlayOff) return; e.preventDefault(); window.location.href = '/web/'; };
+        const apk = document.getElementById('btnAndroidApk');
+        if (apk) { apk.addEventListener('click', go, true); const t = apk.querySelector('span'); if (t) t.textContent = '📺 เล่นบนทีวีเครื่องนี้ (เว็บ)'; }
+        const hd = document.getElementById('heroBtnDl');
+        if (hd) { hd.addEventListener('click', go, true); hd.removeAttribute('data-i18n'); hd.textContent = '📺 เล่นบนทีวีเครื่องนี้เลย'; }
+      } catch {}
+    })();
+
     // On an iPhone / iPad the hero button opens the web app straight away
     (() => {
       try {
@@ -1821,6 +1874,7 @@
       th: {
         navFeatures: 'ฟีเจอร์เด่น',
         navDownload: 'ดาวน์โหลด',
+        navWeb: '▶️ เล่นบนเว็บ',
         navTopChart: '🔥 เพลงฮิต',
         navManual: 'คู่มือใช้งาน',
         navGear: 'อุปกรณ์แนะนำ',
@@ -1895,6 +1949,7 @@
       en: {
         navFeatures: 'Features',
         navDownload: 'Download',
+        navWeb: '▶️ Play on the web',
         navTopChart: '🔥 Top Hot',
         navManual: 'Manual',
         navGear: 'KTV Gear',
