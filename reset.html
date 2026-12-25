@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>ตั้งรหัสผ่านใหม่ — TN Karaoke KTV</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #2a1640, #07060d 60%); color: #e2e8f0;
+      font-family: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { width: 100%; max-width: 420px; background: rgba(20, 18, 31, .96); border: 1px solid #3b3054; border-radius: 22px; padding: 26px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-weight: 800; color: #fbbf24; }
+    .brand img { width: 36px; height: 36px; border-radius: 10px; }
+    h1 { font-size: 20px; margin: 0 0 6px; color: #fff; }
+    .sub { font-size: 13px; color: #94a3b8; margin: 0 0 18px; line-height: 1.6; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin: 14px 0 6px; }
+    .field { position: relative; }
+    input { width: 100%; padding: 13px 44px 13px 14px; border-radius: 12px; border: 1px solid #334155; background: #0b0a14; color: #fff; font-size: 15px; outline: none; }
+    input:focus { border-color: #c026d3; box-shadow: 0 0 0 3px rgba(192, 38, 211, .25); }
+    .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #94a3b8; font-size: 18px; cursor: pointer; padding: 6px; }
+    .meter { height: 6px; border-radius: 6px; background: #1e293b; margin-top: 8px; overflow: hidden; }
+    .meter > div { height: 100%; width: 0; transition: width .2s, background .2s; }
+    .mlabel { font-size: 11px; margin-top: 5px; color: #94a3b8; min-height: 15px; }
+    ul.rules { list-style: none; padding: 0; margin: 12px 0 0; font-size: 12px; color: #94a3b8; line-height: 1.9; }
+    ul.rules li::before { content: '○ '; }
+    ul.rules li.ok { color: #6ee7b7; }
+    ul.rules li.ok::before { content: '✓ '; }
+    .btn { width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 14px; font-size: 15px; font-weight: 800; color: #fff; cursor: pointer;
+      background: linear-gradient(90deg, #c026d3, #7c3aed); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .msg { margin-top: 14px; padding: 11px 12px; border-radius: 12px; font-size: 13px; line-height: 1.6; display: none; }
+    .msg.err { display: block; background: rgba(244, 63, 94, .12); border: 1px solid rgba(244, 63, 94, .4); color: #fda4af; }
+    .msg.ok { display: block; background: rgba(16, 185, 129, .12); border: 1px solid rgba(16, 185, 129, .4); color: #6ee7b7; }
+    .hidden { display: none !important; }
+    a { color: #f0abfc; }
+    .tip { font-size: 11px; color: #64748b; margin-top: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand"><img src="./logo.png" alt="" /> TN Karaoke KTV</div>
+
+    <div id="loading"><p class="sub">กำลังตรวจสอบลิงก์…</p></div>
+
+    <div id="bad" class="hidden">
+      <h1>ลิงก์ใช้ไม่ได้แล้ว</h1>
+      <p class="sub" id="badText">ลิงก์หมดอายุหรือถูกใช้ไปแล้ว กลับไปที่แอปแล้วกด "ลืมรหัสผ่าน" เพื่อขอลิงก์ใหม่</p>
+    </div>
+
+    <form id="form" class="hidden" autocomplete="on">
+      <h1>ตั้งรหัสผ่านใหม่</h1>
+      <p class="sub">สำหรับบัญชี <b id="acct" style="color:#fff"></b></p>
+      <input type="email" id="username" autocomplete="username" class="hidden" />
+
+      <label for="pw">รหัสผ่านใหม่</label>
+      <div class="field">
+        <input id="pw" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        <button type="button" class="eye" data-for="pw" aria-label="แสดงรหัสผ่าน">👁</button>
+      </div>
+      <div class="meter"><div id="bar"></div></div>
+      <div class="mlabel" id="mlabel"></div>
+
+      <label for="pw2">ยืนยันรหัสผ่านใหม่</label>
+      <div class="field">
+        <input id="pw2" type="password" autocomplete="new-password" maxlength="128" required />
+        <button type="button" class="eye" data-for="pw2" aria-label="แสดงรหัสผ่าน">👁</button>
+      </div>
+
+      <ul class="rules">
+        <li id="rLen">อย่างน้อย 8 ตัวอักษร (ยิ่งยาวยิ่งปลอดภัย ใช้เป็นวลีได้)</li>
+        <li id="rCommon">ไม่ใช่รหัสที่เดาง่าย เช่น 12345678, password</li>
+        <li id="rMatch">ช่องยืนยันตรงกัน</li>
+      </ul>
+
+      <button class="btn" id="go" type="submit">บันทึกรหัสผ่านใหม่</button>
+      <div class="msg" id="msg"></div>
+      <p class="tip">ระบบจะเช็คว่ารหัสนี้เคยหลุดจากเหตุการณ์ข้อมูลรั่วไหลหรือไม่ (ส่งเพียงส่วนหนึ่งของรหัสที่เข้ารหัสแล้ว ไม่ส่งรหัสจริง) หลังเปลี่ยนรหัส ทุกเครื่องจะถูกออกจากระบบเพื่อความปลอดภัย</p>
+    </form>
+
+    <div id="done" class="hidden">
+      <h1>เปลี่ยนรหัสผ่านแล้ว ✅</h1>
+      <p class="sub">กลับไปที่แอป แล้วเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้เลย ทุกเครื่องที่เคยล็อกอินไว้ถูกออกจากระบบแล้ว</p>
+      <a class="btn" style="display:block;text-align:center;text-decoration:none" href="./">กลับหน้าแรก</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var API = 'https://telemetry.melodae.com';
+      var token = (new URLSearchParams(location.search).get('t') || '').trim();
+      // keep the token out of the address bar / history once read
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      var $ = function (id) { return document.getElementById(id); };
+      var COMMON = ['12345678', '123456789', '1234567890', 'password', 'password1', 'password123', 'qwerty123', 'qwertyui', 'qwertyuiop', '11111111', '00000000', '88888888', '12341234', '1q2w3e4r', 'abcd1234', 'iloveyou', 'karaoke123'];
+      var email = '';
+
+      function show(id) { ['loading', 'bad', 'form', 'done'].forEach(function (k) { $(k).classList.toggle('hidden', k !== id); }); }
+
+      function score(pw) {
+        if (!pw) return 0;
+        var low = pw.toLowerCase();
+        if (pw.length < 8 || COMMON.indexOf(low) >= 0 || /^(.)\1+$/.test(pw)) return 1;
+        var kinds = 0;
+        if (/[a-z]/.test(pw)) kinds++;
+        if (/[A-Z]/.test(pw)) kinds++;
+        if (/[0-9]/.test(pw)) kinds++;
+        if (/[^a-zA-Z0-9]/.test(pw)) kinds++;
+        var s = pw.length >= 16 ? 4 : pw.length >= 12 ? 3 : 2;
+        if (kinds >= 3) s++;
+        return Math.min(4, s);
+      }
+
+      function refresh() {
+        var pw = $('pw').value, pw2 = $('pw2').value;
+        var s = score(pw);
+        var colors = ['#1e293b', '#ef4444', '#f59e0b', '#22c55e', '#10b981'];
+        var names = ['', 'อ่อนมาก', 'พอใช้', 'ดี', 'แข็งแรงมาก'];
+        $('bar').style.width = (s * 25) + '%';
+        $('bar').style.background = colors[s];
+        $('mlabel').textContent = pw ? 'ความปลอดภัย: ' + names[s] : '';
+        $('rLen').classList.toggle('ok', pw.length >= 8);
+        $('rCommon').classList.toggle('ok', pw.length >= 8 && s > 1);
+        $('rMatch').classList.toggle('ok', !!pw && pw === pw2);
+      }
+
+      function msg(text, ok) { var m = $('msg'); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+      Array.prototype.forEach.call(document.querySelectorAll('.eye'), function (b) {
+        b.addEventListener('click', function () {
+          var i = $(b.getAttribute('data-for'));
+          i.type = i.type === 'password' ? 'text' : 'password';
+        });
+      });
+      $('pw').addEventListener('input', refresh);
+      $('pw2').addEventListener('input', refresh);
+
+      function post(path, body) {
+        return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); });
+      }
+
+      if (!/^[0-9a-f]{64}$/.test(token)) { show('bad'); return; }
+      post('/api/auth/password/reset', { token: token, checkOnly: true }).then(function (d) {
+        if (!d || !d.ok) { if (d && d.error) $('badText').textContent = d.error; show('bad'); return; }
+        email = d.email || '';
+        $('acct').textContent = email;
+        $('username').value = email;
+        show('form');
+        $('pw').focus();
+      }).catch(function () { $('badText').textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองเปิดลิงก์อีกครั้ง'; show('bad'); });
+
+      $('form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pw = $('pw').value;
+        if (pw.length < 8) return msg('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร');
+        if (pw !== $('pw2').value) return msg('ช่องยืนยันรหัสผ่านไม่ตรงกัน');
+        $('go').disabled = true;
+        $('go').textContent = 'กำลังบันทึก…';
+        post('/api/auth/password/reset', { token: token, password: pw }).then(function (d) {
+          if (d && d.ok) { show('done'); return; }
+          if (d && d.expired) { $('badText').textContent = d.error; show('bad'); return; }
+          msg((d && d.error) || 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง');
+        }).catch(function () { msg('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'); }).then(function () {
+          $('go').disabled = false;
+          $('go').textContent = 'บันทึกรหัสผ่านใหม่';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
