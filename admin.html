@@ -390,14 +390,18 @@
               <h3 class="text-sm font-extrabold text-white">🗺️ แผนที่ผู้ใช้</h3>
               <p id="devMapSummary" class="text-xs text-slate-400 mt-0.5">-</p>
             </div>
-            <div class="flex gap-1.5">
-              <button type="button" data-devmap-filter="all" onclick="setDevMapFilter('all')">ทั้งหมด 30 วัน</button>
+            <div class="flex flex-wrap gap-1.5 justify-end">
               <button type="button" data-devmap-filter="online" onclick="setDevMapFilter('online')">ออนไลน์ตอนนี้</button>
-              <button type="button" data-devmap-filter="gps" onclick="setDevMapFilter('gps')">GPS</button>
+              <button type="button" data-devmap-filter="1" onclick="setDevMapFilter(1)">วันนี้</button>
+              <button type="button" data-devmap-filter="7" onclick="setDevMapFilter(7)">7 วัน</button>
+              <button type="button" data-devmap-filter="30" onclick="setDevMapFilter(30)">30 วัน</button>
+              <button type="button" data-devmap-filter="90" onclick="setDevMapFilter(90)">90 วัน</button>
+              <button type="button" data-devmap-filter="365" onclick="setDevMapFilter(365)">1 ปี</button>
+              <button type="button" data-devmap-filter="gps" onclick="toggleDevMapGps()">📡 เฉพาะ GPS</button>
             </div>
           </div>
           <div id="devMap" class="mt-4 h-[22rem] sm:h-[28rem] rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 z-0 relative"></div>
-          <p class="text-[10px] text-slate-500 mt-2">แตะวงกลมเพื่อดูรายชื่อเครื่อง • 🟢 มีเครื่องออนไลน์ 🟣 ออฟไลน์ • <span class="text-sky-300">ขอบทึบสีฟ้า = GPS</span> (ผู้ใช้อนุญาตในแอป ละเอียดประมาณ 1 กม.) • ขอบเส้นประ = ประมาณจาก IP ของผู้ให้บริการอินเทอร์เน็ต (ระดับเมือง/อำเภอ เน็ตมือถือมักขึ้นเป็นกรุงเทพฯ)</p>
+          <p class="text-[10px] text-slate-500 mt-2">แตะวงกลมเพื่อดูรายชื่อเครื่อง • 🟢 มีเครื่องออนไลน์ 🟣 ออฟไลน์ • <span class="text-sky-300">ขอบทึบสีฟ้า = GPS</span> • เก็บข้อมูลย้อนหลัง 1 ปี (ผู้ใช้อนุญาตในแอป ละเอียดประมาณ 1 กม.) • ขอบเส้นประ = ประมาณจาก IP ของผู้ให้บริการอินเทอร์เน็ต (ระดับเมือง/อำเภอ เน็ตมือถือมักขึ้นเป็นกรุงเทพฯ)</p>
         </div>
 
         <!-- Devices: grouped online / offline -->
@@ -3853,7 +3857,10 @@
     // Leaflet + OpenStreetMap tiles (darkened), loaded the first time the map is drawn.
     let devMap = null;
     let devMapLayer = null;
-    let devMapFilter = 'all';
+    let devMapFilter = 30; // 'online' or a number of days (1, 7, 30, 90, 365)
+    let devMapGpsOnly = false;
+    const devMapCache = {}; // days -> { at, list } from /api/admin/devmap (read only when a range is picked)
+    let devMapLoading = 0;
     let devMapFitted = false;
     let devMapPopupOpen = false; // auto refresh waits while a place is open
     let leafletPromise = null;
@@ -3895,8 +3902,38 @@
       return p ? `${p.src}:${p.lat.toFixed(2)},${p.lng.toFixed(2)}` : '';
     };
 
+    // Devices for the chosen range: 'online' and 30 days come from the stats already loaded; other ranges
+    // are read once from the worker and kept for 5 minutes (online dots follow the latest stats).
+    function devMapSource() {
+      if (devMapFilter === 'online') return lastDevices.filter((d) => d.online);
+      const c = devMapCache[devMapFilter];
+      const fresh = c && Date.now() - c.at < 5 * 60 * 1000;
+      if (!fresh && devMapLoading !== devMapFilter) loadDevMapRange(devMapFilter);
+      const since = Date.now() - devMapFilter * 86400000;
+      const loaded = lastDevices.filter((d) => (Date.parse(d.lastSeen || '') || 0) > since);
+      if (!c) return loaded;
+      const byId = new Map(c.list.map((d) => [d.deviceId, d]));
+      for (const d of loaded) byId.set(d.deviceId, d); // the stats copy is newer
+      return [...byId.values()];
+    }
+    async function loadDevMapRange(days) {
+      devMapLoading = days;
+      try {
+        const res = await adminFetch(statsEp() + '/api/admin/devmap?days=' + days);
+        const d = await res.json();
+        if (d.ok) devMapCache[days] = { at: Date.now(), list: d.devices || [] };
+      } catch {} finally {
+        if (devMapLoading === days) devMapLoading = 0;
+      }
+      if (devMapFilter === days) renderDeviceMap();
+    }
+    function toggleDevMapGps() {
+      devMapGpsOnly = !devMapGpsOnly;
+      setDevMapFilter(devMapFilter);
+    }
+
     function setDevMapFilter(f) {
-      devMapFilter = f === 'online' || f === 'gps' ? f : 'all';
+      devMapFilter = f === 'online' ? f : [1, 7, 30, 90, 365].includes(Number(f)) ? Number(f) : 30;
       devMapFitted = false;
       // an open popup holds the markers still (see renderDeviceMap): close it so the filter applies
       if (devMap) devMap.closePopup();
@@ -3941,8 +3978,8 @@
     async function renderDeviceMap(focusId = '') {
       const box = document.getElementById('devMap');
       if (!box) return;
-      const all = lastDevices.filter(hasPlace);
-      const list = devMapFilter === 'online' ? all.filter((d) => d.online) : devMapFilter === 'gps' ? all.filter((d) => devGps(d)) : all;
+      const all = devMapSource().filter(hasPlace);
+      const list = devMapGpsOnly ? all.filter((d) => devGps(d)) : all;
       const groups = new Map();
       for (const d of list) {
         const k = placeKey(d);
@@ -3953,10 +3990,13 @@
       const onlineCount = all.filter((d) => d.online).length;
       const gpsCount = all.filter((d) => devGps(d)).length;
       const places = new Set(all.map(placeKey)).size;
+      const rangeName = devMapFilter === 'online' ? 'ออนไลน์ตอนนี้' : devMapFilter === 1 ? 'วันนี้ (24 ชม.)' : devMapFilter === 365 ? '1 ปี' : `${devMapFilter} วัน`;
       document.getElementById('devMapSummary').textContent =
-        `${fmtN(all.length)} เครื่อง จาก ${fmtN(places)} จุด • ออนไลน์ตอนนี้ ${fmtN(onlineCount)} เครื่อง • GPS ${fmtN(gpsCount)} เครื่อง`;
+        `${rangeName}: ${fmtN(all.length)} เครื่อง จาก ${fmtN(places)} จุด • ออนไลน์ตอนนี้ ${fmtN(onlineCount)} เครื่อง • GPS ${fmtN(gpsCount)} เครื่อง` +
+        (devMapLoading === devMapFilter ? ' • กำลังโหลด…' : '');
       document.querySelectorAll('[data-devmap-filter]').forEach((b) => {
-        const on = b.getAttribute('data-devmap-filter') === devMapFilter;
+        const k = b.getAttribute('data-devmap-filter');
+        const on = k === 'gps' ? devMapGpsOnly : k === String(devMapFilter);
         b.className = `px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${on ? 'bg-sky-500/20 border-sky-400/50 text-sky-100' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'}`;
       });
       let L;
@@ -4017,7 +4057,8 @@
     async function showDeviceMap(deviceId) {
       const d = lastDevices.find((x) => x.deviceId === deviceId);
       if (!d || !hasPlace(d)) return;
-      if ((devMapFilter === 'online' && !d.online) || (devMapFilter === 'gps' && !devGps(d))) devMapFilter = 'all';
+      if (devMapFilter === 'online' && !d.online) devMapFilter = 30;
+      if (devMapGpsOnly && !devGps(d)) devMapGpsOnly = false;
       document.getElementById('devMapCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       await renderDeviceMap(deviceId);
       const g = devMapGroups.get(placeKey(d));
