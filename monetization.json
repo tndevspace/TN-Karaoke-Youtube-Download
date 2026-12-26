@@ -8,7 +8,9 @@
       "web": true,
       "windows": true,
       "macos": true,
-      "android": true
+      "android": true,
+      "ios": true,
+      "webplay": true
     },
     "maintenanceStartAt": "",
     "maintenanceEndAt": "",
@@ -18,7 +20,8 @@
       "windows": true,
       "macos": true,
       "android": true,
-      "ios": true
+      "ios": true,
+      "web": true
     },
     "announcement": "",
     "uiButtons": {
