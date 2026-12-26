@@ -346,7 +346,7 @@
         </div>
         <div class="ktv-card rounded-2xl p-4 sm:p-5">
           <div data-i18n="statVerLabel" class="text-[11px] font-semibold text-amber-200/70">เวอร์ชันล่าสุด</div>
-          <div id="statVersion" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-300 mt-1">v2.8.5</div>
+          <div id="statVersion" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-300 mt-1">v2.8.6</div>
           <div class="text-[10px] text-slate-400 mt-1">Windows, macOS, Android & iPhone</div>
         </div>
       </div>
@@ -469,7 +469,7 @@
     <div class="mt-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-fuchsia-500/10 to-cyan-500/10 border border-amber-400/30 p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <span id="latestFeatureBadge" data-i18n="newBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
-          ✨ ฟีเจอร์ใหม่ล่าสุดใน v2.8.5
+          ✨ ฟีเจอร์ใหม่ล่าสุดใน v2.8.6
         </span>
         <span data-i18n="newSub" class="text-[11px] text-slate-400">รองรับครบทั้ง Windows, macOS, Android และ iPhone / iPad</span>
       </div>
@@ -533,7 +533,7 @@
             <div class="space-y-3 mt-5">
               <a
                 id="btnWinSetup"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.5/TN-Karaoke-KTV-Setup-2.8.5.exe"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.6/TN-Karaoke-KTV-Setup-2.8.6.exe"
                 download
                 class="w-full py-3.5 px-5 rounded-xl ktv-gold-btn font-extrabold text-sm flex items-center justify-between transition"
               >
@@ -543,7 +543,7 @@
 
               <a
                 id="btnWinPortable"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.5/TN-Karaoke-KTV-Portable-2.8.5.exe"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.6/TN-Karaoke-KTV-Portable-2.8.6.exe"
                 download
                 class="w-full py-3 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/20 text-slate-100 font-semibold text-xs flex items-center justify-between transition"
               >
@@ -582,7 +582,7 @@
             <div class="space-y-3 mt-5">
               <a
                 id="btnMacArm"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.5/TN-Karaoke-KTV-2.8.5-mac-arm64.zip"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.6/TN-Karaoke-KTV-2.8.6-mac-arm64.zip"
                 download
                 class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white font-extrabold text-sm flex items-center justify-between border border-fuchsia-300/30 shadow-lg shadow-fuchsia-600/25 transition"
               >
@@ -592,7 +592,7 @@
 
               <a
                 id="btnMacIntel"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.5/TN-Karaoke-KTV-2.8.5-mac-x64.zip"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.6/TN-Karaoke-KTV-2.8.6-mac-x64.zip"
                 download
                 class="w-full py-3 px-5 rounded-xl bg-white/5 hover:bg-white/10 border border-amber-400/20 text-slate-100 font-semibold text-xs flex items-center justify-between transition"
               >
@@ -643,7 +643,7 @@
             <div class="space-y-3 mt-5">
               <a
                 id="btnAndroidApk"
-                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.5/TN-Karaoke-KTV-2.8.5-android.apk"
+                href="https://github.com/tndevspace/TN-Karaoke-Youtube-Download/releases/download/v2.8.6/TN-Karaoke-KTV-2.8.6-android.apk"
                 download
                 class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:brightness-110 text-slate-950 font-extrabold text-sm flex items-center justify-between shadow-lg shadow-emerald-600/25 transition"
               >
@@ -1384,7 +1384,7 @@
         // public builds only: tester pre-releases never reach the download buttons
         const latest = releases.find((r) => r && !r.prerelease && !r.draft);
         if (latest) {
-          const tag = latest.tag_name || 'v2.8.5';
+          const tag = latest.tag_name || 'v2.8.6';
           window.__latestReleaseTag = tag;
           statVersion.textContent = tag;
           if (typeof I18N !== 'undefined') {
@@ -1919,7 +1919,7 @@
         f7Desc: 'แถบเพลงฮิตวิ่งด้านบน (โชว์แม้เปิดเต็มจอ) กด 1 คลิกเพิ่มเข้าคิวทันที และเปิด/ปิดซ่อนแถบได้ตลอดเวลา',
         f8Title: 'ซิงก์คลาวด์ & จำล็อกอินถาวร',
         f8Desc: 'ล็อกอิน Google ซิงก์เพลย์ลิสต์ข้าม Windows/Mac/Android จำการล็อกอินข้ามการอัปเดตถาวร + แชร์ Shortlink ทาง LINE',
-        newBadge: '✨ ฟีเจอร์ใหม่ล่าสุดใน v2.8.5',
+        newBadge: '✨ ฟีเจอร์ใหม่ล่าสุดใน v2.8.6',
         newSub: 'รองรับครบทั้ง Windows, macOS, Android และ iPhone / iPad',
         n1Title: '🎮 ใช้มือถือเป็นรีโมท',
         n1Desc: 'กด "ควบคุมด้วยมือถือ" บนทีวี โปรเจคเตอร์ คอม หรือเว็บ แล้วสแกน QR ด้วยมือถือบัญชีเดียวกัน คุมได้ทันที เล่น หยุด ข้าม ปรับคีย์ จัดคิว เลือกเพลย์ลิสต์แนะนำ คุมได้หลายจอพร้อมกัน',
@@ -1994,7 +1994,7 @@
         f7Desc: 'Live scrolling Top Hot songs bar (even in Fullscreen!) — click any trending song to queue immediately or toggle ON/OFF anytime.',
         f8Title: 'Cloud Sync & Persistent Login',
         f8Desc: 'Sign in with Google to sync playlists across Windows/Mac/Android, stay logged in across app updates, and share short links on LINE.',
-        newBadge: '✨ What’s New in v2.8.5',
+        newBadge: '✨ What’s New in v2.8.6',
         newSub: 'Available across Windows, macOS, Android & iPhone / iPad',
         n1Title: '🎮 Your Phone as the Remote',
         n1Desc: 'Tap "Phone remote" on a TV, projector, computer or the web, then scan the QR with a phone signed in to the same account: play, pause, skip, change key, manage the queue and pick recommended playlists. One phone can control several screens',
