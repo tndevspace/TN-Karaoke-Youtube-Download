@@ -918,6 +918,32 @@
             </select>
             <div class="text-[10px] text-slate-400">กดบันทึกแล้ว แอปที่เปิดอยู่จะใช้ระดับใหม่ภายในไม่กี่นาที (มีผลกับเพลงที่ร้องหลังจากนั้น)</div>
           </div>
+          <!-- in-app Home page (monetization.json home) -->
+          <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 space-y-2.5">
+            <div class="text-xs font-extrabold text-amber-300">🏠 หน้าหลักในแอป (Android / iPhone เว็บแอป / Windows / Mac)</div>
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"><input id="homeEnabled" type="checkbox" class="w-4 h-4 accent-amber-500" /> เปิดแอปแล้วเข้าหน้าหลักเมื่อไม่มีเพลงค้างในคิว (ปุ่ม 🏠 กดได้เสมอ)</label>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <label class="block text-xs text-slate-300">ธีมเริ่มต้น
+                <select id="homeTheme" class="input mt-1"><option value="vip">VIP Lounge ทองคำ</option><option value="neon">Neon Cyber Club</option><option value="concert">เวทีคอนเสิร์ตใหญ่</option><option value="pool">ปาร์ตี้ริมสระ</option><option value="disco">ม่านแดงดิสโก้</option><option value="sakura">สวนซากุระยามค่ำ</option><option value="sky">Sky Lounge ชั้นบนสุด</option><option value="beach">ชายหาดใต้แสงเทียน</option><option value="aurora">ออโรร่ากาแล็กซี่</option><option value="acoustic">Acoustic Bar อบอุ่น</option></select></label>
+              <label class="block text-xs text-slate-300">ดนตรีคลอเริ่มต้น
+                <select id="homeMusic" class="input mt-1"><option value="">🔇 ไม่มีดนตรี</option><option value="lobby">🏨 ล็อบบี้โรงแรมหรู</option><option value="velvet">🍷 เวลเวทเลานจ์</option><option value="champagne">🥂 แชมเปญบาร์</option><option value="fireplace">🔥 ข้างเตาผิงอุ่นๆ</option><option value="midnight">🌙 แจ๊สเที่ยงคืน</option><option value="ocean">🌊 สายลมริมทะเล</option><option value="royal">👑 ห้องโถงหลวง</option><option value="starlight">✨ แสงดาว</option><option value="sunset">🌅 ระเบียงยามเย็น</option><option value="silk">🪶 ฝันละมุน</option></select></label>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"><input id="homeLock" type="checkbox" class="w-4 h-4 accent-amber-500" /> ล็อกธีมนี้ให้ทุกคน (เช่น ช่วงเทศกาล — ผู้ใช้เลือกธีมเองไม่ได้)</label>
+            <label class="flex items-center gap-2 text-xs text-slate-300">ความดังดนตรี <input id="homeVol" type="range" min="0" max="100" class="flex-1 accent-amber-500" /> <b id="homeVolVal" class="w-8 text-right text-white">30</b></label>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <input id="homeHeadline" class="input" maxlength="80" placeholder="หัวข้อใหญ่ (ไทย) เช่น วันนี้ร้องเพลงอะไรดี? 🎶" />
+              <input id="homeHeadlineEn" class="input" maxlength="80" placeholder="Headline (English)" />
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200">
+              <span class="text-slate-400">แสดงส่วน:</span>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="homeShowNews" type="checkbox" class="accent-amber-500" /> 📢 ข่าว/กิจกรรม</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="homeShowParty" type="checkbox" class="accent-amber-500" /> 🔴 ห้องปาร์ตี้</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="homeShowHot" type="checkbox" class="accent-amber-500" /> 🔥 เพลงฮิต</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="homeShowShop" type="checkbox" class="accent-amber-500" /> 🛍️ อุปกรณ์</label>
+              <label class="flex items-center gap-1.5 cursor-pointer"><input id="homeShowSocial" type="checkbox" class="accent-amber-500" /> 💛 กาแฟ/โซเชียล</label>
+            </div>
+            <div class="text-[10px] text-slate-400">ข่าวในหน้าหลักดึงจากแคมเปญ (ป๊อปอัป) ที่เปิดอยู่ · กดบันทึกแล้วแอปที่เปิดอยู่เห็นภายในไม่กี่นาที</div>
+          </div>
         </div>
       </section>
 
@@ -2170,6 +2196,7 @@
       loadParty();
     });
 
+    document.getElementById('homeVol')?.addEventListener('input', (e) => { document.getElementById('homeVolVal').textContent = e.target.value; });
     let ptyRulesVersion = 1;
     document.getElementById('ptyRulesBump')?.addEventListener('click', () => {
       if (!confirm('ให้ผู้ใช้ทุกคนต้องอ่านและกดยอมรับกติกาห้องใหม่อีกครั้ง? (มีผลหลังกดบันทึก)')) return;
@@ -2798,6 +2825,18 @@
       document.getElementById('dlMacIntel').value = ov.macIntelUrl || '';
 
       document.getElementById('scoreLevel').value = ['easy', 'normal', 'pro'].includes(configData.scoring?.level) ? configData.scoring.level : 'easy';
+      {
+        const hm = configData.home || {};
+        document.getElementById('homeEnabled').checked = hm.enabled !== false;
+        document.getElementById('homeTheme').value = hm.theme || 'vip';
+        document.getElementById('homeMusic').value = hm.music === '' ? '' : hm.music || 'lobby';
+        document.getElementById('homeLock').checked = Boolean(hm.lockTheme);
+        document.getElementById('homeVol').value = String(hm.musicVol ?? 30);
+        document.getElementById('homeVolVal').textContent = String(hm.musicVol ?? 30);
+        document.getElementById('homeHeadline').value = hm.headline || '';
+        document.getElementById('homeHeadlineEn').value = hm.headlineEn || '';
+        for (const k of ['News', 'Party', 'Hot', 'Shop', 'Social']) document.getElementById('homeShow' + k).checked = hm['show' + k] !== false;
+      }
       const upd = configData.appUpdate || {};
       document.getElementById('updLatestVersion').value = upd.latestVersion || '';
       document.getElementById('updForce').checked = Boolean(upd.forceUpdate);
@@ -5372,6 +5411,20 @@
       };
 
       configData.scoring = { ...(configData.scoring || {}), level: document.getElementById('scoreLevel').value || 'easy' };
+      configData.home = {
+        enabled: document.getElementById('homeEnabled').checked,
+        theme: document.getElementById('homeTheme').value || 'vip',
+        lockTheme: document.getElementById('homeLock').checked,
+        music: document.getElementById('homeMusic').value,
+        musicVol: Number(document.getElementById('homeVol').value),
+        headline: document.getElementById('homeHeadline').value.trim(),
+        headlineEn: document.getElementById('homeHeadlineEn').value.trim(),
+        showNews: document.getElementById('homeShowNews').checked,
+        showParty: document.getElementById('homeShowParty').checked,
+        showHot: document.getElementById('homeShowHot').checked,
+        showShop: document.getElementById('homeShowShop').checked,
+        showSocial: document.getElementById('homeShowSocial').checked,
+      };
       configData.appUpdate = {
         latestVersion: document.getElementById('updLatestVersion').value.trim().replace(/^v/i, ''),
         releaseNotes: document.getElementById('updNotes').value.trim(),
