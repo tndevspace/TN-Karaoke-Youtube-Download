@@ -4413,7 +4413,7 @@
                 <td class="py-2 px-2 text-slate-300 whitespace-nowrap">${Number(u.pl_bytes) > 4 ? '✓ มีเพลย์ลิสต์' : '—'}</td>
                 <td class="py-2 px-2 text-slate-400 whitespace-nowrap">${esc(relTime(u.created_at))}</td>
                 <td class="py-2 px-2">${memberPresence(u)}</td>
-                <td class="py-2 px-2 text-right whitespace-nowrap">${banButton('user', u.id, u.email)} ${testerButton(u)} <button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
+                <td class="py-2 px-2 text-right whitespace-nowrap">${banButton('user', u.id, u.email)} ${testerButton(u)} ${bgPlayButton(u)} <button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
               </tr>`;
             })
             .join('')}</tbody>
@@ -4630,6 +4630,29 @@
     function testerButton(u) {
       if (u.tester_fixed) return '<span class="px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-200 whitespace-nowrap" title="ตั้งไว้ในระบบ (BETA_TESTERS / ADMIN_EMAILS)">🧪 ผู้ทดสอบ</span>';
       return `<button type="button" onclick="toggleTester('${esc(u.id)}', ${u.tester ? 'false' : 'true'})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${u.tester ? 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-100' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}">${u.tester ? '🧪 ผู้ทดสอบ ✕' : '🧪 ชวนทดสอบ'}</button>`;
+    }
+
+    // screen-off play (Android): admin accounts always; other members only when granted here
+    function bgPlayButton(u) {
+      if (u.bgplay_fixed) return '<span class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 text-indigo-200 whitespace-nowrap" title="บัญชีแอดมิน ได้สิทธิ์อยู่แล้ว">🌙 ปิดจอได้</span>';
+      return `<button type="button" onclick="toggleBgPlay('${esc(u.id)}', ${u.bgplay ? 'false' : 'true'})" title="เล่นเพลงต่อตอนปิดจอ / ฟังแต่เสียง (แอป Android)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${u.bgplay ? 'bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-100' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}">${u.bgplay ? '🌙 ปิดจอได้ ✕' : '🌙 ให้สิทธิ์ปิดจอ'}</button>`;
+    }
+
+    async function toggleBgPlay(userId, add) {
+      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
+      try {
+        const res = await adminFetch(ep + '/api/admin/bgplay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: add ? 'add' : 'remove', userId }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Failed');
+        showToast(add ? '🌙 ให้สิทธิ์เล่นต่อตอนปิดจอแล้ว (มีผลเมื่อสมาชิกเปิดแอปครั้งถัดไป)' : 'ยกเลิกสิทธิ์เล่นตอนปิดจอแล้ว');
+        loadStatsDashboard();
+      } catch (err) {
+        showToast('❌ อัปเดตไม่สำเร็จ: ' + err.message, true);
+      }
     }
 
     async function toggleTester(userId, add) {
