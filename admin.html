@@ -172,6 +172,9 @@
 
   <!-- Admin Dashboard -->
   <div id="dashboardView" class="hidden min-h-screen flex flex-col pb-20">
+    <!-- Refresh (phones: pulling a long page down to reload is awkward). Reloads the open tab's data, keeps the tab. -->
+    <button id="adminRefreshBtn" type="button" onclick="adminRefresh()" title="โหลดข้อมูลใหม่"
+      class="fixed left-3 bottom-3 z-[90] w-12 h-12 rounded-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xl shadow-2xl border border-fuchsia-300/40 cursor-pointer flex items-center justify-center">🔄</button>
     <!-- Top Bar -->
     <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/95 backdrop-blur-md">
       <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -1709,6 +1712,25 @@
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
+    }
+
+    // 🔄 button: reload the data of the tab that is open (clicking the active tab loads it again)
+    async function adminRefresh() {
+      const btn = document.getElementById('adminRefreshBtn');
+      btn.classList.add('animate-spin');
+      try {
+        const active = [...document.querySelectorAll('.admin-tab')].find((b) => b.classList.contains('bg-fuchsia-600'));
+        const tab = active?.getAttribute('data-tab') || 'stats';
+        statsLoadedAt = 0;
+        if (tab === 'stats') { loadStatsDashboard(); loadLiveApps(); }
+        else if (active) active.click();
+        loadInbox(false);
+        showToast('🔄 โหลดข้อมูลใหม่แล้ว');
+      } catch (err) {
+        location.reload();
+      } finally {
+        setTimeout(() => btn.classList.remove('animate-spin'), 700);
+      }
     }
 
     // Tabs
