@@ -1360,6 +1360,20 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <h3 class="text-sm font-extrabold text-white mb-2">⭐ เลเวลห้อง: แต้มที่ต้องใช้และสิ่งที่ปลดล็อก</h3>
+          <div id="ptyLevels" class="text-xs text-slate-300"></div>
+          <div class="mt-2 text-[11px] text-slate-500">ห้องได้แต้มเอง: ร้องเพลงจบ (มี 2 คนขึ้นไป ร้องเกิน 1 นาที) +10 · เพื่อนมาเล่น +5 ต่อคนต่อวัน (ไม่นับเจ้าของห้อง) · ร้องได้ 90 คะแนนขึ้นไป +3 · วันละไม่เกิน <span id="ptyDayCap">300</span> แต้ม · แอดมินเพิ่ม/ลดแต้มหรือตั้งเลเวลเองได้ในรายการด้านล่าง (ไม่ติดเพดานรายวัน)</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="flex items-center gap-2 mb-2 flex-wrap">
+            <h3 class="text-sm font-extrabold text-white flex-1">🏠 ห้องปาร์ตี้ทั้งหมด <span id="ptyAllCount" class="text-xs text-slate-400 font-normal"></span></h3>
+            <input id="ptyAllSearch" placeholder="ค้นหาชื่อห้อง / เจ้าของ / รหัส" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-xs w-56">
+          </div>
+          <div id="ptyAll" class="space-y-2 text-sm text-slate-300">กำลังโหลด…</div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
           <h3 class="text-sm font-extrabold text-white mb-2">🚩 รายงานจากห้องปาร์ตี้</h3>
           <div id="ptyReports" class="space-y-2 text-sm text-slate-300">-</div>
         </div>
@@ -2021,6 +2035,14 @@
               <button data-close="${escP(r.code)}" class="px-2.5 py-1.5 rounded-lg bg-amber-600/30 text-amber-100 text-xs font-bold cursor-pointer">ปิดห้อง</button>
               <button data-del="${escP(r.code)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600/30 text-rose-100 text-xs font-bold cursor-pointer">ลบห้อง</button></div>`).join('')
           : '<div class="text-xs text-slate-500">ไม่มีห้องที่เปิดอยู่</div>';
+        // level table
+        const lx = d.levelXp || [];
+        const PERK = { 1: '👥 6 คน', 3: '👥 8 คน', 4: '💬 ข้อความต้อนรับ', 5: '👥 10 คน · ✨ เอฟเฟกต์ตอนเพื่อนเข้าห้อง', 6: '✨ ชื่อห้องเรืองแสง', 8: '🥇 ชื่อสีทอง · ขึ้นก่อนในห้องสาธารณะ', 10: '👑 กรอบห้องตำนาน' };
+        document.getElementById('ptyDayCap').textContent = String(d.xpDayCap || 300);
+        document.getElementById('ptyLevels').innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1">' + lx.map((x, i) => `<div class="flex gap-2 px-2 py-1 rounded-lg bg-slate-950 border border-slate-800"><b class="w-12 text-amber-300">Lv.${i + 1}</b><span class="w-20 font-mono text-slate-400">${x.toLocaleString()} แต้ม</span><span class="flex-1">${PERK[i + 1] || '-'}</span></div>`).join('') + '</div>';
+        ptyAllRooms = d.allRooms || [];
+        ptyLevelXp = lx;
+        renderPtyAll();
         const reps = d.reports || [];
         document.getElementById('ptyReports').innerHTML = reps.length
           ? reps.map((r) => `<div class="flex items-start gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800">
@@ -2033,6 +2055,65 @@
         document.getElementById('ptyRooms').textContent = 'โหลดไม่สำเร็จ: ' + e.message;
       }
     }
+    let ptyAllRooms = [];
+    let ptyLevelXp = [];
+    const ROOM_PIC_EMOJI = { mic: ['🎤', '#f472b6,#7c3aed'], star: ['🌟', '#fde68a,#f59e0b'], disco: ['🪩', '#a78bfa,#0ea5e9'], crown: ['👑', '#fbbf24,#b45309'], heart: ['💖', '#fb7185,#be185d'], guitar: ['🎸', '#f97316,#7f1d1d'], piano: ['🎹', '#334155,#0f172a'], party: ['🥳', '#34d399,#0ea5e9'], cat: ['🐱', '#fde68a,#f472b6'], bear: ['🐻', '#d6a35b,#7c4a1e'], bunny: ['🐰', '#fbcfe8,#c084fc'], fox: ['🦊', '#fdba74,#c2410c'], panda: ['🐼', '#bbf7d0,#15803d'], unicorn: ['🦄', '#f0abfc,#60a5fa'], moon: ['🌙', '#1e3a8a,#020617'], sakura: ['🌸', '#fecdd3,#fb7185'], beach: ['🏝️', '#67e8f9,#0284c7'], rocket: ['🚀', '#6366f1,#1e1b4b'], boba: ['🧋', '#e7c9a9,#a16207'], fire: ['🔥', '#facc15,#dc2626'] };
+    function roomPicHtml(r) {
+      const p = r.pic || '';
+      if (p.startsWith('rp:')) {
+        const x = ROOM_PIC_EMOJI[p.slice(3)] || ['🎤', '#64748b,#1e293b'];
+        return `<div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background:linear-gradient(135deg,${x[1]})">${x[0]}</div>`;
+      }
+      if (p) return `<img src="${escP(p)}" class="w-11 h-11 rounded-xl object-cover shrink-0" alt="">`;
+      return '<div class="w-11 h-11 rounded-xl bg-slate-800 flex items-center justify-center text-2xl shrink-0">🎤</div>';
+    }
+    function renderPtyAll() {
+      const q = (document.getElementById('ptyAllSearch')?.value || '').trim().toLowerCase();
+      const list = ptyAllRooms.filter((r) => !q || [r.name, r.ownerName, r.code].some((v) => String(v || '').toLowerCase().includes(q)));
+      document.getElementById('ptyAllCount').textContent = `(${list.length}/${ptyAllRooms.length} ห้อง)`;
+      document.getElementById('ptyAll').innerHTML = list.length
+        ? list.map((r) => {
+            const to = r.lvTo || 0;
+            const pct = to > r.lvFrom ? Math.min(100, Math.round(((r.xp - r.lvFrom) / (to - r.lvFrom)) * 100)) : 100;
+            return `<div class="p-2.5 rounded-xl bg-slate-950 border ${r.level >= 10 ? 'border-amber-400' : 'border-slate-800'} space-y-2">
+              <div class="flex items-center gap-2.5">
+                ${roomPicHtml(r)}
+                <div class="flex-1 min-w-0">
+                  <div class="font-bold text-white truncate">${r.live ? '<span class="px-1.5 rounded bg-red-600 text-[10px] mr-1">LIVE</span>' : ''}${escP(r.name)} ${r.hasPassword ? '🔒' : ''}</div>
+                  <div class="text-xs text-slate-400 truncate">#${escP(r.code)} · 👑 ${escP(r.ownerName)} · ${r.live ? `${r.memberCount}/` : ''}${r.cap} ที่นั่ง${r.legacy10 ? ' (ห้องเก่า ได้ 10 คนเสมอ)' : ''} · สร้าง ${r.createdMs ? new Date(r.createdMs).toLocaleDateString('th-TH') : '-'}</div>
+                  ${r.welcome ? `<div class="text-[11px] text-sky-300 truncate">💬 ${escP(r.welcome)}</div>` : ''}
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="px-2 py-0.5 rounded-md text-xs font-black ${r.level >= 5 ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-white'}">${r.level >= 10 ? '👑' : '⭐'} Lv.${r.level}</div>
+                  <div class="text-[10px] text-slate-400 font-mono mt-0.5">${r.xp.toLocaleString()}${to ? '/' + to.toLocaleString() : ' MAX'} แต้ม</div>
+                  <div class="text-[10px] text-slate-500">วันนี้ +${r.xpToday}</div>
+                </div>
+              </div>
+              <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-300 to-yellow-500" style="width:${pct}%"></div></div>
+              <div class="flex flex-wrap gap-1.5">
+                <select data-setlv="${escP(r.code)}" class="px-2 py-1 rounded-lg bg-slate-800 text-white text-xs">${ptyLevelXp.map((_, i) => `<option value="${i + 1}" ${i + 1 === r.level ? 'selected' : ''}>ตั้งเป็น Lv.${i + 1}</option>`).join('')}</select>
+                <button data-addxp="${escP(r.code)}" data-n="100" class="px-2 py-1 rounded-lg bg-emerald-600/30 text-emerald-100 text-xs font-bold cursor-pointer">+100 แต้ม</button>
+                <button data-addxp="${escP(r.code)}" data-n="ask" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">± แต้มเอง</button>
+                <button data-rename="${escP(r.code)}" data-name="${escP(r.name)}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">✏️ เปลี่ยนชื่อ</button>
+                ${r.pic ? `<button data-clearpic="${escP(r.code)}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">🖼️ ลบรูปห้อง</button>` : ''}
+                ${r.welcome ? `<button data-clearwel="${escP(r.code)}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">💬 ลบข้อความต้อนรับ</button>` : ''}
+                ${r.live ? `<button data-close="${escP(r.code)}" class="px-2 py-1 rounded-lg bg-amber-600/30 text-amber-100 text-xs font-bold cursor-pointer">ปิดห้อง</button>` : ''}
+                <button data-del="${escP(r.code)}" class="px-2 py-1 rounded-lg bg-rose-600/30 text-rose-100 text-xs font-bold cursor-pointer">ลบห้อง</button>
+              </div>
+            </div>`;
+          }).join('')
+        : '<div class="text-xs text-slate-500">ไม่พบห้อง</div>';
+    }
+    document.getElementById('ptyAllSearch')?.addEventListener('input', renderPtyAll);
+    document.getElementById('panel-party')?.addEventListener('change', async (e) => {
+      const sel = e.target.closest('select[data-setlv]');
+      if (!sel) return;
+      if (!confirm(`ตั้งห้องนี้เป็น Lv.${sel.value}? (แต้มจะเริ่มที่ต้นเลเวลนั้น)`)) { renderPtyAll(); return; }
+      const d = await partyAdminPost({ action: 'setLevel', code: sel.dataset.setlv, level: Number(sel.value) });
+      if (!d.ok) alert('ไม่สำเร็จ: ' + (d.error || ''));
+      loadParty();
+    });
+
     async function partyAdminPost(body) {
       const res = await adminFetch(`${ADMIN_API}/api/admin/party`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       return res.json();
@@ -2065,6 +2146,16 @@
       if (b.dataset.close && confirm('ปิดห้องนี้ตอนนี้? (ห้องยังอยู่ เปิดใหม่ได้)')) { await partyAdminPost({ action: 'closeRoom', code: b.dataset.close }); loadParty(); }
       if (b.dataset.del && confirm('ลบห้องนี้ถาวร?')) { await partyAdminPost({ action: 'deleteRoom', code: b.dataset.del }); loadParty(); }
       if (b.dataset.delrep) { await partyAdminPost({ action: 'deleteReport', id: Number(b.dataset.delrep) }); loadParty(); }
+      if (b.dataset.addxp) {
+        let n = Number(b.dataset.n);
+        if (b.dataset.n === 'ask') { const v = prompt('เพิ่มแต้มกี่แต้ม? (ใส่ติดลบเพื่อลด เช่น -50)', '50'); if (v === null) return; n = Math.round(Number(v)); if (!Number.isFinite(n) || !n) return; }
+        const d = await partyAdminPost({ action: 'addXp', code: b.dataset.addxp, xp: n });
+        if (!d.ok) alert('ไม่สำเร็จ: ' + (d.error || ''));
+        loadParty();
+      }
+      if (b.dataset.rename) { const v = prompt('ชื่อห้องใหม่', b.dataset.name || ''); if (v && v.trim()) { await partyAdminPost({ action: 'renameRoom', code: b.dataset.rename, name: v.trim() }); loadParty(); } }
+      if (b.dataset.clearpic && confirm('ลบรูปห้องนี้? (กลับไปใช้รูปตามธีม)')) { await partyAdminPost({ action: 'clearPic', code: b.dataset.clearpic }); loadParty(); }
+      if (b.dataset.clearwel && confirm('ลบข้อความต้อนรับของห้องนี้?')) { await partyAdminPost({ action: 'clearWelcome', code: b.dataset.clearwel }); loadParty(); }
     });
 
     function adminAuthHeaders(extra = {}) {
