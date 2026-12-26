@@ -10,8 +10,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>TN Karaoke KTV — ห้องปาร์ตี้</title>
   <meta property="og:title" content="มาร้องเพลงด้วยกันที่ห้องปาร์ตี้ TN Karaoke KTV" />
-  <meta property="og:description" content="กดลิงก์เพื่อเปิดห้องในแอป TN Karaoke KTV (Windows / Mac / Android)" />
-  <meta property="og:image" content="https://karaoke.melodae.com/scenes/scene-2.jpg" />
+  <meta property="og:description" content="ร้องคาราโอเกะสดกับเพื่อน อยู่คนละที่ก็ได้ยินกันชัด · แอปฟรี Android / Windows / Mac" />
+  <meta property="og:image" content="https://karaoke.melodae.com/campaigns/promo-party.jpg" />
   <link rel="icon" href="logo.png" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet" />
   <style>
@@ -30,14 +30,25 @@
     .btn { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 14px; border: 0; font: 800 16px 'Noto Sans Thai', sans-serif; color: #0b0b1a; background: linear-gradient(90deg, #f0abfc, #22d3ee); cursor: pointer; text-decoration: none; }
     .btn2 { display: inline-block; margin: 6px 4px 0; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,.18); }
     .hint { margin-top: 14px; color: #94a3b8; font-size: 12px; line-height: 1.6; }
+    .pic { width: 84px; height: 84px; border-radius: 22px; margin: 0 auto; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border: 2px solid rgba(255,255,255,.3); box-shadow: 0 0 26px var(--glow, #f0f); }
+    .pic img { width: 100%; height: 100%; object-fit: cover; }
+    .pic .e { font-size: 46px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+    .pic .d { position: absolute; right: 6px; top: 4px; font-size: 20px; }
+    .lv { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #1a1200; background: linear-gradient(90deg, #fde68a, #f59e0b); }
+    .dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .dl a { padding: 10px 4px; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: #fff; text-decoration: none; font-size: 12px; font-weight: 800; }
+    .dl a span { display: block; font-size: 22px; }
+    .what { margin-top: 18px; padding: 14px; border-radius: 16px; background: rgba(0,0,0,.3); text-align: left; font-size: 13px; line-height: 1.75; color: #e2e8f0; }
+    .what b { color: #fff; }
+    .promo { width: 100%; border-radius: 14px; margin-top: 10px; display: block; }
   </style>
 </head>
 <body>
   <div class="bg" id="bg" style="background-image:url('scenes/scene-2.jpg')"></div>
   <div class="shade"></div>
   <div class="card" id="card">
-    <img class="logo" src="logo.png" alt="TN Karaoke KTV" />
-    <div style="margin-top:10px"><span id="status" class="closed">ห้องปาร์ตี้</span></div>
+    <div class="pic" id="pic"><img src="logo.png" alt="TN Karaoke KTV" /></div>
+    <div style="margin-top:10px"><span id="status" class="closed">ห้องปาร์ตี้</span><span id="lv"></span></div>
     <h1 id="name">มาร้องเพลงด้วยกัน 🎉</h1>
     <div class="sub" id="about">ห้องปาร์ตี้ร้องเพลงออนไลน์ใน TN Karaoke KTV</div>
     <div class="code" id="code">------</div>
@@ -46,12 +57,23 @@
     <div class="hint">
       ยังไม่มีแอป? ดาวน์โหลดฟรี แล้วกดลิงก์นี้อีกครั้ง หรือเปิดแท็บ "🎉 ปาร์ตี้" ในแอปแล้วใส่รหัสห้อง
     </div>
-    <div>
-      <a class="btn2" href="https://karaoke.melodae.com/#download">⬇️ ดาวน์โหลดแอป (Windows / Mac / Android)</a>
+    <div class="dl">
+      <a href="https://karaoke.melodae.com/#download"><span>📱</span>Android<br />มือถือ / กล่องทีวี</a>
+      <a href="https://karaoke.melodae.com/#download"><span>💻</span>Windows</a>
+      <a href="https://karaoke.melodae.com/#download"><span>🍎</span>Mac</a>
+    </div>
+    <div class="what">
+      <b>🎉 ห้องปาร์ตี้คืออะไร?</b><br />
+      ร้องคาราโอเกะสดกับเพื่อน อยู่คนละที่ก็ได้ยินเสียงกันชัด เพลงตรงกันทุกเครื่อง<br />
+      👥 ร้องด้วยกันได้สูงสุด 10 คน · 🎶 ต่อคิวเพลงด้วยกัน<br />
+      🌹 ส่งหัวใจ ดอกไม้ ของขวัญ และดูคะแนนกันสด ๆ<br />
+      💜 แอปฟรี ใช้ได้บน Android, Windows และ Mac (iPhone ยังไม่รองรับห้องปาร์ตี้)
+      <img class="promo" src="https://karaoke.melodae.com/campaigns/promo-party.jpg" alt="ห้องปาร์ตี้ร้องเพลงสด" loading="lazy" />
     </div>
   </div>
   <script>
     (function () {
+      var PICS = {"mic":["🎤","✨","linear-gradient(135deg,#f472b6,#7c3aed)"],"star":["🌟","🎶","linear-gradient(135deg,#fde68a,#f59e0b)"],"disco":["🪩","💫","linear-gradient(135deg,#a78bfa,#0ea5e9)"],"crown":["👑","💎","linear-gradient(135deg,#fbbf24,#b45309)"],"heart":["💖","🎵","linear-gradient(135deg,#fb7185,#be185d)"],"guitar":["🎸","🔥","linear-gradient(135deg,#f97316,#7f1d1d)"],"piano":["🎹","🌙","linear-gradient(135deg,#334155,#0f172a)"],"party":["🥳","🎉","linear-gradient(135deg,#34d399,#0ea5e9)"],"cat":["🐱","🎧","linear-gradient(135deg,#fde68a,#f472b6)"],"bear":["🐻","🍯","linear-gradient(135deg,#d6a35b,#7c4a1e)"],"bunny":["🐰","🌸","linear-gradient(135deg,#fbcfe8,#c084fc)"],"fox":["🦊","🍂","linear-gradient(135deg,#fdba74,#c2410c)"],"panda":["🐼","🎋","linear-gradient(135deg,#bbf7d0,#15803d)"],"unicorn":["🦄","🌈","linear-gradient(135deg,#f0abfc,#60a5fa)"],"moon":["🌙","⭐","linear-gradient(135deg,#1e3a8a,#020617)"],"sakura":["🌸","🍃","linear-gradient(135deg,#fecdd3,#fb7185)"],"beach":["🏝️","🍹","linear-gradient(135deg,#67e8f9,#0284c7)"],"rocket":["🚀","🪐","linear-gradient(135deg,#6366f1,#1e1b4b)"],"boba":["🧋","💕","linear-gradient(135deg,#e7c9a9,#a16207)"],"fire":["🔥","🎤","linear-gradient(135deg,#facc15,#dc2626)"]};
       var THEMES = { vip: [1, '#f5c451'], neon: [2, '#ff3df2'], concert: [3, '#a78bfa'], pool: [4, '#2dd4bf'], disco: [5, '#f43f5e'], sakura: [6, '#f9a8d4'], sky: [7, '#fcd34d'], beach: [8, '#fdba74'], aurora: [9, '#5eead4'], acoustic: [10, '#fb923c'] };
       var code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       var $ = function (id) { return document.getElementById(id); };
@@ -69,8 +91,26 @@
           $('card').style.setProperty('--glow', t[1]);
           document.body.style.setProperty('--glow', t[1]);
           $('name').textContent = r.name + (r.hasPassword ? ' 🔒' : '');
+          var pic = $('pic');
+          pic.style.background = 'linear-gradient(135deg,' + t[1] + ',#7c3aed)';
+          if (r.pic && r.pic.indexOf('rp:') === 0 && PICS[r.pic.slice(3)]) {
+            var x = PICS[r.pic.slice(3)];
+            pic.style.background = x[2];
+            pic.innerHTML = '<span class="e"></span><span class="d"></span>';
+            pic.querySelector('.e').textContent = x[0];
+            pic.querySelector('.d').textContent = x[1];
+          } else if (r.pic && /^https:\/\/telemetry\.melodae\.com\//.test(r.pic)) {
+            pic.innerHTML = '';
+            var im = document.createElement('img');
+            im.src = r.pic;
+            im.alt = '';
+            pic.appendChild(im);
+          } else {
+            pic.innerHTML = '<span class="e">🎤</span>';
+          }
+          if (r.level > 1) { $('lv').className = 'lv'; $('lv').textContent = 'Lv.' + r.level; }
           $('about').textContent = (r.about ? r.about + ' · ' : '') + 'โดย ' + (r.ownerName || '');
-          if (r.live) { $('status').className = 'live'; $('status').textContent = '● LIVE · ' + r.memberCount + ' คนในห้อง'; }
+          if (r.live) { $('status').className = 'live'; $('status').textContent = '● LIVE · ' + r.memberCount + '/' + (r.maxMembers || 6) + ' คนในห้อง'; }
           else { $('status').className = 'closed'; $('status').textContent = 'ห้องยังไม่เปิด'; }
           document.title = r.name + ' — ห้องปาร์ตี้ TN Karaoke KTV';
         })
