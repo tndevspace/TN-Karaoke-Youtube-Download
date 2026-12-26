@@ -287,7 +287,7 @@
         "enabled": false,
         "badge": "🎉 ใหม่! ห้องปาร์ตี้ร้องเพลงสด",
         "title": "ชวนเพื่อนมาร้องคาราโอเกะด้วยกันแบบสด ๆ ได้แล้ว!",
-        "message": "เปิดห้องปาร์ตี้ของคุณเอง แล้วชวนเพื่อนมาร้องด้วยกัน อยู่คนละที่ก็ได้ยินเสียงกันชัด เพลงเล่นตรงกันทุกเครื่อง 🎤\n\n👥 ร้องด้วยกันได้สูงสุด 10 คน\n🎶 ต่อคิวเพลง ใส่เพลงจากเพลย์ลิสต์ได้ทั้งชุด\n🌹 ส่งหัวใจ ดอกกุหลาบ ให้คนร้อง และดูคะแนนกันสด ๆ\n⭐ สะสมแต้มอัปเลเวลห้อง ปลดล็อกที่นั่งเพิ่ม ข้อความต้อนรับ และของขวัญพิเศษ\n🖼️ ตั้งชื่อและรูปห้องได้ตามใจ\n\nใช้ฟรี! กดเปิดห้องแล้วส่งลิงก์ชวนเพื่อนได้เลย 💜",
+        "message": "เปิดห้องปาร์ตี้ของคุณเอง แล้วชวนเพื่อนมาร้องด้วยกัน อยู่คนละที่ก็ได้ยินเสียงกันชัด เพลงเล่นตรงกันทุกเครื่อง 🎤\n\n👥 ร้องด้วยกันได้สูงสุด 10 คน\n🎶 ต่อคิวเพลง ใส่เพลงจากเพลย์ลิสต์ได้ทั้งชุด\n🌹 ส่งหัวใจ ดอกกุหลาบ ให้คนร้อง และดูคะแนนกันสด ๆ\n⭐ สะสมแต้มอัปเลเวลห้อง ปลดล็อกที่นั่งเพิ่ม ข้อความต้อนรับ และของขวัญพิเศษ\n🖼️ ตั้งชื่อและรูปห้องได้ตามใจ\n\nใช้ได้บน Android (มือถือ / กล่องทีวี), Windows และ Mac · ใช้ฟรี! กดเปิดห้องแล้วส่งลิงก์ชวนเพื่อนได้เลย 💜",
         "imageUrl": "https://karaoke.melodae.com/campaigns/promo-party.jpg",
         "ctaLabel": "🎉 เปิดห้องปาร์ตี้เลย",
         "ctaUrl": "https://karaoke.melodae.com/",
@@ -297,13 +297,13 @@
         "secondaryUrl": "",
         "badgeEn": "🎉 New! Live party rooms",
         "titleEn": "Sing karaoke live with your friends!",
-        "messageEn": "Open your own party room and invite friends to sing together. Hear each other clearly from anywhere, with the song in sync on every device 🎤\n\n👥 Up to 10 people\n🎶 Shared song queue, add whole playlists\n🌹 Send hearts and roses, see scores live\n⭐ Earn points to level up your room and unlock more seats, a welcome message and special gifts\n🖼️ Name your room and pick its picture\n\nFree! Open a room and send the link to your friends 💜",
+        "messageEn": "Open your own party room and invite friends to sing together. Hear each other clearly from anywhere, with the song in sync on every device 🎤\n\n👥 Up to 10 people\n🎶 Shared song queue, add whole playlists\n🌹 Send hearts and roses, see scores live\n⭐ Earn points to level up your room and unlock more seats, a welcome message and special gifts\n🖼️ Name your room and pick its picture\n\nOn Android (phones / TV boxes), Windows and Mac · Free! Open a room and send the link to your friends 💜",
         "ctaLabelEn": "🎉 Open a party room",
         "secondaryLabelEn": "",
         "startAt": "",
         "endAt": "",
         "targets": {
-          "web": true,
+          "web": false,
           "windows": true,
           "macos": true,
           "android": true
@@ -362,6 +362,6 @@
         }
       }
     ],
-    "updatedAt": "2026-12-26T13:37:05.548Z"
+    "updatedAt": "2026-12-26T14:27:52.449Z"
   }
 }
