@@ -896,6 +896,16 @@
               <textarea id="updNotes" rows="2" class="input" placeholder="เช่น เพิ่มฟีเจอร์ใหม่ ปรับปรุงเสียง EQ แก้บั๊ก..."></textarea>
             </div>
           </div>
+          <!-- singing score strictness (monetization.json scoring.level) -->
+          <div class="mt-4 p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-400/35 space-y-2">
+            <div class="text-xs font-extrabold text-fuchsia-300">🎤 ความเข้มของระบบให้คะแนนร้องเพลง (ทุกแอป + ห้องปาร์ตี้)</div>
+            <select id="scoreLevel" class="input">
+              <option value="easy">😊 ใจดี (แนะนำ) — ร้องตรงคีย์ ไม่เพี้ยนมาก ได้ 85–95</option>
+              <option value="normal">🎯 ปกติ — แบบเดิม ได้ 90 ขึ้นไปต้องร้องดีจริง</option>
+              <option value="pro">🏆 โปร — เข้มงวด สำหรับคนร้องเก่ง/ประกวด</option>
+            </select>
+            <div class="text-[10px] text-slate-400">กดบันทึกแล้ว แอปที่เปิดอยู่จะใช้ระดับใหม่ภายในไม่กี่นาที (มีผลกับเพลงที่ร้องหลังจากนั้น)</div>
+          </div>
         </div>
       </section>
 
@@ -2578,6 +2588,7 @@
       document.getElementById('dlMacArm').value = ov.macArmUrl || '';
       document.getElementById('dlMacIntel').value = ov.macIntelUrl || '';
 
+      document.getElementById('scoreLevel').value = ['easy', 'normal', 'pro'].includes(configData.scoring?.level) ? configData.scoring.level : 'easy';
       const upd = configData.appUpdate || {};
       document.getElementById('updLatestVersion').value = upd.latestVersion || '';
       document.getElementById('updForce').checked = Boolean(upd.forceUpdate);
@@ -5129,6 +5140,7 @@
         macIntelUrl: document.getElementById('dlMacIntel').value.trim(),
       };
 
+      configData.scoring = { ...(configData.scoring || {}), level: document.getElementById('scoreLevel').value || 'easy' };
       configData.appUpdate = {
         latestVersion: document.getElementById('updLatestVersion').value.trim().replace(/^v/i, ''),
         releaseNotes: document.getElementById('updNotes').value.trim(),
