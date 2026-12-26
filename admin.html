@@ -929,6 +929,7 @@
                 <select id="homeMusic" class="input mt-1"><option value="">🔇 ไม่มีดนตรี</option><option value="lobby">🏨 ล็อบบี้โรงแรมหรู</option><option value="velvet">🍷 เวลเวทเลานจ์</option><option value="champagne">🥂 แชมเปญบาร์</option><option value="fireplace">🔥 ข้างเตาผิงอุ่นๆ</option><option value="midnight">🌙 แจ๊สเที่ยงคืน</option><option value="ocean">🌊 สายลมริมทะเล</option><option value="royal">👑 ห้องโถงหลวง</option><option value="starlight">✨ แสงดาว</option><option value="sunset">🌅 ระเบียงยามเย็น</option><option value="silk">🪶 ฝันละมุน</option></select></label>
             </div>
             <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"><input id="homeLock" type="checkbox" class="w-4 h-4 accent-amber-500" /> ล็อกธีมนี้ให้ทุกคน (เช่น ช่วงเทศกาล — ผู้ใช้เลือกธีมเองไม่ได้)</label>
+            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"><input id="homeSolo" type="checkbox" class="w-4 h-4 accent-amber-500" checked /> ใช้ธีมกับหน้าร้องเพลงเดี่ยวด้วย (พื้นหลังห้อง KTV แผงโปร่งแบบกระจก — แต่ละคนปิดเองได้)</label>
             <label class="flex items-center gap-2 text-xs text-slate-300">ความดังดนตรี <input id="homeVol" type="range" min="0" max="100" class="flex-1 accent-amber-500" /> <b id="homeVolVal" class="w-8 text-right text-white">30</b></label>
             <div class="grid sm:grid-cols-2 gap-2">
               <input id="homeHeadline" class="input" maxlength="80" placeholder="หัวข้อใหญ่ (ไทย) เช่น วันนี้ร้องเพลงอะไรดี? 🎶" />
@@ -2831,6 +2832,7 @@
         document.getElementById('homeTheme').value = hm.theme || 'vip';
         document.getElementById('homeMusic').value = hm.music === '' ? '' : hm.music || 'lobby';
         document.getElementById('homeLock').checked = Boolean(hm.lockTheme);
+        document.getElementById('homeSolo').checked = hm.soloTheme !== false;
         document.getElementById('homeVol').value = String(hm.musicVol ?? 30);
         document.getElementById('homeVolVal').textContent = String(hm.musicVol ?? 30);
         document.getElementById('homeHeadline').value = hm.headline || '';
@@ -5415,6 +5417,7 @@
         enabled: document.getElementById('homeEnabled').checked,
         theme: document.getElementById('homeTheme').value || 'vip',
         lockTheme: document.getElementById('homeLock').checked,
+        soloTheme: document.getElementById('homeSolo').checked,
         music: document.getElementById('homeMusic').value,
         musicVol: Number(document.getElementById('homeVol').value),
         headline: document.getElementById('homeHeadline').value.trim(),
