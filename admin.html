@@ -555,6 +555,18 @@
         <div class="card p-5 sm:p-6 space-y-5">
           <h2 class="text-base font-extrabold text-white">🚦 สถานะการทำงานของเว็บไซต์และการดาวน์โหลด</h2>
 
+          <!-- Party rooms on / off (same switch as the party tab, applies at once) -->
+          <div class="space-y-1.5">
+            <div class="text-sm font-bold text-fuchsia-300">🎉 ระบบห้องปาร์ตี้ร้องเพลงออนไลน์</div>
+          <div class="pty-sw-box p-3 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center gap-3 bg-slate-950 border-slate-700">
+            <div class="flex-1">
+              <div class="pty-sw-state text-base font-extrabold text-white">กำลังโหลด…</div>
+              <div class="pty-sw-hint text-xs text-slate-400"></div>
+            </div>
+            <button type="button" disabled class="pty-sw-btn h-11 px-5 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-50 bg-slate-700 text-white">…</button>
+          </div>
+          </div>
+
           <!-- Maintenance Mode Switch -->
           <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
             <label class="flex items-center justify-between gap-4 cursor-pointer">
@@ -1324,9 +1336,14 @@
               <h2 class="text-lg font-extrabold text-white">🎉 ห้องปาร์ตี้ร้องเพลงออนไลน์</h2>
               <p class="text-xs text-slate-400">กำหนดว่าจะเปิดระบบไหม ใครใช้ได้ และเลเวลไหนสร้างห้องได้ · บัญชีแอดมิน (ADMIN_EMAILS) ใช้ได้เสมอ แม้ปิดระบบ (ไว้ทดสอบ)</p>
             </div>
-            <label class="flex items-center gap-2 text-sm font-bold text-white cursor-pointer shrink-0">
-              <input id="ptyEnabled" type="checkbox" class="w-5 h-5 accent-fuchsia-500" /> เปิดระบบ
-            </label>
+            <input id="ptyEnabled" type="checkbox" class="hidden" />
+          </div>
+          <div class="pty-sw-box p-3 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center gap-3 bg-slate-950 border-slate-700">
+            <div class="flex-1">
+              <div class="pty-sw-state text-base font-extrabold text-white">กำลังโหลด…</div>
+              <div class="pty-sw-hint text-xs text-slate-400"></div>
+            </div>
+            <button type="button" disabled class="pty-sw-btn h-11 px-5 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-50 bg-slate-700 text-white">…</button>
           </div>
           <div class="grid sm:grid-cols-3 gap-2">
             <label class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 flex gap-2 cursor-pointer"><input type="radio" name="ptyMode" value="all" class="accent-fuchsia-500" /> <span><b>สมาชิกทุกคน</b><br /><span class="text-xs text-slate-400">ทุกบัญชีที่เข้าสู่ระบบสร้างห้องได้</span></span></label>
@@ -2019,6 +2036,7 @@
         if (!d.ok) throw new Error(d.error || 'load failed');
         const c = d.config;
         document.getElementById('ptyEnabled').checked = c.enabled;
+        showPartySwitch(c.enabled);
         document.querySelectorAll('input[name=ptyMode]').forEach((r) => (r.checked = r.value === c.mode));
         document.getElementById('ptyMinLevel').value = String(c.minLevel);
         document.getElementById('ptyAllow').value = (c.allowEmails || []).join('\n');
@@ -2139,6 +2157,38 @@
         msg.textContent = '❌ ' + e.message;
       }
     });
+    // big on/off switch: applies at once (the other settings still use the save button)
+    function showPartySwitch(on) {
+      document.querySelectorAll('.pty-sw-box').forEach((box) => {
+        box.className = `pty-sw-box p-3 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center gap-3 ${on ? 'bg-emerald-950/60 border-emerald-500' : 'bg-rose-950/50 border-rose-500'}`;
+        box.querySelector('.pty-sw-state').textContent = on ? '🟢 ระบบปาร์ตี้: เปิดอยู่' : '🔴 ระบบปาร์ตี้: ปิดอยู่';
+        box.querySelector('.pty-sw-hint').textContent = on
+          ? 'สมาชิกใช้ห้องปาร์ตี้ได้ (ใครสร้างห้องได้ ตั้งในแท็บ 🎉 ห้องปาร์ตี้)'
+          : 'ตอนนี้เฉพาะบัญชีแอดมินเท่านั้นที่เห็นและใช้ห้องปาร์ตี้ได้ (ไว้ทดสอบ)';
+        const btn = box.querySelector('.pty-sw-btn');
+        btn.disabled = false;
+        btn.textContent = on ? '⛔ ปิดระบบ' : '✅ เปิดระบบให้ทุกคน';
+        btn.className = `pty-sw-btn h-11 px-5 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-50 ${on ? 'bg-rose-600 hover:bg-rose-500 text-white' : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'}`;
+      });
+    }
+    document.querySelectorAll('.pty-sw-btn').forEach((b) => b.addEventListener('click', async () => {
+      const on = !document.getElementById('ptyEnabled').checked;
+      if (!confirm(on ? 'เปิดระบบปาร์ตี้ให้สมาชิกใช้ได้เลยไหม?' : 'ปิดระบบปาร์ตี้? (สมาชิกทั่วไปจะไม่เห็นแท็บปาร์ตี้ แอดมินยังใช้ได้)')) return;
+      const btn = b;
+      btn.disabled = true;
+      try {
+        const g = await (await adminFetch(`${ADMIN_API}/api/admin/party`)).json();
+        if (!g.ok) throw new Error(g.error || 'load failed');
+        const d = await partyAdminPost({ config: { ...g.config, enabled: on } });
+        if (!d.ok) throw new Error(d.error || 'save failed');
+        document.getElementById('ptyMsg').textContent = on ? '✅ เปิดระบบแล้ว (แอปที่เปิดอยู่เห็นแท็บปาร์ตี้หลังเปิดแอปใหม่)' : '✅ ปิดระบบแล้ว';
+        loadParty();
+      } catch (e) {
+        btn.disabled = false;
+        alert('ไม่สำเร็จ: ' + e.message);
+      }
+    }));
+    document.querySelector('[data-tab="control"]')?.addEventListener('click', () => loadParty());
     document.getElementById('ptyReload')?.addEventListener('click', loadParty);
     document.getElementById('panel-party')?.addEventListener('click', async (e) => {
       const b = e.target.closest('button');
@@ -3370,9 +3420,13 @@
 
           <textarea class="input min-h-[70px]" placeholder="รายละเอียดข้อความเชิญชวน (รองรับขึ้นบรรทัดใหม่)" onchange="updateCampaign(${idx}, 'message', this.value)">${esc(c.message || '')}</textarea>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select class="input" onchange="updateCampaign(${idx}, 'ctaAction', this.value); renderCampaigns();">
+              <option value="url" ${(c.ctaAction || 'url') !== 'party' ? 'selected' : ''}>ปุ่มหลัก: 🔗 เปิดลิงก์</option>
+              <option value="party" ${c.ctaAction === 'party' ? 'selected' : ''}>ปุ่มหลัก: 🎉 เปิดห้องปาร์ตี้ในแอป</option>
+            </select>
             <input class="input" value="${esc(c.ctaLabel || '')}" placeholder="ข้อความปุ่มหลัก (เช่น 🛒 ช้อปเลย ↗)" onchange="updateCampaign(${idx}, 'ctaLabel', this.value)" />
-            <input class="input" value="${esc(c.ctaUrl || '')}" placeholder="ลิงก์ปุ่มหลัก (https://...)" onchange="updateCampaign(${idx}, 'ctaUrl', this.value)" />
+            <input class="input" value="${esc(c.ctaUrl || '')}" placeholder="${c.ctaAction === 'party' ? 'ลิงก์สำรองสำหรับแอปรุ่นเก่า (เช่น หน้าดาวน์โหลด)' : 'ลิงก์ปุ่มหลัก (https://...)'}" onchange="updateCampaign(${idx}, 'ctaUrl', this.value)" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -3381,6 +3435,7 @@
               <option value="coffee" ${c.secondaryAction === 'coffee' ? 'selected' : ''}>ปุ่มรอง: ☕ เปิดหน้าเลี้ยงกาแฟ</option>
               <option value="gear" ${c.secondaryAction === 'gear' ? 'selected' : ''}>ปุ่มรอง: 🛒 เปิดหน้าร้านสินค้าแนะนำ</option>
               <option value="url" ${c.secondaryAction === 'url' ? 'selected' : ''}>ปุ่มรอง: 🔗 เปิดลิงก์กำหนดเอง</option>
+              <option value="party" ${c.secondaryAction === 'party' ? 'selected' : ''}>ปุ่มรอง: 🎉 เปิดห้องปาร์ตี้ในแอป</option>
             </select>
             <input class="input" value="${esc(c.secondaryLabel || '')}" placeholder="ข้อความปุ่มรอง (ถ้ามี)" onchange="updateCampaign(${idx}, 'secondaryLabel', this.value)" />
             <input class="input" value="${esc(c.secondaryUrl || '')}" ${c.secondaryAction === 'url' ? '' : 'disabled'} placeholder="ลิงก์ปุ่มรอง (กรณีเลือกลิงก์กำหนดเอง)" onchange="updateCampaign(${idx}, 'secondaryUrl', this.value)" />
@@ -5365,8 +5420,9 @@
           imageUrl: String(c.imageUrl || '').trim(),
           ctaLabel: String(c.ctaLabel || '').trim(),
           ctaUrl: String(c.ctaUrl || '').trim(),
+          ctaAction: c.ctaAction === 'party' ? 'party' : 'url',
           secondaryLabel: String(c.secondaryLabel || '').trim(),
-          secondaryAction: ['none', 'coffee', 'gear', 'url'].includes(c.secondaryAction) ? c.secondaryAction : 'none',
+          secondaryAction: ['none', 'coffee', 'gear', 'url', 'party'].includes(c.secondaryAction) ? c.secondaryAction : 'none',
           secondaryUrl: String(c.secondaryUrl || '').trim(),
           badgeEn: String(c.badgeEn || '').trim(),
           titleEn: String(c.titleEn || '').trim(),
