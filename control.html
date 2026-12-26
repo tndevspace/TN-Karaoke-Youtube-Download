@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ควบคุมทีวีด้วยมือถือ — TN Karaoke KTV</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <meta name="robots" content="noindex" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;
+      background: #060510; color: #f1f5f9; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    .card { max-width: 420px; width: 100%; border-radius: 24px; background: rgba(15, 23, 42, .96); border: 1px solid rgba(34, 211, 238, .35);
+      padding: 26px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+    img { width: 64px; height: 64px; border-radius: 16px; }
+    h1 { font-size: 20px; color: #67e8f9; margin: 12px 0 6px; }
+    p { font-size: 13px; color: #94a3b8; line-height: 1.6; margin: 6px 0; }
+    .btn { display: block; margin-top: 14px; padding: 15px 16px; border-radius: 16px; font-weight: 900; font-size: 15px; text-decoration: none; }
+    .main { background: linear-gradient(90deg, #06b6d4, #c026d3); color: #fff; }
+    .alt { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; font-size: 13px; }
+    .bad { color: #fda4af; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img src="./logo.png" alt="TN Karaoke KTV" />
+    <h1>🎮 ควบคุมทีวีด้วยมือถือ</h1>
+    <p id="msg">กำลังเปิดแอป TN Karaoke…</p>
+    <a id="appBtn" class="btn main" href="#">📱 เปิดในแอป TN Karaoke</a>
+    <a id="webBtn" class="btn alt" href="#">🌐 ไม่มีแอป? ใช้บนเว็บแทน</a>
+    <p style="margin-top:16px;font-size:12px;">มือถือต้อง<b>ล็อกอินบัญชีเดียวกับทีวี</b> และต่อ <b>Wi-Fi วงเดียวกัน</b></p>
+  </div>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var d = (q.get('d') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+      var c = (q.get('c') || '').toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 32);
+      var msg = document.getElementById('msg');
+      var appBtn = document.getElementById('appBtn');
+      var webBtn = document.getElementById('webBtn');
+      if (!d) {
+        msg.className = 'bad';
+        msg.textContent = 'QR ไม่ถูกต้อง กด "ควบคุมทีวี" ที่ทีวีแล้วสแกนใหม่';
+        appBtn.style.display = 'none';
+        webBtn.style.display = 'none';
+        return;
+      }
+      var param = 'tvremote=' + d + '.' + c;
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document);
+      var android = /Android/i.test(ua);
+      var web = location.origin + (ios ? '/app-ios/' : '/web/') + '?' + param;
+      webBtn.href = web;
+      if (!android) {
+        // iPhone / iPad / computer: the web app (no native app there)
+        appBtn.style.display = 'none';
+        msg.textContent = 'กำลังเปิด TN Karaoke บนเว็บ…';
+        location.replace(web);
+        return;
+      }
+      var link = 'tnkaraoke://tvremote?d=' + d + '&c=' + c;
+      var intent = 'intent://tvremote?d=' + d + '&c=' + c + '#Intent;scheme=tnkaraoke;package=com.tnproject.karaokeyoutube;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+      appBtn.href = /Chrome\//.test(ua) ? intent : link;
+      msg.textContent = 'ถ้าแอปไม่เปิดเอง กดปุ่มด้านล่าง แล้วกด "ควบคุม" ในแอป';
+      try { location.href = appBtn.href; } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
