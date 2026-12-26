@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://telemetry.melodae.com; object-src 'none'; base-uri 'self';"
+  />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>TN Karaoke KTV — ห้องปาร์ตี้</title>
+  <meta property="og:title" content="มาร้องเพลงด้วยกันที่ห้องปาร์ตี้ TN Karaoke KTV" />
+  <meta property="og:description" content="กดลิงก์เพื่อเปิดห้องในแอป TN Karaoke KTV (Windows / Mac / Android)" />
+  <meta property="og:image" content="https://karaoke.melodae.com/scenes/scene-2.jpg" />
+  <link rel="icon" href="logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: 'Noto Sans Thai', system-ui, sans-serif; color: #fff; background: #05061a; display: flex; align-items: center; justify-content: center; }
+    .bg { position: fixed; inset: 0; background-size: cover; background-position: center; filter: saturate(1.15); }
+    .shade { position: fixed; inset: 0; background: linear-gradient(180deg, rgba(5,6,26,.45), rgba(5,6,26,.85) 60%, #05061a); }
+    .card { position: relative; width: min(92vw, 440px); padding: 28px 22px; border-radius: 24px; background: rgba(10,12,35,.62); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(10px); text-align: center; box-shadow: 0 0 40px var(--glow, rgba(255,61,242,.35)); }
+    .logo { width: 64px; height: 64px; border-radius: 16px; }
+    .live { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; background: #dc2626; animation: pulse 1.4s infinite; }
+    .closed { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.45); color: #cbd5e1; }
+    @keyframes pulse { 50% { opacity: .55; } }
+    h1 { margin: 10px 0 2px; font-size: 26px; font-weight: 800; text-shadow: 0 0 18px var(--glow, #f0f); }
+    .sub { color: #cbd5e1; font-size: 14px; }
+    .code { margin: 16px auto 6px; display: inline-block; padding: 8px 16px; border-radius: 12px; background: rgba(0,0,0,.45); font: 800 28px/1 ui-monospace, monospace; letter-spacing: 6px; }
+    .btn { display: block; width: 100%; margin-top: 12px; padding: 14px; border-radius: 14px; border: 0; font: 800 16px 'Noto Sans Thai', sans-serif; color: #0b0b1a; background: linear-gradient(90deg, #f0abfc, #22d3ee); cursor: pointer; text-decoration: none; }
+    .btn2 { display: inline-block; margin: 6px 4px 0; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,.18); }
+    .hint { margin-top: 14px; color: #94a3b8; font-size: 12px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="bg" id="bg" style="background-image:url('scenes/scene-2.jpg')"></div>
+  <div class="shade"></div>
+  <div class="card" id="card">
+    <img class="logo" src="logo.png" alt="TN Karaoke KTV" />
+    <div style="margin-top:10px"><span id="status" class="closed">ห้องปาร์ตี้</span></div>
+    <h1 id="name">มาร้องเพลงด้วยกัน 🎉</h1>
+    <div class="sub" id="about">ห้องปาร์ตี้ร้องเพลงออนไลน์ใน TN Karaoke KTV</div>
+    <div class="code" id="code">------</div>
+    <div class="sub">รหัสห้อง</div>
+    <a class="btn" id="open" href="#">เปิดในแอป TN Karaoke KTV</a>
+    <div class="hint">
+      ยังไม่มีแอป? ดาวน์โหลดฟรี แล้วกดลิงก์นี้อีกครั้ง หรือเปิดแท็บ "🎉 ปาร์ตี้" ในแอปแล้วใส่รหัสห้อง
+    </div>
+    <div>
+      <a class="btn2" href="https://karaoke.melodae.com/#download">⬇️ ดาวน์โหลดแอป (Windows / Mac / Android)</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var THEMES = { vip: [1, '#f5c451'], neon: [2, '#ff3df2'], concert: [3, '#a78bfa'], pool: [4, '#2dd4bf'], disco: [5, '#f43f5e'], sakura: [6, '#f9a8d4'], sky: [7, '#fcd34d'], beach: [8, '#fdba74'], aurora: [9, '#5eead4'], acoustic: [10, '#fb923c'] };
+      var code = (new URLSearchParams(location.search).get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      var $ = function (id) { return document.getElementById(id); };
+      if (!code) { $('code').textContent = '------'; $('open').style.display = 'none'; return; }
+      $('code').textContent = code;
+      var deep = 'tnkaraoke://party?code=' + code;
+      $('open').href = deep;
+      fetch('https://telemetry.melodae.com/api/party/preview?code=' + encodeURIComponent(code))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) { $('name').textContent = 'ไม่พบห้องนี้'; $('about').textContent = 'ห้องอาจถูกลบแล้ว ตรวจรหัสกับเพื่อนอีกครั้ง'; return; }
+          var r = d.room;
+          var t = THEMES[r.theme] || THEMES.neon;
+          $('bg').style.backgroundImage = "url('scenes/scene-" + t[0] + ".jpg')";
+          $('card').style.setProperty('--glow', t[1]);
+          document.body.style.setProperty('--glow', t[1]);
+          $('name').textContent = r.name + (r.hasPassword ? ' 🔒' : '');
+          $('about').textContent = (r.about ? r.about + ' · ' : '') + 'โดย ' + (r.ownerName || '');
+          if (r.live) { $('status').className = 'live'; $('status').textContent = '● LIVE · ' + r.memberCount + ' คนในห้อง'; }
+          else { $('status').className = 'closed'; $('status').textContent = 'ห้องยังไม่เปิด'; }
+          document.title = r.name + ' — ห้องปาร์ตี้ TN Karaoke KTV';
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
