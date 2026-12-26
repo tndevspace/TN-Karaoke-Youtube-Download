@@ -1390,6 +1390,28 @@
           <div id="ptyAll" class="space-y-2 text-sm text-slate-300">กำลังโหลด…</div>
         </div>
 
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">🛡️ ความปลอดภัย (กันคำหยาบ / เรื่องผิดกฎหมาย)</h3>
+          <div class="grid sm:grid-cols-2 gap-3 text-sm text-slate-200">
+            <label class="block"><span class="text-xs text-slate-400">คำหยาบเพิ่มเติม (บรรทัดละคำ) — แชต ชื่อห้อง คำอธิบาย จะถูกแทนด้วย ***</span>
+              <textarea id="ptyBadWords" rows="6" class="mt-1 w-full p-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono" placeholder="เช่น&#10;คำที่ 1&#10;คำที่ 2"></textarea></label>
+            <div class="space-y-2">
+              <label class="flex items-center justify-between gap-2">เปิดห้องสาธารณะได้ตั้งแต่เลเวลบัญชี <select id="ptyPubLevel" class="bg-slate-800 rounded px-2 py-1"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+              <label class="flex items-center justify-between gap-2">และอายุบัญชีอย่างน้อย (วัน) <input id="ptyPubDays" type="number" min="0" max="60" class="w-20 bg-slate-800 rounded px-2 py-1 text-white"></label>
+              <label class="flex items-center justify-between gap-2">รายงานจากกี่คนใน 1 ชม. ถึงพักอัตโนมัติ <input id="ptyAutoReports" type="number" min="2" max="10" class="w-20 bg-slate-800 rounded px-2 py-1 text-white"></label>
+              <label class="flex items-center justify-between gap-2">พักออกจากห้องสาธารณะ (ชั่วโมง, ครั้งต่อไปนานขึ้น) <input id="ptyBanHours" type="number" min="1" max="720" class="w-20 bg-slate-800 rounded px-2 py-1 text-white"></label>
+              <div class="flex items-center justify-between gap-2 text-xs text-slate-400">กติกาห้อง: เวอร์ชัน <b id="ptyRulesVer" class="text-white">1</b>
+                <button id="ptyRulesBump" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-600/30 text-amber-100 text-xs font-bold cursor-pointer">ให้ทุกคนกดยอมรับใหม่</button></div>
+              <div class="text-[11px] text-slate-500">กดปุ่ม 💾 บันทึก ด้านบนเพื่อใช้ค่าที่แก้</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <h3 class="text-sm font-extrabold text-white mb-2">⛔ คนที่ถูกพักจากห้องสาธารณะ (ระบบอัตโนมัติ)</h3>
+          <div id="ptySiteBans" class="space-y-2 text-sm text-slate-300">-</div>
+        </div>
+
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
           <h3 class="text-sm font-extrabold text-white mb-2">🚩 รายงานจากห้องปาร์ตี้</h3>
           <div id="ptyReports" class="space-y-2 text-sm text-slate-300">-</div>
@@ -2043,6 +2065,21 @@
         document.getElementById('ptyDeny').value = (c.denyEmails || []).join('\n');
         document.getElementById('ptyGuests').checked = c.guestsJoin;
         document.getElementById('ptyMax').value = String(c.maxMembers);
+        document.getElementById('ptyBadWords').value = (c.badWords || []).join('\n');
+        document.getElementById('ptyPubLevel').value = String(c.publicMinLevel || 1);
+        document.getElementById('ptyPubDays').value = String(c.publicMinDays ?? 0);
+        document.getElementById('ptyAutoReports').value = String(c.autoReports || 3);
+        document.getElementById('ptyBanHours').value = String(c.autoBanHours || 24);
+        document.getElementById('ptyRulesVer').textContent = String(c.rulesVersion || 1);
+        ptyRulesVersion = c.rulesVersion || 1;
+        const sbs = d.siteBans || [];
+        document.getElementById('ptySiteBans').innerHTML = sbs.length
+          ? sbs.map((b) => `<div class="flex items-center gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+              <div class="flex-1 min-w-0"><div class="text-white font-bold">${escP(b.name || b.userId)} <span class="text-rose-300">โดนพัก ${b.strikes} ครั้ง</span></div>
+              <div class="text-slate-400">${escP(b.reason)} · ${b.until > Date.now() ? 'พักถึง ' + new Date(b.until).toLocaleString('th-TH') : 'พ้นโทษแล้ว'}</div></div>
+              ${b.until > Date.now() ? `<button data-unbansite="${escP(b.userId)}" class="px-2 py-1 rounded-lg bg-emerald-700/40 text-emerald-100 cursor-pointer">ปลดพัก</button>` : ''}
+              <button data-clearstrikes="${escP(b.userId)}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 cursor-pointer">ล้างประวัติ</button></div>`).join('')
+          : '<div class="text-xs text-slate-500">ยังไม่มี</div>';
         document.getElementById('partyLiveCount').textContent = String((d.rooms || []).length);
         document.getElementById('ptyTotal').textContent = `(ห้องทั้งหมด ${d.totalRooms || 0} ห้อง)`;
         const rooms = d.rooms || [];
@@ -2066,7 +2103,8 @@
           ? reps.map((r) => `<div class="flex items-start gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800">
               <div class="flex-1 min-w-0 text-xs"><div class="text-white"><b>${escP(r.reporter_name)}</b> รายงาน <b>${escP(r.target_name)}</b> <span class="text-slate-500">${escP(r.target_email || '')}</span></div>
               <div class="text-slate-300">${escP(r.reason || '-')}</div>
-              <div class="text-slate-500">ห้อง ${escP(r.room_name)} #${escP(r.code)} · ${new Date(r.created_ms).toLocaleString('th-TH')}</div></div>
+              <div class="text-slate-500">ห้อง ${escP(r.room_name)} #${escP(r.code)} · ${new Date(r.created_ms).toLocaleString('th-TH')}${Number(r.auto) ? ' · <span class="text-rose-300 font-bold">ระบบพักอัตโนมัติแล้ว</span>' : ''}</div>
+              ${Number(r.has_clip) ? `<div class="mt-1"><button data-clip="${r.id}" class="px-2 py-1 rounded-lg bg-sky-700/40 text-sky-100 cursor-pointer">🔊 ฟังเสียงย้อนหลัง</button></div>` : ''}</div>
               <button data-delrep="${r.id}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">ลบ</button></div>`).join('')
           : '<div class="text-xs text-slate-500">ยังไม่มีรายงาน</div>';
       } catch (e) {
@@ -2132,6 +2170,12 @@
       loadParty();
     });
 
+    let ptyRulesVersion = 1;
+    document.getElementById('ptyRulesBump')?.addEventListener('click', () => {
+      if (!confirm('ให้ผู้ใช้ทุกคนต้องอ่านและกดยอมรับกติกาห้องใหม่อีกครั้ง? (มีผลหลังกดบันทึก)')) return;
+      ptyRulesVersion += 1;
+      document.getElementById('ptyRulesVer').textContent = ptyRulesVersion + ' (ยังไม่บันทึก)';
+    });
     async function partyAdminPost(body) {
       const res = await adminFetch(`${ADMIN_API}/api/admin/party`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       return res.json();
@@ -2148,6 +2192,12 @@
           denyEmails: document.getElementById('ptyDeny').value,
           guestsJoin: document.getElementById('ptyGuests').checked,
           maxMembers: Number(document.getElementById('ptyMax').value),
+          badWords: document.getElementById('ptyBadWords').value,
+          publicMinLevel: Number(document.getElementById('ptyPubLevel').value),
+          publicMinDays: Number(document.getElementById('ptyPubDays').value),
+          autoReports: Number(document.getElementById('ptyAutoReports').value),
+          autoBanHours: Number(document.getElementById('ptyBanHours').value),
+          rulesVersion: ptyRulesVersion,
         };
         const d = await partyAdminPost({ config });
         if (!d.ok) throw new Error(d.error || 'save failed');
@@ -2196,6 +2246,24 @@
       if (b.dataset.close && confirm('ปิดห้องนี้ตอนนี้? (ห้องยังอยู่ เปิดใหม่ได้)')) { await partyAdminPost({ action: 'closeRoom', code: b.dataset.close }); loadParty(); }
       if (b.dataset.del && confirm('ลบห้องนี้ถาวร?')) { await partyAdminPost({ action: 'deleteRoom', code: b.dataset.del }); loadParty(); }
       if (b.dataset.delrep) { await partyAdminPost({ action: 'deleteReport', id: Number(b.dataset.delrep) }); loadParty(); }
+      if (b.dataset.unbansite && confirm('ปลดพักคนนี้ตอนนี้?')) { await partyAdminPost({ action: 'unbanSite', userId: b.dataset.unbansite }); loadParty(); }
+      if (b.dataset.clearstrikes && confirm('ล้างประวัติการโดนพักของคนนี้?')) { await partyAdminPost({ action: 'clearStrikes', userId: b.dataset.clearstrikes }); loadParty(); }
+      if (b.dataset.clip) {
+        b.textContent = 'กำลังโหลด…';
+        try {
+          const res = await adminFetch(`${ADMIN_API}/api/admin/party/clip?id=${b.dataset.clip}`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const url = URL.createObjectURL(await res.blob());
+          const au = document.createElement('audio');
+          au.controls = true;
+          au.src = url;
+          au.className = 'w-full mt-1';
+          b.replaceWith(au);
+          au.play().catch(() => {});
+        } catch (err) {
+          b.textContent = '❌ โหลดเสียงไม่ได้ ' + err.message;
+        }
+      }
       if (b.dataset.addxp) {
         let n = Number(b.dataset.n);
         if (b.dataset.n === 'ask') { const v = prompt('เพิ่มแต้มกี่แต้ม? (ใส่ติดลบเพื่อลด เช่น -50)', '50'); if (v === null) return; n = Math.round(Number(v)); if (!Number.isFinite(n) || !n) return; }
