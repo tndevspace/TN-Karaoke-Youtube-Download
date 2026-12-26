@@ -277,6 +277,9 @@
         <button data-tab="party" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🎉 ห้องปาร์ตี้ (<span id="partyLiveCount">0</span>)
         </button>
+        <button data-tab="phonefeat" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          📱 ใช้งานผ่านมือถือ
+        </button>
         <button data-tab="promo" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🖼️ รูปโปรโมท
         </button>
@@ -1350,6 +1353,55 @@
       </section>
 
       <!-- TAB: Promo image maker (drawn in the browser, nothing uploaded) -->
+      <!-- Phone features: who uses song requests by QR and the phone remote, and on which app -->
+      <section id="panel-phonefeat" class="admin-panel hidden space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">📱 การใช้งานผ่านมือถือ</h2>
+            <p class="text-xs text-slate-400 mt-0.5">ขอเพลงผ่าน QR และใช้มือถือเป็นรีโมท · นับจากเครื่องที่เปิดใช้ (ส่งมากับสัญญาณออนไลน์ ไม่เพิ่มโควต้า) · เริ่มเก็บตั้งแต่ v2.8.7</p>
+          </div>
+          <div class="flex gap-1.5" id="pfRange">
+            <button type="button" data-days="7" class="pf-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-slate-800 text-slate-300">7 วัน</button>
+            <button type="button" data-days="30" class="pf-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-fuchsia-600 text-white">30 วัน</button>
+            <button type="button" data-days="90" class="pf-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-slate-800 text-slate-300">90 วัน</button>
+            <button type="button" data-days="365" class="pf-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-slate-800 text-slate-300">1 ปี</button>
+          </div>
+        </div>
+        <div id="pfHero" class="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-sm text-slate-300">กำลังโหลด…</div>
+        <div id="pfTiles" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-extrabold text-white">📅 ใช้งานรายวัน <span class="text-[11px] font-normal text-slate-400">(90 วัน / 1 ปี แสดงรายสัปดาห์ · ชี้ที่แท่งเพื่อดูตัวเลข)</span></div>
+            <div class="pf-legend flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-300"></div>
+          </div>
+          <div id="pfDaily" class="h-44 flex items-end gap-[2px]"></div>
+          <div id="pfDailyAxis" class="flex justify-between text-[10px] text-slate-500"></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-extrabold text-white">🖥️ เครื่องที่ถูกขอเพลง / ถูกควบคุม เป็นแอปอะไร</div>
+            <div class="pf-legend flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-300"></div>
+          </div>
+          <div id="pfApps" class="space-y-2.5"></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-extrabold text-white">👤 รายบัญชี (<span id="pfPeopleCount">0</span>)</div>
+            <input id="pfSearch" type="search" placeholder="ค้นหาชื่อ / อีเมล" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white w-48" />
+          </div>
+          <div class="pf-legend flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-300"></div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="text-slate-400 text-left">
+                <tr><th class="py-1.5 px-2">บัญชี</th><th class="py-1.5 px-2">แอปที่ใช้</th><th class="py-1.5 px-2 w-[40%]">ใช้อะไรไปบ้าง</th><th class="py-1.5 px-2 text-right">รวม</th><th class="py-1.5 px-2 text-right">ใช้ล่าสุด</th></tr>
+              </thead>
+              <tbody id="pfPeople"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="pfTip" class="fixed z-[100] hidden pointer-events-none px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-slate-200 shadow-xl"></div>
+      </section>
+
       <section id="panel-promo" class="admin-panel hidden space-y-4">
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
           <h2 class="text-lg font-extrabold text-white">🖼️ สร้างรูปโปรโมทแอป</h2>
@@ -1677,8 +1729,169 @@
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
         if (target === 'playlists') loadAdminPlaylists();
+        if (target === 'phonefeat') loadPhoneFeat();
       });
     });
+
+    // ---- Phone features (song requests by QR + phone remote): totals, per day, per app, per account ----
+    // colours: dataviz dark slots 1-5, validated on #0f172a (all checks pass)
+    const PF_FEATS = [
+      { k: 'reqOpen', name: 'เปิด QR ขอเพลง', short: 'เปิด QR ขอเพลง', color: '#338ced', icon: '📲' },
+      { k: 'req', name: 'เพลงที่ขอจากมือถือ', short: 'ขอเพลง', color: '#e76624', icon: '🎵' },
+      { k: 'ctlOpen', name: 'เปิด QR ควบคุม', short: 'เปิด QR ควบคุม', color: '#00a888', icon: '🎮' },
+      { k: 'pair', name: 'มือถือเชื่อมเป็นรีโมท', short: 'เชื่อมรีโมท', color: '#d28e05', icon: '🔗' },
+      { k: 'ctl', name: 'กดสั่งจากรีโมท', short: 'กดรีโมท', color: '#e24d8b', icon: '👆' },
+    ];
+    const PF_APPS = {
+      android: '📱 Android (มือถือ/แท็บเล็ต)', 'android-tv': '📺 Android TV / กล่อง / โปรเจคเตอร์', windows: '🪟 Windows', macos: '🍎 Mac',
+      web: '🌐 เว็บ (/web)', 'web-tv': '📺 เว็บบน Smart TV', 'ios-web': '🍏 iPhone / iPad', 'ios-web-tv': '📺 เว็บบนทีวี', desktop: '💻 คอมพิวเตอร์', other: '❔ อื่นๆ',
+    };
+    let pfDays = 30;
+    let pfData = null;
+    const pfN = (n) => Number(n || 0).toLocaleString('th-TH');
+    function pfTipShow(e, html) {
+      const t = document.getElementById('pfTip');
+      t.innerHTML = html;
+      t.classList.remove('hidden');
+      const x = Math.min(e.clientX + 14, window.innerWidth - t.offsetWidth - 8);
+      const y = Math.max(8, e.clientY - t.offsetHeight - 10);
+      t.style.left = x + 'px';
+      t.style.top = y + 'px';
+    }
+    function pfTipHide() { document.getElementById('pfTip')?.classList.add('hidden'); }
+    function pfBreakdown(title, f) {
+      const rows = PF_FEATS.filter((x) => f[x.k]).map((x) => `<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:${x.color}"></span><span class="flex-1">${x.name}</span><b class="text-white tabular-nums">${pfN(f[x.k])}</b></div>`).join('');
+      return `<div class="font-bold text-white mb-1">${esc(title)}</div>${rows || '<div class="text-slate-400">ยังไม่มีการใช้งาน</div>'}`;
+    }
+    // one stacked bar: segments by feature, 2px gaps, rounded ends
+    function pfStack(f, total, max) {
+      const segs = PF_FEATS.filter((x) => f[x.k] > 0)
+        .map((x) => `<div style="flex:${f[x.k]} 1 0;background:${x.color}" class="h-full first:rounded-l last:rounded-r"></div>`).join('');
+      return `<div class="h-3.5 flex gap-[2px]" style="width:${max ? Math.max(2, (total / max) * 100) : 0}%">${segs}</div>`;
+    }
+    function pfLegend() {
+      const html = PF_FEATS.map((x) => `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:${x.color}"></span>${x.name}</span>`).join('');
+      document.querySelectorAll('.pf-legend').forEach((el) => { el.innerHTML = html; });
+    }
+    async function loadPhoneFeat() {
+      const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
+      document.getElementById('pfHero').textContent = 'กำลังโหลด…';
+      try {
+        const res = await adminFetch(ep + '/api/admin/features?days=' + pfDays);
+        const d = await res.json();
+        if (!res.ok || !d.ok) throw new Error(d.error || 'Failed');
+        pfData = d;
+        renderPhoneFeat();
+      } catch (err) {
+        document.getElementById('pfHero').textContent = '❌ โหลดไม่สำเร็จ: ' + err.message;
+      }
+    }
+    function renderPhoneFeat() {
+      const d = pfData;
+      if (!d) return;
+      pfLegend();
+      const t = d.totals || {};
+      const reqPeople = Math.max(t.reqOpen?.people || 0, t.req?.people || 0);
+      const ctlPeople = Math.max(t.ctlOpen?.people || 0, t.pair?.people || 0, t.ctl?.people || 0);
+      const pct = d.activeDevices ? Math.round((d.usedBy.devices / d.activeDevices) * 1000) / 10 : 0;
+      document.getElementById('pfHero').innerHTML = `
+        <div class="flex flex-wrap items-end gap-x-8 gap-y-3">
+          <div><div class="text-[11px] text-slate-400">เครื่องที่ใช้ฟีเจอร์มือถือ (${d.days === 365 ? '1 ปี' : d.days + ' วัน'})</div>
+            <div class="text-3xl font-extrabold text-white tabular-nums">${pfN(d.usedBy.devices)} <span class="text-sm font-bold text-slate-400">จาก ${pfN(d.activeDevices)} เครื่องที่เปิดแอป · ${pct}%</span></div></div>
+          <div><div class="text-[11px] text-slate-400">🎵 คน/เครื่องที่ใช้ขอเพลงผ่าน QR</div><div class="text-xl font-extrabold text-white tabular-nums">${pfN(reqPeople)}</div></div>
+          <div><div class="text-[11px] text-slate-400">🎮 คน/เครื่องที่ใช้มือถือเป็นรีโมท</div><div class="text-xl font-extrabold text-white tabular-nums">${pfN(ctlPeople)}</div></div>
+        </div>
+        <div class="mt-3 h-2 rounded-full bg-slate-800"><div class="h-2 rounded-full" style="width:${Math.min(100, pct)}%;background:#338ced"></div></div>`;
+      document.getElementById('pfTiles').innerHTML = PF_FEATS.map((x) => {
+        const v = t[x.k] || { events: 0, devices: 0, people: 0 };
+        return `<div class="p-3 rounded-xl bg-slate-900 border border-slate-800" style="border-top:3px solid ${x.color}">
+          <div class="text-[11px] text-slate-400">${x.icon} ${x.name}</div>
+          <div class="text-2xl font-extrabold text-white tabular-nums">${pfN(v.events)}</div>
+          <div class="text-[10px] text-slate-400">${pfN(v.people)} คน/เครื่อง</div></div>`;
+      }).join('');
+      // daily stacked bars (every day in the range, empty days included)
+      const byDay = Object.fromEntries((d.perDay || []).map((r) => [r.day, r]));
+      const days = [];
+      const start = Date.parse(d.since + 'T00:00:00Z');
+      for (let i = 0; i < d.days; i++) days.push(new Date(start + i * 86400000).toISOString().slice(0, 10));
+      const dayTotal = (r) => PF_FEATS.reduce((a, x) => a + (Number(r?.[x.k]) || 0), 0);
+      // 90 days / 1 year: one bar per week (bars stay readable)
+      const step = d.days > 60 ? 7 : 1;
+      const buckets = [];
+      for (let i = 0; i < days.length; i += step) {
+        const part = days.slice(i, i + step);
+        const r = { day: part[0], end: part[part.length - 1] };
+        for (const k of part) for (const x of PF_FEATS) r[x.k] = (r[x.k] || 0) + (Number(byDay[k]?.[x.k]) || 0);
+        buckets.push(r);
+      }
+      const bucketOf = Object.fromEntries(buckets.map((r) => [r.day, r]));
+      const maxDay = Math.max(1, ...buckets.map((r) => dayTotal(r)));
+      const daily = document.getElementById('pfDaily');
+      daily.innerHTML = buckets.map((r) => {
+        const k = r.day;
+        const tot = dayTotal(r);
+        const segs = PF_FEATS.slice().reverse().filter((x) => r[x.k] > 0)
+          .map((x) => `<div style="flex:${r[x.k]} 1 0;background:${x.color}" class="w-full first:rounded-t"></div>`).join('');
+        return `<div class="pf-day flex-1 h-full flex flex-col justify-end cursor-default" data-day="${k}">
+          <div class="flex flex-col gap-[2px] w-full" style="height:${tot ? Math.max(3, (tot / maxDay) * 100) : 0}%">${segs}</div></div>`;
+      }).join('');
+      daily.querySelectorAll('.pf-day').forEach((el) => {
+        el.addEventListener('mousemove', (e) => {
+          const r = bucketOf[el.dataset.day] || {};
+          const dl = (k) => new Date(k + 'T00:00:00Z').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+          pfTipShow(e, pfBreakdown((step > 1 ? dl(r.day) + ' – ' + dl(r.end) : dl(r.day)) + ` · รวม ${pfN(dayTotal(r))}`, r));
+        });
+        el.addEventListener('mouseleave', pfTipHide);
+      });
+      const fmt = (k) => new Date(k + 'T00:00:00Z').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+      document.getElementById('pfDailyAxis').innerHTML = `<span>${fmt(days[0])}</span><span>${fmt(days[Math.floor(days.length / 2)])}</span><span>${fmt(days[days.length - 1])}</span>`;
+      // per app
+      const apps = (d.apps || []).map((a) => ({ ...a, total: PF_FEATS.reduce((s, x) => s + (a.f[x.k] || 0), 0) })).sort((a, b) => b.total - a.total);
+      const maxApp = Math.max(1, ...apps.map((a) => a.total));
+      const appsBox = document.getElementById('pfApps');
+      appsBox.innerHTML = apps.length ? apps.map((a, i) => `
+        <div class="pf-app" data-i="${i}">
+          <div class="flex items-center justify-between text-xs mb-1"><span class="font-bold text-slate-100">${PF_APPS[a.app] || esc(a.app)}</span>
+            <span class="text-slate-400 tabular-nums"><b class="text-white">${pfN(a.total)}</b> ครั้ง · ${pfN(a.devices)} เครื่อง</span></div>
+          ${pfStack(a.f, a.total, maxApp)}
+        </div>`).join('') : '<div class="text-xs text-slate-500">ยังไม่มีข้อมูล</div>';
+      appsBox.querySelectorAll('.pf-app').forEach((el) => {
+        const a = apps[Number(el.dataset.i)];
+        el.addEventListener('mousemove', (e) => pfTipShow(e, pfBreakdown(PF_APPS[a.app] || a.app, a.f)));
+        el.addEventListener('mouseleave', pfTipHide);
+      });
+      renderPhoneFeatPeople();
+    }
+    function renderPhoneFeatPeople() {
+      const d = pfData;
+      if (!d) return;
+      const q = (document.getElementById('pfSearch').value || '').trim().toLowerCase();
+      const list = (d.people || []).filter((p) => !q || (p.name + ' ' + p.email).toLowerCase().includes(q));
+      document.getElementById('pfPeopleCount').textContent = pfN(list.length);
+      const max = Math.max(1, ...list.map((p) => p.total));
+      const body = document.getElementById('pfPeople');
+      body.innerHTML = list.length ? list.map((p, i) => `
+        <tr class="pf-person border-t border-slate-800 hover:bg-slate-800/40" data-i="${i}">
+          <td class="py-2 px-2"><div class="font-bold text-slate-100 truncate max-w-[180px]">${p.member ? esc(p.name || 'สมาชิก') : '👻 ไม่ได้ล็อกอิน'}</div><div class="text-[10px] text-slate-500 truncate max-w-[180px]">${p.member ? esc(p.email) : esc(p.id.slice(2, 14))}</div></td>
+          <td class="py-2 px-2 text-slate-300 whitespace-nowrap">${PF_APPS[p.app] || esc(p.app)}</td>
+          <td class="py-2 px-2">${pfStack(p.f, p.total, max)}</td>
+          <td class="py-2 px-2 text-right font-bold text-white tabular-nums">${pfN(p.total)}</td>
+          <td class="py-2 px-2 text-right text-slate-400 whitespace-nowrap">${p.lastDay ? new Date(p.lastDay + 'T00:00:00Z').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : ''}<div class="text-[10px] text-slate-500">${pfN(p.days)} วัน</div></td>
+        </tr>`).join('') : '<tr><td colspan="5" class="py-4 text-center text-slate-500">ยังไม่มีข้อมูล</td></tr>';
+      body.querySelectorAll('.pf-person').forEach((el) => {
+        const p = list[Number(el.dataset.i)];
+        el.addEventListener('mousemove', (e) => pfTipShow(e, pfBreakdown(p.member ? p.name || p.email : 'ไม่ได้ล็อกอิน', p.f)));
+        el.addEventListener('mouseleave', pfTipHide);
+      });
+    }
+    document.querySelectorAll('.pf-range').forEach((b) => b.addEventListener('click', () => {
+      pfDays = Number(b.dataset.days);
+      document.querySelectorAll('.pf-range').forEach((x) => {
+        x.className = 'pf-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' + (x === b ? 'bg-fuchsia-600 text-white' : 'bg-slate-800 text-slate-300');
+      });
+      loadPhoneFeat();
+    }));
+    document.getElementById('pfSearch').addEventListener('input', renderPhoneFeatPeople);
 
     // ---- Shared playlists / admin picks ----
     async function loadAdminPlaylists() {
