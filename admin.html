@@ -4641,7 +4641,7 @@
             .map((u) => {
               const isVip = u.tier === 'vip';
               return `<tr class="border-t border-slate-800/70">
-                <td class="py-2 px-2"><div class="font-bold text-slate-100">${esc(u.name)}</div><div class="text-slate-400">${esc(u.email)}</div></td>
+                <td class="py-2 px-2"><div class="flex items-center gap-2">${memberPics(u)}<div class="min-w-0"><div class="font-bold text-slate-100">${esc(u.name)}</div><div class="text-slate-400">${esc(u.email)}</div><div class="text-[10px] text-slate-500">${PIC_KIND[u.picture_kind] || ''}</div></div></div></td>
                 <td class="py-2 px-2 text-slate-300">${u.provider === 'google' ? 'Google' : 'อีเมล'}</td>
                 <td class="py-2 px-2">${isVip ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 font-bold whitespace-nowrap">💎 VIP</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Free</span>'}</td>
                 <td class="py-2 px-2 whitespace-nowrap">${u.level ? `<div class="font-bold text-slate-100">${esc(u.level.icon)} ${esc(u.level.name)}</div><div class="text-[10px] text-slate-400">🎵 ${fmtN(u.songs_sung || 0)} เพลง • 📅 ${fmtN(u.active_days || 0)} วัน${Number(u.best_streak) > 1 ? ` • 🔥 ${fmtN(u.best_streak)}` : ''}${Number(u.invites) > 0 ? ` • 🤝 ${fmtN(u.invites)}` : ''}</div>` : '—'}</td>
@@ -4865,6 +4865,31 @@
     function testerButton(u) {
       if (u.tester_fixed) return '<span class="px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/15 text-cyan-200 whitespace-nowrap" title="ตั้งไว้ในระบบ (BETA_TESTERS / ADMIN_EMAILS)">🧪 ผู้ทดสอบ</span>';
       return `<button type="button" onclick="toggleTester('${esc(u.id)}', ${u.tester ? 'false' : 'true'})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${u.tester ? 'bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-100' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}">${u.tester ? '🧪 ผู้ทดสอบ ✕' : '🧪 ชวนทดสอบ'}</button>`;
+    }
+
+    // member pictures (Admin only): the one in use + the one the account came with (Google); click = big
+    const PIC_KIND = { preset: '🖼️ Avatar', image: '📷 รูปที่อัปโหลด', emoji: '😀 อิโมจิ', account: '🔵 รูปบัญชี Google', none: 'ไม่มีรูป' };
+    const PIC_BGS = ['linear-gradient(135deg,#f472b6,#a855f7)','linear-gradient(135deg,#38bdf8,#6366f1)','linear-gradient(135deg,#34d399,#0ea5e9)','linear-gradient(135deg,#fbbf24,#f97316)','linear-gradient(135deg,#fb7185,#e11d48)','linear-gradient(135deg,#a3e635,#16a34a)','linear-gradient(135deg,#c084fc,#4f46e5)','linear-gradient(135deg,#fde68a,#f472b6)','linear-gradient(135deg,#5eead4,#0f766e)','linear-gradient(135deg,#94a3b8,#334155)','linear-gradient(135deg,#f9a8d4,#fb923c)','linear-gradient(135deg,#67e8f9,#a78bfa)'];
+    function picCircle(src, name, size, title) {
+      const em = /^emoji:(.+):(\d{1,2})$/u.exec(String(src || ''));
+      const box = `width:${size}px;height:${size}px`;
+      if (em) return `<span title="${esc(title)}" class="shrink-0 rounded-full flex items-center justify-center" style="${box};background:${PIC_BGS[Number(em[2]) || 0] || PIC_BGS[0]};font-size:${Math.round(size * 0.55)}px">${esc(em[1])}</span>`;
+      if (src) return `<img src="${esc(src)}" alt="" title="${esc(title)}" referrerpolicy="no-referrer" onclick="showMemberPic(this.src)" class="shrink-0 rounded-full object-cover bg-slate-800 cursor-zoom-in" style="${box}" onerror="this.style.visibility='hidden'">`;
+      return `<span title="${esc(title)}" class="shrink-0 rounded-full flex items-center justify-center bg-slate-700 text-white font-bold" style="${box};font-size:${Math.round(size * 0.42)}px">${esc(String(name || '?').trim().slice(0, 1).toUpperCase())}</span>`;
+    }
+    function memberPics(u) {
+      const kind = u.picture_kind || 'none';
+      const main = picCircle(u.picture, u.name, 36, 'รูปที่ใช้อยู่: ' + (PIC_KIND[kind] || kind));
+      // the account picture, small, when the member uses another picture
+      const acc = u.account_picture && u.picture !== u.account_picture ? picCircle(u.account_picture, u.name, 20, 'รูปบัญชี Google ตอนสมัคร') : '';
+      return `<div class="relative shrink-0">${main}${acc ? `<span class="absolute -right-1.5 -bottom-1.5 ring-2 ring-slate-900 rounded-full">${acc}</span>` : ''}</div>`;
+    }
+    function showMemberPic(src) {
+      const d = document.createElement('div');
+      d.className = 'fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-6 cursor-zoom-out';
+      d.innerHTML = `<img src="${esc(src)}" referrerpolicy="no-referrer" class="max-w-[80vw] max-h-[80vh] rounded-2xl shadow-2xl">`;
+      d.onclick = () => d.remove();
+      document.body.appendChild(d);
     }
 
     // screen-off play (Android): admin accounts always; other members only when granted here
