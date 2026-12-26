@@ -4895,10 +4895,27 @@
       const acc = u.account_picture && u.picture !== u.account_picture ? picCircle(u.account_picture, u.name, 20, 'รูปบัญชี Google ตอนสมัคร') : '';
       return `<div class="relative shrink-0">${main}${acc ? `<span class="absolute -right-1.5 -bottom-1.5 ring-2 ring-slate-900 rounded-full">${acc}</span>` : ''}</div>`;
     }
+    // the biggest copy the picture's site gives (Google / LINE / Facebook send small ones by default)
+    function bigPicUrl(src) {
+      const u = String(src || '');
+      if (/googleusercontent\.com/.test(u)) {
+        if (/=s\d+(-c)?$/.test(u)) return u.replace(/=s\d+(-c)?$/, '=s1024');
+        if (/\/s\d+(-c)?\//.test(u)) return u.replace(/\/s\d+(-c)?\//, '/s1024/');
+        return u.includes('=') ? u : u + '=s1024';
+      }
+      if (/profile\.line-scdn\.net/.test(u) && !/\/(large|small)$/.test(u)) return u + '/large';
+      if (/graph\.facebook\.com\/.+\/picture/.test(u)) return u.replace(/([?&])(type|width|height)=[^&]*/g, '$1').replace(/[?&]+$/, '') + (u.includes('?') ? '&' : '?') + 'width=1024&height=1024';
+      return u;
+    }
     function showMemberPic(src) {
       const d = document.createElement('div');
-      d.className = 'fixed inset-0 z-[120] bg-black/85 flex items-center justify-center p-6 cursor-zoom-out';
-      d.innerHTML = `<img src="${esc(src)}" referrerpolicy="no-referrer" class="max-w-[80vw] max-h-[80vh] rounded-2xl shadow-2xl">`;
+      d.className = 'fixed inset-0 z-[120] bg-black/90 flex flex-col items-center justify-center gap-3 p-3 cursor-zoom-out';
+      const big = bigPicUrl(src);
+      // big on screen even when the file itself is small (smooth upscale); falls back to the original link
+      d.innerHTML = `<img src="${esc(big)}" referrerpolicy="no-referrer" style="width:min(92vw,86vh);height:min(92vw,86vh);object-fit:contain" class="rounded-2xl shadow-2xl bg-slate-900">
+        <div class="flex items-center gap-2 text-xs"><span class="text-slate-300">แตะที่ว่างเพื่อปิด</span><a href="${esc(big)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-300 font-bold">เปิดรูปเต็มในแท็บใหม่ ↗</a></div>`;
+      const img = d.querySelector('img');
+      img.onerror = () => { if (img.src !== src) img.src = src; };
       d.onclick = () => d.remove();
       document.body.appendChild(d);
     }
