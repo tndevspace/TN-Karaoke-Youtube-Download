@@ -2037,7 +2037,7 @@
           : '<div class="text-xs text-slate-500">ไม่มีห้องที่เปิดอยู่</div>';
         // level table
         const lx = d.levelXp || [];
-        const PERK = { 1: '👥 6 คน', 3: '👥 8 คน', 4: '💬 ข้อความต้อนรับ', 5: '👥 10 คน · ✨ เอฟเฟกต์ตอนเพื่อนเข้าห้อง', 6: '✨ ชื่อห้องเรืองแสง', 8: '🥇 ชื่อสีทอง · ขึ้นก่อนในห้องสาธารณะ', 10: '👑 กรอบห้องตำนาน' };
+        const PERK = { 1: '👥 6 คน', 3: '👥 8 คน', 4: '💬 ข้อความต้อนรับ', 5: '👥 10 คน · ✨ เอฟเฟกต์ตอนเพื่อนเข้าห้อง', 6: '✨ ชื่อห้องเรืองแสง', 7: '🎆 ของขวัญพิเศษ (พลุ มงกุฎ จรวด)', 8: '🥇 ชื่อสีทอง · ขึ้นก่อนในห้องสาธารณะ', 10: '👑 กรอบห้องตำนาน' };
         document.getElementById('ptyDayCap').textContent = String(d.xpDayCap || 300);
         document.getElementById('ptyLevels').innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1">' + lx.map((x, i) => `<div class="flex gap-2 px-2 py-1 rounded-lg bg-slate-950 border border-slate-800"><b class="w-12 text-amber-300">Lv.${i + 1}</b><span class="w-20 font-mono text-slate-400">${x.toLocaleString()} แต้ม</span><span class="flex-1">${PERK[i + 1] || '-'}</span></div>`).join('') + '</div>';
         ptyAllRooms = d.allRooms || [];
