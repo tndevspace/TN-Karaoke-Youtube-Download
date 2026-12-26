@@ -145,7 +145,7 @@
     <div class="card remote hidden" id="pairPanel" data-no-translate>
       <div class="remote-title"><span>🎮 ควบคุมเครื่องนี้ด้วยมือถือ</span></div>
       <div id="pairText" style="font-size:13px;color:#cbd5e1;line-height:1.6;margin-bottom:12px;">กด "ขอควบคุม" แล้วกด <b>อนุญาต</b> ที่หน้าจอทีวี / คอม</div>
-      <button class="btn btn-primary" id="pairBtn" style="width:100%;padding:13px;font-size:15px;" onclick="requestPair()">🎮 ขอควบคุมเครื่องนี้</button>
+      <button class="btn btn-primary" id="pairBtn" style="width:100%;padding:13px;font-size:15px;" onclick="requestPair('')">🎮 ขอควบคุมเครื่องนี้</button>
     </div>
 
     <!-- Owner remote (the member's own phone, opened from the app with the owner key) -->
@@ -163,6 +163,10 @@
         <span class="val" id="pitchVal">0</span>
         <button class="rbtn" onclick="ctrl('pitch', 1)">♯ เพิ่ม</button>
         <button class="rbtn" onclick="ctrl('pitchReset')">0</button>
+      </div>
+      <div class="rrow hidden" id="origRow">
+        <button class="rbtn" id="origBtn" onclick="ctrl('original')">🎤 ฟังต้นฉบับ</button>
+        <button class="rbtn" id="findKBtn" onclick="ctrl('findKaraoke')">🔎 หาคาราโอเกะ</button>
       </div>
       <div class="rrow">
         <button class="rbtn" onclick="ctrl('fullscreen')">⛶ เต็มจอ / ออก</button>
@@ -186,6 +190,7 @@
     <div class="tabs">
       <button class="tab-btn active" id="tabSearch" onclick="switchTab('search')">🔍 ค้นหาเพลง</button>
       <button class="tab-btn" id="tabQueue" onclick="switchTab('queue')">📋 คิวเพลง (<span id="qCount">0</span>)</button>
+      <button class="tab-btn hidden" id="tabLists" onclick="switchTab('lists')">📁 เพลย์ลิสต์</button>
     </div>
 
     <!-- Search View -->
@@ -196,11 +201,18 @@
       </form>
       <label class="check-row">
         <input type="checkbox" id="autoKaraoke" checked />
-        <span>เติมคำว่า "คาราโอเกะ" ต่อท้ายอัตโนมัติ</span>
+        <span>หาแบบคาราโอเกะ (เอาติ๊กออก = หาเพลงต้นฉบับ)</span>
       </label>
       <div id="mobileChannelsBar" class="hidden" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
       <div id="searchResults" class="list">
         <div class="empty">พิมพ์ชื่อเพลงที่อยากร้องแล้วกดค้นหาได้เลย!</div>
+      </div>
+    </div>
+
+    <!-- Playlists View (owner phone: the screen's own playlists) -->
+    <div id="viewLists" class="hidden">
+      <div id="listsList" class="list">
+        <div class="empty">ยังไม่มีเพลย์ลิสต์</div>
       </div>
     </div>
 
@@ -277,6 +289,20 @@
   try { gid = localStorage.getItem('tn_req_gid') || ''; } catch (e) {}
   if (!/^[A-Za-z0-9]{6,32}$/.test(gid)) { gid = rand(16); try { localStorage.setItem('tn_req_gid', gid); } catch (e) {} }
   var state = null, hostOn = false, ws = null, open = false, seq = 0, pending = {}, wait = 1000, pingT = 0;
+  // own-phone remote: the owner key comes from the member's account (TN Karaoke app); the screen lets
+  // this phone in by its id and lists the allowed ones as hashes
+  var K = (new URLSearchParams(location.search).get('k') || '').replace(/[^a-f0-9]/g, '');
+  var myH = '';
+  try {
+    if (K && window.crypto && crypto.subtle) {
+      crypto.subtle.digest('SHA-256', new TextEncoder().encode('tnreq:' + gid)).then(function (d) {
+        var a = new Uint8Array(d), h = '';
+        for (var i = 0; i < 8; i++) h += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+        myH = h;
+        if (window.fetchState) window.fetchState();
+      });
+    }
+  } catch (e) {}
   function pill(t) { var el = document.getElementById('connPill'); if (el) el.textContent = t; }
   function failAll() {
     Object.keys(pending).forEach(function (k) { pending[k](503, { ok: false, error: 'offline' }); });
@@ -326,11 +352,16 @@
       if (!ROOM) return json(403, {});
       var s = state || { queue: [] };
       var out = {}; for (var k in s) out[k] = s[k];
-      out.owner = false; out.ownerKey = '';
+      var mine = Boolean(K && myH && s.owners && s.owners.indexOf(myH) >= 0);
+      out.owner = mine;
+      out.ownerKey = Boolean(K);
+      out.pair = mine ? 'approved' : (K && myH && s.pendH === myH ? 'pending' : 'none');
+      delete out.owners; delete out.pendH;
       return json(200, out);
     }
     if (path === '/api/search') return realFetch(API + '/api/yt/search' + qs);
-    if (path === '/api/queue/add' || path === '/api/skip' || path === '/api/control') return viaRoom(path, body);
+    if (path === '/api/queue/add' || path === '/api/skip' || path === '/api/control' || path === '/api/pair/end') return viaRoom(path, body);
+    if (path === '/api/pair/request') { body = body || {}; body.k = K; return viaRoom(path, body); }
     return json(404, { ok: false });
   };
   // the page writes "connected" after each state read: say what is really going on instead
@@ -509,8 +540,11 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
 
     const SESSION_KEY = new URLSearchParams(window.location.search).get('k') || '';
     const PAIR_STORE = 'tn_pair_' + SESSION_KEY.slice(0, 12);
+    // code from the QR of a TV's "Control the TV" window (TN Karaoke app, same account): allowed at once
+    const PAIR_CODE = (new URLSearchParams(window.location.search).get('pc') || '').replace(/[^a-f0-9]/g, '');
+    let pairCodeTried = false;
     let pairToken = '';
-    try { pairToken = sessionStorage.getItem(PAIR_STORE) || ''; } catch (e) {}
+    try { pairToken = localStorage.getItem(PAIR_STORE) || sessionStorage.getItem(PAIR_STORE) || ''; } catch (e) {}
     function apiHeaders(extra) {
       const h = { 'X-Karaoke-Key': SESSION_KEY };
       if (pairToken) h['X-Pair'] = pairToken;
@@ -525,18 +559,25 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
       if (/iPad/.test(navigator.userAgent)) return 'iPad';
       return 'มือถือ';
     }
-    async function requestPair() {
+    async function requestPair(code) {
       try {
         document.getElementById('pairBtn').disabled = true;
+        const body = { name: phoneName() };
+        if (code) body.code = code;
         const res = await fetch('/api/pair/request', {
           method: 'POST',
           headers: apiHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ name: phoneName() }),
+          body: JSON.stringify(body),
         });
         const d = await res.json();
+        if (code && d && d.error === 'code') {
+          showToast('QR หมดอายุแล้ว กด "ควบคุมทีวี" ที่ทีวีแล้วสแกนใหม่ หรือกดขอควบคุมด้านล่าง');
+          return;
+        }
         if (!res.ok || !d.ok) throw new Error('fail');
         pairToken = d.token;
-        try { sessionStorage.setItem(PAIR_STORE, pairToken); } catch (e) {}
+        try { localStorage.setItem(PAIR_STORE, pairToken); } catch (e) {}
+        if (d.approved) showToast('🎮 ควบคุมเครื่องนี้ได้แล้ว');
         fetchState();
       } catch (e) {
         showToast('ส่งคำขอไม่สำเร็จ');
@@ -547,7 +588,7 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
     async function endPair() {
       try { await fetch('/api/pair/end', { method: 'POST', headers: apiHeaders() }); } catch (e) {}
       pairToken = '';
-      try { sessionStorage.removeItem(PAIR_STORE); } catch (e) {}
+      try { localStorage.removeItem(PAIR_STORE); sessionStorage.removeItem(PAIR_STORE); } catch (e) {}
       showToast('ยกเลิกการควบคุมแล้ว');
       fetchState();
     }
@@ -579,6 +620,52 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
       document.getElementById('tabQueue').classList.toggle('active', tab === 'queue');
       document.getElementById('viewSearch').classList.toggle('hidden', tab !== 'search');
       document.getElementById('viewQueue').classList.toggle('hidden', tab !== 'queue');
+      document.getElementById('tabLists').classList.toggle('active', tab === 'lists');
+      document.getElementById('viewLists').classList.toggle('hidden', tab !== 'lists');
+    }
+    let listsSig = '';
+    function renderLists(lists, recs) {
+      const sig = JSON.stringify([lists, recs]);
+      if (sig === listsSig) return;
+      listsSig = sig;
+      const box = document.getElementById('listsList');
+      const badges = { pick: '⭐ แนะนำ', pop: '🌍 จากสมาชิก', new: '🆕 ใหม่' };
+      const recHtml = recs.length
+        ? '<div class="meta" style="margin:4px 2px 2px;font-weight:800;color:#fcd34d;">✨ เพลย์ลิสต์แนะนำ</div>' +
+          recs.map(function (p) {
+            const code = JSON.stringify(String(p.code)).replace(/"/g, '&quot;');
+            return '<div class="item"><div class="info">' +
+              '<div class="title">' + esc(p.name || 'เพลย์ลิสต์คาราโอเกะ') + '</div>' +
+              '<div class="meta">' + esc(badges[p.badge] || '') + ' • ' + (Number(p.count) || 0) + ' เพลง</div>' +
+              '<div class="actions">' +
+                '<button class="btn btn-sm btn-emerald" onclick="playRec(' + code + ', 1)">▶ เล่น</button>' +
+                '<button class="btn btn-sm btn-primary" onclick="playRec(' + code + ', 2)">+ ต่อท้ายคิว</button>' +
+                '<button class="btn btn-sm btn-dark" onclick="playRec(' + code + ', 3)">💾 เก็บไว้</button>' +
+              '</div></div></div>';
+          }).join('')
+        : '';
+      const mineHead = '<div class="meta" style="margin:10px 2px 2px;font-weight:800;color:#f0abfc;">📁 เพลย์ลิสต์ของเครื่องนี้</div>';
+      if (!lists.length) { box.innerHTML = recHtml + mineHead + '<div class="empty">ยังไม่มีเพลย์ลิสต์ในเครื่องนี้</div>'; return; }
+      box.innerHTML = recHtml + mineHead + lists.map(function (p) {
+        const id = JSON.stringify(String(p.id)).replace(/"/g, '&quot;');
+        return '<div class="item"><div class="info">' +
+          '<div class="title">📁 ' + esc(p.name) + '</div>' +
+          '<div class="meta">' + (Number(p.count) || 0) + ' เพลง</div>' +
+          '<div class="actions">' +
+            '<button class="btn btn-sm btn-emerald" onclick="playList(' + id + ', true)">▶ เล่นเพลย์ลิสต์นี้</button>' +
+            '<button class="btn btn-sm btn-primary" onclick="playList(' + id + ', false)">+ ต่อท้ายคิว</button>' +
+          '</div></div></div>';
+      }).join('');
+    }
+    function playRec(code, how) {
+      if (how === 1 && !confirm('เล่นเพลย์ลิสต์นี้แทนคิวเพลงตอนนี้?')) return;
+      ctrl(how === 1 ? 'recPlay' : how === 2 ? 'recAppend' : 'recSave', '', code);
+      showToast(how === 1 ? '▶ เล่นเพลย์ลิสต์แล้ว' : how === 2 ? '+ เพิ่มเข้าคิวแล้ว' : '💾 เก็บไว้ในเพลย์ลิสต์ของเครื่องแล้ว');
+    }
+    function playList(id, now) {
+      if (now && !confirm('เล่นเพลย์ลิสต์นี้แทนคิวเพลงตอนนี้?')) return;
+      ctrl(now ? 'plPlay' : 'plAppend', '', id);
+      showToast(now ? '▶ เล่นเพลย์ลิสต์แล้ว' : '+ เพิ่มเข้าคิวแล้ว');
     }
 
     async function fetchState() {
@@ -642,6 +729,10 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
         isOwner = Boolean(data.owner);
         allowRemoteControl = Boolean(data.allowRemoteControl) || isOwner;
         document.getElementById('ownerPanel').classList.toggle('hidden', !isOwner);
+        const hasLists = isOwner && Array.isArray(data.playlists);
+        document.getElementById('tabLists').classList.toggle('hidden', !hasLists);
+        if (hasLists) renderLists(data.playlists, Array.isArray(data.recPlaylists) ? data.recPlaylists : []);
+        else if (!document.getElementById('viewLists').classList.contains('hidden')) switchTab('search');
         const pairPanel = document.getElementById('pairPanel');
         pairPanel.classList.toggle('hidden', !data.ownerKey || isOwner);
         if (data.ownerKey && !isOwner) {
@@ -656,7 +747,11 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
           } else {
             if (pairToken && data.pair === 'none') {
               pairToken = '';
-              try { sessionStorage.removeItem(PAIR_STORE); } catch (e) {}
+              try { localStorage.removeItem(PAIR_STORE); sessionStorage.removeItem(PAIR_STORE); } catch (e) {}
+            }
+            if (PAIR_CODE && !pairCodeTried && data.pair === 'none') {
+              pairCodeTried = true;
+              requestPair(PAIR_CODE);
             }
             pt.innerHTML = 'กด "ขอควบคุม" แล้วกด <b>อนุญาต</b> ที่หน้าจอทีวี / คอม';
             pb.textContent = '🎮 ขอควบคุมเครื่องนี้';
@@ -667,6 +762,9 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
           document.getElementById('pitchVal').textContent = (pl.pitch > 0 ? '+' : '') + (pl.pitch || 0);
           document.getElementById('ownerState').textContent = pl.playing ? '▶ กำลังเล่น' : '⏸ หยุดอยู่';
           document.getElementById('muteBtn').classList.toggle('hidden', !pl.canMute);
+          document.getElementById('origRow').classList.toggle('hidden', !pl.canOriginal);
+          document.getElementById('origBtn').textContent = pl.original ? '🔙 กลับคาราโอเกะ' : '🎤 ฟังต้นฉบับ';
+          document.getElementById('findKBtn').classList.toggle('hidden', pl.canFindKaraoke === false);
         }
         document.getElementById('connPill').textContent = 'เชื่อมต่อแล้ว';
         document.getElementById('qCount').textContent = (data.queue || []).length;
