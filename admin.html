@@ -2329,6 +2329,7 @@
               <input id="lhArtP${i}" placeholder="อธิบายรูปที่อยากได้ พิมพ์ภาษาไทยได้เลย หรือเว้นว่างให้ระบบคิดเอง" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <div class="flex flex-wrap gap-1.5">
                 <button id="lhArtB${i}" onclick="lhArt(${i})" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🎨 ให้ AI วาดรูปห้อง</button>
+                <button id="lhArtL${i}" onclick="lhArtLocal(${i})" title="วาดด้วยการ์ดจอ RTX 4060 ในเครื่องนี้ ฟรี ไม่มีโควตา (เปิดหน้า Admin บนเครื่องนี้)" class="px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-bold cursor-pointer">🖥 วาดด้วยการ์ดจอเครื่องนี้</button>
                 <label class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📷 อัปโหลดรูปเอง<input type="file" accept="image/*" class="hidden" onchange="lhUpload(${i}, this)"></label>
                 <button onclick="lhGallery(${i})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">🖼 เลือกรูปเดิม</button>
                 <input value="${escP(h.image || '')}" placeholder="หรือวางลิงก์รูป https://..." oninput="lhCfg.halls[${i}].image=this.value.trim()" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
@@ -2402,19 +2403,23 @@
     }
     // draw on the RTX 4060 in this computer (free, no quota) through scripts/hall-art-local.py, then keep a small copy on the server
     async function lhLocalArt(id, prompt) {
+      // a small window of the helper itself (browsers block a public page from calling 127.0.0.1, not from opening it)
       const LOCAL = 'http://127.0.0.1:8765';
-      // Chrome asks once "allow access to devices on your local network?": wait for that answer (no short timeout)
-      const LNA = { targetAddressSpace: 'loopback' };
-      try { const hz = await (await fetch(LOCAL + '/health', { ...LNA, signal: AbortSignal.timeout(60000) })).json(); if (!hz.ok) throw new Error('gpu:' + (hz.error || '')); }
-      catch (e) {
-        if (String(e.message).startsWith('gpu:')) throw new Error('ตัวช่วยเปิดอยู่ แต่ติดต่อการ์ดจอไม่ได้ (' + e.message.slice(4) + ') ลองใหม่อีกครั้ง หรือใช้ 📷 อัปโหลดรูปเอง / 🖼 เลือกรูปเดิม');
-        throw new Error('โควตา AI วันนี้หมด และหน้านี้ติดต่อตัวช่วยวาดรูปในเครื่องไม่ได้: ถ้าเบราว์เซอร์ถาม "เข้าถึงอุปกรณ์ในเครือข่ายภายใน" ให้กด อนุญาต แล้วกดวาดใหม่ ถ้าไม่ถาม กดไอคอนข้างลิงก์ด้านบน > การตั้งค่าเว็บไซต์ > เครือข่ายภายใน (Local network access) > อนุญาต · ต้องเปิดหน้า Admin บนเครื่องที่มีการ์ดจอเท่านั้น');
-      }
-      let en = prompt;
-      try { const t = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, prompt, translate: 1 }) })).json(); if (t.ok && t.promptEn) en = t.promptEn; } catch {}
-      const d = await (await fetch(LOCAL + '/draw', { ...LNA, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `${en}, square album cover art, vibrant colors, high quality illustration` }) })).json();
-      if (!d.ok) throw new Error('การ์ดจอในเครื่องวาดไม่สำเร็จ: ' + (d.error || ''));
-      const img = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('เปิดรูปไม่ได้')); m.src = 'data:image/jpeg;base64,' + d.image; });
+      const words = `${prompt}, square album cover art, vibrant colors, high quality illustration`;
+      const w = window.open(`${LOCAL}/ui#` + new URLSearchParams({ prompt: words, id, origin: location.origin }).toString(), 'tnHallArt', 'width=420,height=460');
+      if (!w) throw new Error('เบราว์เซอร์กันหน้าต่างเล็ก: กดปุ่ม 🖥 วาดด้วยการ์ดจอเครื่องนี้ อีกครั้ง หรืออนุญาต Pop-up ของเว็บนี้');
+      const image = await new Promise((ok, no) => {
+        let done = false;
+        const end = (f, v) => { if (done) return; done = true; window.removeEventListener('message', on); clearInterval(t); f(v); };
+        const on = (e) => {
+          if (e.origin !== LOCAL || !e.data || !e.data.tnHallArt || e.data.id !== id) return;
+          e.data.image ? end(ok, e.data.image) : end(no, new Error('การ์ดจอวาดไม่สำเร็จ: ' + (e.data.error || '')));
+        };
+        window.addEventListener('message', on);
+        // the window closed with no picture: the helper is not running (the page did not open) or was closed
+        const t = setInterval(() => { if (w.closed) setTimeout(() => end(no, new Error('ไม่ได้รูป: ถ้าหน้าต่างขึ้นว่าเปิดเว็บไม่ได้ แปลว่าตัวช่วยไม่ได้เปิดอยู่ ให้ดับเบิลคลิก scripts\\hall-art-local.bat แล้วลองใหม่')), 800); }, 1000);
+      });
+      const img = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('เปิดรูปไม่ได้')); m.src = 'data:image/jpeg;base64,' + image; });
       const c = document.createElement('canvas');
       c.width = c.height = 560;
       const side = Math.min(img.naturalWidth, img.naturalHeight);
@@ -2423,6 +2428,19 @@
       const s2 = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, jpeg }) })).json();
       if (!s2.ok) throw new Error(s2.error || 'failed');
       return s2.url;
+    }
+    // the 🖥 button: straight to the RTX 4060 in this computer (free, no quota)
+    async function lhArtLocal(i) {
+      const h = lhCfg.halls[i];
+      const own = String(document.getElementById('lhArtP' + i).value || '').trim();
+      const prompt = own || `${h.nameEn || h.name} music listening room, ${h.about || ''}, colorful concert stage lights, joyful atmosphere`;
+      const btn = document.getElementById('lhArtL' + i);
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังวาด… (~1 นาที)'; }
+      try {
+        h.image = await lhLocalArt(h.id, prompt);
+        lhRender();
+        showToast('🎨 ได้รูปใหม่แล้ว (การ์ดจอในเครื่อง) อย่าลืมกดบันทึก');
+      } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); if (btn) { btn.disabled = false; btn.textContent = '🖥 วาดด้วยการ์ดจอเครื่องนี้'; } }
     }
     // a picture from this computer / phone: cut to a square, made small (~560 px JPEG), kept on the server
     async function lhUpload(i, input) {
