@@ -2293,7 +2293,8 @@
       sum.innerHTML = lhCfg.halls.map((h, i) => {
         const lv = (lhCfg._live || {})[h.id];
         const on = h.enabled !== false;
-        return `<div class="flex items-center gap-2 p-2 rounded-xl ${i === lhOpen ? 'bg-emerald-900/30 border border-emerald-600/60' : 'bg-slate-900 border border-slate-800'}">
+        return `<div data-lh-row="${i}" draggable="true" ondragstart="lhDragStart(event,${i})" ondragover="lhDragOver(event,${i})" ondragleave="this.style.boxShadow=''" ondrop="lhDrop(event,${i})" ondragend="lhDragEnd()" class="flex items-center gap-2 p-2 rounded-xl ${i === lhOpen ? 'bg-emerald-900/30 border border-emerald-600/60' : 'bg-slate-900 border border-slate-800'}">
+          <span title="ลากเพื่อเรียงลำดับห้อง" class="shrink-0 cursor-grab active:cursor-grabbing select-none text-slate-500 hover:text-slate-200 text-lg leading-none px-0.5">⠿</span>
           ${h.image ? `<img src="${escP(h.image)}" class="w-10 h-10 rounded-lg object-cover ${on ? '' : 'grayscale opacity-50'}">` : '<div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center">🎧</div>'}
           <div class="flex-1 min-w-0">
             <div class="text-sm font-bold truncate ${on ? 'text-white' : 'text-slate-500 line-through'}">${escP(h.name || h.id)}</div>
@@ -2398,6 +2399,41 @@
       showToast('เพิ่มห้องแล้ว (ยังซ่อนอยู่) ใส่เพลงแล้วกดบันทึก จากนั้นกด ⚫ ให้เป็น 🟢 เพื่อแสดง');
     }
     function lhDel(i) { if (confirm(`ลบห้อง "${lhCfg.halls[i].name}" ถาวร? (ถ้าแค่อยากพักห้อง ใช้ปุ่ม ซ่อน แทน)`)) { lhCfg.halls.splice(i, 1); lhOpen = -1; lhSave('ลบห้องแล้ว'); } }
+    // drag a hall row (⠿) up or down: the new order is saved at once (the apps list halls in this order)
+    let lhDragFrom = -1;
+    function lhDragStart(e, i) {
+      lhDragFrom = i;
+      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); } catch {}
+      setTimeout(() => { const r = document.querySelector(`[data-lh-row="${i}"]`); if (r) r.style.opacity = '0.4'; }, 0);
+    }
+    function lhDragOver(e, i) {
+      if (lhDragFrom < 0) return;
+      e.preventDefault();
+      const r = e.currentTarget;
+      const box = r.getBoundingClientRect();
+      const below = e.clientY > box.top + box.height / 2;
+      r.style.boxShadow = below ? 'inset 0 -3px 0 #34d399' : 'inset 0 3px 0 #34d399';
+      r.dataset.below = below ? '1' : '';
+    }
+    function lhDrop(e, i) {
+      e.preventDefault();
+      const from = lhDragFrom;
+      const below = e.currentTarget.dataset.below === '1';
+      lhDragEnd();
+      if (from < 0) return;
+      let to = i + (below ? 1 : 0);
+      if (from < to) to--;
+      if (to === from) return;
+      const openId = lhOpen >= 0 ? lhCfg.halls[lhOpen]?.id : null;
+      const [h] = lhCfg.halls.splice(from, 1);
+      lhCfg.halls.splice(to, 0, h);
+      if (openId) lhOpen = lhCfg.halls.findIndex((x) => x.id === openId);
+      lhSave('เรียงห้องใหม่แล้ว ✅');
+    }
+    function lhDragEnd() {
+      lhDragFrom = -1;
+      document.querySelectorAll('[data-lh-row]').forEach((r) => { r.style.opacity = ''; r.style.boxShadow = ''; });
+    }
     function lhMove(i, d) { const j = i + d; if (j < 0 || j >= lhCfg.halls.length) return; const a = lhCfg.halls; [a[i], a[j]] = [a[j], a[i]]; if (lhOpen === i) lhOpen = j; else if (lhOpen === j) lhOpen = i; lhSave('เรียงห้องใหม่แล้ว ✅'); }
     function lhPlRm(i, j) { lhCfg.halls[i].playlist.splice(j, 1); lhRender(); }
     function lhPlMv(i, j, d) { const a = lhCfg.halls[i].playlist; const k = j + d; if (k < 0 || k >= a.length) return; [a[j], a[k]] = [a[k], a[j]]; lhRender(); }
