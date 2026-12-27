@@ -3864,6 +3864,34 @@
       return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
+    // what a pop-up button can open: a link, or a place in the app / on the web
+    const CAMP_ACTION_LIST = [
+      ['url', '🔗 เปิดลิงก์'],
+      ['hall', '🎧 ห้องฟังเพลงด้วยกัน'],
+      ['party', '🎉 ห้องปาร์ตี้'],
+      ['home', '🏠 หน้าหลัก'],
+      ['search', '🔎 ค้นหาเพลง / ร้องเดี่ยว'],
+      ['gear', '🛒 ร้านสินค้าแนะนำ'],
+      ['coffee', '☕ เลี้ยงกาแฟ'],
+      ['inbox', '💬 กล่องข้อความ / ติดต่อแอดมิน'],
+      ['account', '👤 เข้าสู่ระบบ / บัญชี'],
+      ['chart', '🔥 ชาร์ตเพลงฮิต'],
+      ['download', '⬇️ หน้าดาวน์โหลดแอป'],
+    ];
+    function campActionOptions(cur, who, withNone) {
+      const list = withNone ? [['none', 'ไม่แสดง'], ...CAMP_ACTION_LIST] : CAMP_ACTION_LIST;
+      return list.map(([v, t]) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${who}: ${t}</option>`).join('');
+    }
+    let campHallList = null;
+    function campHallSelect(idx, field, cur, who) {
+      if (!campHallList) {
+        campHallList = [];
+        fetch(`${ADMIN_API}/api/listen/halls`).then((r) => r.json()).then((d) => { campHallList = d.halls || []; renderCampaigns(); }).catch(() => {});
+      }
+      const opts = [['', '📋 หน้ารวมห้องฟังเพลง (ให้เลือกเอง)'], ...campHallList.map((h) => [h.id, '🎧 ' + h.name])];
+      return `<div class="flex items-center gap-2 text-xs text-slate-300"><span class="shrink-0">${who}:</span><select class="input" onchange="updateCampaign(${idx}, '${field}', this.value)">${opts.map(([v, t]) => `<option value="${esc(v)}" ${String(cur || '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+    }
+
     function renderCampaigns() {
       const items = configData.campaigns?.items || [];
       const countEl = document.getElementById('campCount');
@@ -3923,24 +3951,21 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select class="input" onchange="updateCampaign(${idx}, 'ctaAction', this.value); renderCampaigns();">
-              <option value="url" ${(c.ctaAction || 'url') !== 'party' ? 'selected' : ''}>ปุ่มหลัก: 🔗 เปิดลิงก์</option>
-              <option value="party" ${c.ctaAction === 'party' ? 'selected' : ''}>ปุ่มหลัก: 🎉 เปิดห้องปาร์ตี้ในแอป</option>
+              ${campActionOptions(c.ctaAction || 'url', 'ปุ่มหลัก', false)}
             </select>
             <input class="input" value="${esc(c.ctaLabel || '')}" placeholder="ข้อความปุ่มหลัก (เช่น 🛒 ช้อปเลย ↗)" onchange="updateCampaign(${idx}, 'ctaLabel', this.value)" />
-            <input class="input" value="${esc(c.ctaUrl || '')}" placeholder="${c.ctaAction === 'party' ? 'ลิงก์สำรองสำหรับแอปรุ่นเก่า (เช่น หน้าดาวน์โหลด)' : 'ลิงก์ปุ่มหลัก (https://...)'}" onchange="updateCampaign(${idx}, 'ctaUrl', this.value)" />
+            <input class="input" value="${esc(c.ctaUrl || '')}" placeholder="${(c.ctaAction || 'url') !== 'url' ? 'ลิงก์สำรองสำหรับแอปรุ่นเก่า (เช่น หน้าดาวน์โหลด)' : 'ลิงก์ปุ่มหลัก (https://...)'}" onchange="updateCampaign(${idx}, 'ctaUrl', this.value)" />
           </div>
+          ${c.ctaAction === 'hall' ? campHallSelect(idx, 'ctaHall', c.ctaHall, 'ปุ่มหลักพาไป') : ''}
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select class="input" onchange="updateCampaign(${idx}, 'secondaryAction', this.value); renderCampaigns();">
-              <option value="none" ${(c.secondaryAction || 'none') === 'none' ? 'selected' : ''}>ปุ่มรอง: ไม่แสดง</option>
-              <option value="coffee" ${c.secondaryAction === 'coffee' ? 'selected' : ''}>ปุ่มรอง: ☕ เปิดหน้าเลี้ยงกาแฟ</option>
-              <option value="gear" ${c.secondaryAction === 'gear' ? 'selected' : ''}>ปุ่มรอง: 🛒 เปิดหน้าร้านสินค้าแนะนำ</option>
-              <option value="url" ${c.secondaryAction === 'url' ? 'selected' : ''}>ปุ่มรอง: 🔗 เปิดลิงก์กำหนดเอง</option>
-              <option value="party" ${c.secondaryAction === 'party' ? 'selected' : ''}>ปุ่มรอง: 🎉 เปิดห้องปาร์ตี้ในแอป</option>
+              ${campActionOptions(c.secondaryAction || 'none', 'ปุ่มรอง', true)}
             </select>
             <input class="input" value="${esc(c.secondaryLabel || '')}" placeholder="ข้อความปุ่มรอง (ถ้ามี)" onchange="updateCampaign(${idx}, 'secondaryLabel', this.value)" />
             <input class="input" value="${esc(c.secondaryUrl || '')}" ${c.secondaryAction === 'url' ? '' : 'disabled'} placeholder="ลิงก์ปุ่มรอง (กรณีเลือกลิงก์กำหนดเอง)" onchange="updateCampaign(${idx}, 'secondaryUrl', this.value)" />
           </div>
+          ${c.secondaryAction === 'hall' ? campHallSelect(idx, 'secondaryHall', c.secondaryHall, 'ปุ่มรองพาไป') : ''}
 
           <details class="rounded-xl border border-sky-500/25 bg-sky-950/20 px-3 py-2" ${c.titleEn || c.messageEn ? 'open' : ''}>
             <summary class="text-xs font-bold text-sky-300 cursor-pointer select-none">🇬🇧 ข้อความภาษาอังกฤษ (แสดงเมื่อผู้ใช้เลือกภาษา EN — เว้นว่างช่องไหน จะใช้ภาษาไทยแทน)</summary>
@@ -6092,9 +6117,11 @@
           imageUrl: String(c.imageUrl || '').trim(),
           ctaLabel: String(c.ctaLabel || '').trim(),
           ctaUrl: String(c.ctaUrl || '').trim(),
-          ctaAction: c.ctaAction === 'party' ? 'party' : 'url',
+          ctaAction: CAMP_ACTION_LIST.some(([v]) => v === c.ctaAction) ? c.ctaAction : 'url',
+          ctaHall: String(c.ctaHall || '').trim(),
+          secondaryHall: String(c.secondaryHall || '').trim(),
           secondaryLabel: String(c.secondaryLabel || '').trim(),
-          secondaryAction: ['none', 'coffee', 'gear', 'url', 'party'].includes(c.secondaryAction) ? c.secondaryAction : 'none',
+          secondaryAction: ['none', ...CAMP_ACTION_LIST.map(([v]) => v)].includes(c.secondaryAction) ? c.secondaryAction : 'none',
           secondaryUrl: String(c.secondaryUrl || '').trim(),
           badgeEn: String(c.badgeEn || '').trim(),
           titleEn: String(c.titleEn || '').trim(),
