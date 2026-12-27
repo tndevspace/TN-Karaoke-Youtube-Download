@@ -2404,7 +2404,7 @@
     // draw on the RTX 4060 in this computer (free, no quota) through scripts/hall-art-local.py, then keep a small copy on the server
     async function lhLocalArt(id, prompt) {
       // a small window of the helper itself (browsers block a public page from calling 127.0.0.1, not from opening it)
-      const LOCAL = 'http://127.0.0.1:8765';
+      const LOCAL = 'http://127.0.0.1:47865';
       const words = `${prompt}, square album cover art, vibrant colors, high quality illustration`;
       const w = window.open(`${LOCAL}/ui#` + new URLSearchParams({ prompt: words, id, origin: location.origin }).toString(), 'tnHallArt', 'width=420,height=460');
       if (!w) throw new Error('เบราว์เซอร์กันหน้าต่างเล็ก: กดปุ่ม 🖥 วาดด้วยการ์ดจอเครื่องนี้ อีกครั้ง หรืออนุญาต Pop-up ของเว็บนี้');
@@ -2417,7 +2417,7 @@
         };
         window.addEventListener('message', on);
         // the window closed with no picture: the helper is not running (the page did not open) or was closed
-        const t = setInterval(() => { if (w.closed) setTimeout(() => end(no, new Error('ไม่ได้รูป: ถ้าหน้าต่างขึ้นว่าเปิดเว็บไม่ได้ แปลว่าตัวช่วยไม่ได้เปิดอยู่ ให้ดับเบิลคลิก scripts\\hall-art-local.bat แล้วลองใหม่')), 800); }, 1000);
+        const t = setInterval(() => { if (w.closed) setTimeout(() => end(no, new Error('ไม่ได้รูป: ถ้าหน้าต่างขึ้นว่า 127.0.0.1 refused to connect แปลว่าเครื่องที่เปิดหน้านี้ไม่มีตัวช่วยวาดรูป (ต้องเปิดหน้า Admin บนคอมที่มีการ์ดจอ RTX 4060 ไม่ใช่มือถือหรือเครื่องอื่น) หรือตัวช่วยยังไม่เปิด ให้ดับเบิลคลิก scripts\\hall-art-local.bat')), 800); }, 1000);
       });
       const img = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('เปิดรูปไม่ได้')); m.src = 'data:image/jpeg;base64,' + image; });
       const c = document.createElement('canvas');
