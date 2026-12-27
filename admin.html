@@ -2340,13 +2340,20 @@
           <div class="space-y-1.5">
             <div class="text-xs font-bold text-emerald-300">เพลย์ลิสต์ของห้อง (${(h.playlist || []).length}/300) <span class="font-normal text-slate-500">เล่นเองตอนไม่มีใครขอเพลง</span></div>
             <div class="flex flex-wrap gap-1.5">
-              <input id="lhQ${i}" placeholder="เติมอัตโนมัติจากคำค้น เช่น ชื่อศิลปิน คั่นด้วย , (ได้เพลงเสียงต้นฉบับ)" class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <input id="lhQ${i}" placeholder="เติมอัตโนมัติจากคำค้น เช่น ชื่อศิลปิน หรือชื่อเพลง คั่นด้วย ," class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <select id="lhK${i}" onchange="try{localStorage.setItem('tn_lh_kind',this.value)}catch{}" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+                ${[['mv', '🎬 MV'], ['audio', '🎵 เพลงล้วน (เสียงอย่างเดียว)'], ['karaoke', '🎤 คาราโอเกะ']].map(([v, t]) => `<option value="${v}" ${lhKind() === v ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
               <button onclick="lhAuto(${i})" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🔎 เติมเพลง</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
               <textarea id="lhL${i}" rows="2" placeholder="หรือวางลิงก์ YouTube ทีละบรรทัด (ลิงก์เพลง หรือลิงก์เพลย์ลิสต์ YouTube / YouTube Music ก็ได้)" class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
               <button onclick="lhLinks(${i})" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">＋ ใส่ลิงก์</button>
               <button onclick="if(confirm('ล้างเพลย์ลิสต์ห้องนี้?')){lhCfg.halls[${i}].playlist=[];lhRender()}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">ล้าง</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="flex items-center gap-1 text-slate-300"><input type="checkbox" ${lhMvAuto() ? 'checked' : ''} onchange="lhMvAuto(this.checked)"> 🎬 เพลงจาก YouTube Music ที่เป็นเสียงอย่างเดียว เปลี่ยนเป็น MV ให้อัตโนมัติ (ถ้ามี)</label>
+              <button onclick="lhMvHall(${i})" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer">🎬 หา MV ให้เพลงในห้องนี้</button>
             </div>
             <div class="max-h-64 overflow-y-auto pr-1">${pl || '<div class="text-xs text-slate-500">ยังไม่มีเพลง</div>'}</div>
           </div>
@@ -2403,26 +2410,67 @@
       for (const s of songs) { if (h.playlist.length >= 300) break; if (have.has(s.videoId)) continue; have.add(s.videoId); h.playlist.push(s); n++; }
       return n;
     }
+    function lhKind() {
+      try { return localStorage.getItem('tn_lh_kind') || 'mv'; } catch { return 'mv'; }
+    }
+    // fill from words: MVs, audio-only songs or karaoke (the worker searches, up to 10 words a call)
     async function lhAuto(i) {
-      const qs = String(document.getElementById('lhQ' + i).value || '').split(',').map((x) => x.trim()).filter(Boolean);
+      const qs = String(document.getElementById('lhQ' + i).value || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 20);
       if (!qs.length) return showToast('ใส่คำค้นก่อน', true);
-      showToast('กำลังค้นหาเพลง...');
+      const kind = document.getElementById('lhK' + i)?.value || 'mv';
+      const name = { mv: 'MV', audio: 'เพลงล้วน', karaoke: 'คาราโอเกะ' }[kind];
+      showToast(`กำลังค้นหา${name}...`);
       const got = [];
-      for (const q of qs.slice(0, 20)) {
+      for (let k = 0; k < qs.length; k += 10) {
         try {
-          const r = await (await fetch(`${ADMIN_API}/api/yt/search?q=${encodeURIComponent(q + ' official')}&autoKaraoke=0`)).json();
-          let n = 0;
-          for (const v of r.results || []) {
-            const sec = lhSec(v.duration);
-            if (!v.videoId || LH_INSTR.test(v.title) || sec < 120 || sec > 480) continue;
-            got.push({ videoId: v.videoId, title: v.title, author: v.author || '', thumbnail: v.thumbnail || '', duration: sec });
-            if (++n >= 6) break;
-          }
+          const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/find`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, q: qs.slice(k, k + 10) }) })).json();
+          for (const r of d.results || []) for (const v of (r.songs || []).slice(0, 6)) got.push({ videoId: v.videoId, title: v.title, author: v.author || '', thumbnail: `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`, duration: v.duration || 0, mvChecked: 1 }); // picked as this kind: the MV button leaves it
         } catch {}
       }
       const n = lhPush(i, got);
       lhRender();
-      showToast(`เติมเพลงแล้ว ${n} เพลง อย่าลืมกดบันทึก`);
+      showToast(n ? `เติม${name}แล้ว ${n} เพลง อย่าลืมกดบันทึก` : 'ไม่เจอเพลงใหม่ ลองคำค้นอื่น', !n);
+    }
+    // audio-only songs (YouTube Music) -> their MV: the worker looks for each, 6 songs a call
+    function lhMvAuto(v) {
+      try {
+        if (v === undefined) return localStorage.getItem('tn_lh_mv') !== '0';
+        localStorage.setItem('tn_lh_mv', v ? '1' : '0');
+      } catch {}
+      return v !== false;
+    }
+    async function lhMvFix(songs, label) {
+      let done = 0, swapped = 0;
+      for (let k = 0; k < songs.length; k += 6) {
+        const part = songs.slice(k, k + 6);
+        showToast(`🎬 ${label} กำลังหา MV ${Math.min(k + part.length, songs.length)}/${songs.length}...`);
+        try {
+          const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/mv`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ songs: part.map((x) => ({ videoId: x.videoId, title: x.title, author: x.author })) }) })).json();
+          for (const r of d.results || []) {
+            const s = part.find((x) => x.videoId === r.videoId);
+            if (!s || !r.mv?.videoId) continue;
+            s.audioId = s.videoId; // the audio-only version it came from
+            s.videoId = r.mv.videoId;
+            s.thumbnail = `https://i.ytimg.com/vi/${r.mv.videoId}/mqdefault.jpg`;
+            s.duration = r.mv.duration || 0;
+            swapped++;
+          }
+        } catch {}
+        done += part.length;
+      }
+      return swapped;
+    }
+    async function lhMvHall(i) {
+      const h = lhCfg.halls[i];
+      const list = (h.playlist || []).filter((x) => !x.audioId && !x.mvChecked);
+      if (!list.length) return showToast('เพลงในห้องนี้หา MV ไปแล้วทุกเพลง');
+      const n = await lhMvFix(list, h.name);
+      list.forEach((x) => (x.mvChecked = 1));
+      // two songs that became the same MV: keep one
+      const seen = new Set();
+      h.playlist = h.playlist.filter((x) => (seen.has(x.videoId) ? false : seen.add(x.videoId)));
+      lhRender();
+      showToast(`🎬 เปลี่ยนเป็น MV แล้ว ${n} จาก ${list.length} เพลง (ที่เหลือเป็น MV อยู่แล้ว หรือไม่มี MV) อย่าลืมกดบันทึก`);
     }
     async function lhLinks(i) {
       const lines = String(document.getElementById('lhL' + i).value || '').split(/\s+/).filter(Boolean);
@@ -2447,9 +2495,14 @@
         try { const o = await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`)).json(); title = o.title || id; author = String(o.author_name || '').replace(/ - Topic$/, ''); } catch {}
         songs.push({ videoId: id, title, author, thumbnail: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, duration: 0 });
       }
+      let mv = 0;
+      if (lhMvAuto() && songs.length) {
+        mv = await lhMvFix(songs, '');
+        songs.forEach((x) => (x.mvChecked = 1));
+      }
       const n = lhPush(i, songs);
       lhRender();
-      showToast(`ใส่แล้ว ${n} เพลง อย่าลืมกดบันทึก`);
+      showToast(`ใส่แล้ว ${n} เพลง${mv ? ` (เปลี่ยนเป็น MV ${mv} เพลง)` : ''} อย่าลืมกดบันทึก`);
     }
     async function lhSave(okMsg) {
       try {
