@@ -2312,7 +2312,7 @@
         if (i !== lhOpen) return '';
         const lv = (lhCfg._live || {})[h.id];
         const inp = (k, ph, w = '') => `<input value="${escP(h[k] || '')}" placeholder="${ph}" oninput="lhCfg.halls[${i}].${k}=this.value" class="${w} px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">`;
-        const pl = (h.playlist || []).map((x, j) => `<div data-pl-row="${j}" draggable="true" ondragstart="plDragStart(event,${i},${j})" ondragover="plDragOver(event)" ondragleave="this.style.boxShadow=''" ondrop="plDrop(event,${i},${j})" ondragend="plDragEnd(event)" class="flex items-center gap-2 text-xs text-slate-300 py-0.5 rounded hover:bg-slate-800/50"><span title="ลากเพื่อเรียงลำดับเพลง" class="shrink-0 cursor-grab active:cursor-grabbing select-none text-slate-500 hover:text-slate-200 text-base leading-none">⠿</span><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlMv(${i},${j},-1)" title="เลื่อนขึ้น" class="text-slate-400 hover:text-white px-1 cursor-pointer">▲</button><button onclick="lhPlMv(${i},${j},1)" title="เลื่อนลง" class="text-slate-400 hover:text-white px-1 cursor-pointer">▼</button><button onclick="lhPlRm(${i},${j})" title="ลบเพลง" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
+        const pl = (h.playlist || []).map((x, j) => `<div data-pl-row="${j}" draggable="true" ondragstart="plDragStart(event,${i},${j})" ondragover="plDragOver(event)" ondragleave="this.style.boxShadow=''" ondrop="plDrop(event,${i},${j})" ondragend="plDragEnd(event)" class="flex items-center gap-2 text-xs text-slate-300 py-0.5 rounded ${plIsSel(i, x.videoId) ? 'bg-emerald-800/40' : 'hover:bg-slate-800/50'}"><span title="ลากเพื่อเรียงลำดับเพลง (เลือกไว้หลายเพลง = ลากไปพร้อมกัน)" class="shrink-0 cursor-grab active:cursor-grabbing select-none text-slate-500 hover:text-slate-200 text-base leading-none">⠿</span><input type="checkbox" ${plIsSel(i, x.videoId) ? 'checked' : ''} onclick="plToggle(event,${i},${j})" title="เลือก (กด Shift ค้างเพื่อเลือกเป็นช่วง)" class="shrink-0 accent-emerald-500 cursor-pointer"><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlMv(${i},${j},-1)" title="เลื่อนขึ้น" class="text-slate-400 hover:text-white px-1 cursor-pointer">▲</button><button onclick="lhPlMv(${i},${j},1)" title="เลื่อนลง" class="text-slate-400 hover:text-white px-1 cursor-pointer">▼</button><button onclick="lhPlRm(${i},${j})" title="ลบเพลง" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
         return `<div class="p-4 rounded-2xl bg-slate-900 border ${h.enabled === false ? 'border-slate-800 opacity-70' : 'border-emerald-700/50'} space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-slate-200"><input type="checkbox" ${h.enabled !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].enabled=this.checked"> เปิด</label>
@@ -2362,7 +2362,7 @@
               <label class="flex items-center gap-1 text-slate-300"><input type="checkbox" ${lhMvAuto() ? 'checked' : ''} onchange="lhMvAuto(this.checked)"> 🎬 เพลงจาก YouTube Music ที่เป็นเสียงอย่างเดียว เปลี่ยนเป็น MV ให้อัตโนมัติ (ถ้ามี)</label>
               <button onclick="lhMvHall(${i})" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer">🎬 หา MV ให้เพลงในห้องนี้</button>
             </div>
-            <div id="lhPlBox${i}" class="max-h-64 overflow-y-auto pr-1">${pl || '<div class="text-xs text-slate-500">ยังไม่มีเพลง</div>'}</div>
+            ${plBar(i)}<div id="lhPlBox${i}" class="max-h-64 overflow-y-auto pr-1">${pl || '<div class="text-xs text-slate-500">ยังไม่มีเพลง</div>'}</div>
           </div>
         </div>`;
       }).join('');
@@ -2520,6 +2520,62 @@
     function lhMove(i, d) { const j = i + d; if (j < 0 || j >= lhCfg.halls.length) return; const a = lhCfg.halls; [a[i], a[j]] = [a[j], a[i]]; if (lhOpen === i) lhOpen = j; else if (lhOpen === j) lhOpen = i; lhSave('เรียงห้องใหม่แล้ว ✅'); }
     // drag a song (⠿) up or down in the hall playlist (kept with 💾 บันทึก, like ▲ ▼)
     let plDrag = null;
+    // songs picked with the checkboxes, per hall (by videoId: a hall has each song once)
+    const plSel = {};
+    let plLast = null;
+    const plSet = (i) => (plSel[lhCfg.halls[i]?.id] = plSel[lhCfg.halls[i]?.id] || new Set());
+    const plIsSel = (i, vid) => Boolean(plSel[lhCfg.halls[i]?.id]?.has(vid));
+    function plToggle(e, i, j) {
+      const a = lhCfg.halls[i].playlist, set = plSet(i);
+      const on = !set.has(a[j].videoId);
+      if (e.shiftKey && plLast && plLast.i === i) {
+        const [x, y] = plLast.j < j ? [plLast.j, j] : [j, plLast.j];
+        for (let k = x; k <= y; k++) on ? set.add(a[k].videoId) : set.delete(a[k].videoId);
+      } else on ? set.add(a[j].videoId) : set.delete(a[j].videoId);
+      plLast = { i, j };
+      plKeepScroll(i, lhRender);
+    }
+    function plBar(i) {
+      const a = lhCfg.halls[i].playlist || [];
+      const set = plSet(i);
+      for (const v of [...set]) if (!a.some((x) => x.videoId === v)) set.delete(v);
+      const n = set.size;
+      const b = 'px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer';
+      return `<div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+        <button onclick="plAll(${i})" class="${b}">${n && n === a.length ? '☐ ไม่เลือกเลย' : '☑ เลือกทั้งหมด'}</button>
+        ${n ? `<span class="text-emerald-300 font-bold">เลือกไว้ ${n} เพลง · ลาก ⠿ เพลงไหนก็ได้ที่เลือกไว้ เพื่อย้ายไปพร้อมกัน</span>
+          <button onclick="plMoveSel(${i},'top')" class="${b}">⤒ ขึ้นบนสุด</button>
+          <button onclick="plMoveSel(${i},'end')" class="${b}">⤓ ลงล่างสุด</button>
+          <button onclick="plDelSel(${i})" class="px-2 py-1 rounded bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-[11px] cursor-pointer">✕ ลบที่เลือก</button>
+          <button onclick="plSet(${i}).clear();plKeepScroll(${i},lhRender)" class="${b}">ล้างที่เลือก</button>` : '<span>ติ๊กหลายเพลง (Shift = เลือกเป็นช่วง) แล้วลากไปพร้อมกันได้</span>'}
+      </div>`;
+    }
+    function plAll(i) {
+      const a = lhCfg.halls[i].playlist || [], set = plSet(i);
+      if (set.size === a.length) set.clear(); else a.forEach((x) => set.add(x.videoId));
+      plKeepScroll(i, lhRender);
+    }
+    // move the picked songs (in their order) to place `to` among the rest; 'top' / 'end' for the ends
+    function plMoveGroup(i, vids, to) {
+      const h = lhCfg.halls[i];
+      const picked = h.playlist.filter((x) => vids.has(x.videoId));
+      const rest = h.playlist.filter((x) => !vids.has(x.videoId));
+      const at = to === 'top' ? 0 : to === 'end' ? rest.length : Math.max(0, Math.min(rest.length, to));
+      h.playlist = [...rest.slice(0, at), ...picked, ...rest.slice(at)];
+    }
+    function plMoveSel(i, where) {
+      plMoveGroup(i, plSet(i), where);
+      plKeepScroll(i, lhRender);
+      showToast('ย้ายเพลงแล้ว อย่าลืมกด 💾 บันทึก');
+    }
+    function plDelSel(i) {
+      const set = plSet(i);
+      if (!set.size || !confirm(`ลบ ${set.size} เพลงที่เลือกออกจากเพลย์ลิสต์?`)) return;
+      lhCfg.halls[i].playlist = lhCfg.halls[i].playlist.filter((x) => !set.has(x.videoId));
+      set.clear();
+      plKeepScroll(i, lhRender);
+      showToast('ลบแล้ว อย่าลืมกด 💾 บันทึก');
+    }
     function plKeepScroll(i, fn) {
       const top = document.getElementById('lhPlBox' + i)?.scrollTop || 0;
       fn();
@@ -2531,7 +2587,13 @@
       plDrag = { i, j };
       try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'song' + j); } catch {}
       const r = e.currentTarget;
-      setTimeout(() => { r.style.opacity = '0.4'; }, 0);
+      const a = lhCfg.halls[i].playlist, set = plSet(i);
+      const many = set.has(a[j].videoId) && set.size > 1;
+      if (many) try { const g = document.createElement('div'); g.textContent = `🎵 ${set.size} เพลง`; g.style.cssText = 'position:absolute;top:-99px;padding:4px 10px;border-radius:8px;background:#10b981;color:#020617;font:bold 12px sans-serif'; document.body.appendChild(g); e.dataTransfer.setDragImage(g, 10, 10); setTimeout(() => g.remove(), 0); } catch {}
+      setTimeout(() => {
+        if (many) document.querySelectorAll(`#lhPlBox${i} [data-pl-row]`).forEach((el) => { if (set.has(a[+el.dataset.plRow]?.videoId)) el.style.opacity = '0.4'; });
+        else r.style.opacity = '0.4';
+      }, 0);
     }
     function plDragOver(e) {
       if (!plDrag) return;
@@ -2556,12 +2618,15 @@
       e.currentTarget.style.boxShadow = '';
       plDrag = null;
       if (!d || d.i !== i) return;
-      let to = j + (below ? 1 : 0);
-      if (d.j < to) to--;
-      if (to === d.j) return lhRender();
       const a = lhCfg.halls[i].playlist;
-      const [x] = a.splice(d.j, 1);
-      a.splice(to, 0, x);
+      // a picked song carries every picked song with it; otherwise only itself
+      const set = plSet(i);
+      const vids = set.has(a[d.j].videoId) ? new Set(set) : new Set([a[d.j].videoId]);
+      if (vids.has(a[j].videoId)) return plKeepScroll(i, lhRender); // dropped on one of the moving songs
+      // the drop place counted among the songs that stay
+      let to = 0;
+      for (let k = 0; k < j + (below ? 1 : 0); k++) if (!vids.has(a[k].videoId)) to++;
+      plMoveGroup(i, vids, to);
       plKeepScroll(i, lhRender);
       showToast('ย้ายเพลงแล้ว อย่าลืมกด 💾 บันทึก');
     }
