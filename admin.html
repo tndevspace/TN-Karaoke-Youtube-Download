@@ -2312,7 +2312,7 @@
         if (i !== lhOpen) return '';
         const lv = (lhCfg._live || {})[h.id];
         const inp = (k, ph, w = '') => `<input value="${escP(h[k] || '')}" placeholder="${ph}" oninput="lhCfg.halls[${i}].${k}=this.value" class="${w} px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">`;
-        const pl = (h.playlist || []).map((x, j) => `<div class="flex items-center gap-2 text-xs text-slate-300 py-0.5"><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlMv(${i},${j},-1)" title="เลื่อนขึ้น" class="text-slate-400 hover:text-white px-1 cursor-pointer">▲</button><button onclick="lhPlMv(${i},${j},1)" title="เลื่อนลง" class="text-slate-400 hover:text-white px-1 cursor-pointer">▼</button><button onclick="lhPlRm(${i},${j})" title="ลบเพลง" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
+        const pl = (h.playlist || []).map((x, j) => `<div data-pl-row="${j}" draggable="true" ondragstart="plDragStart(event,${i},${j})" ondragover="plDragOver(event)" ondragleave="this.style.boxShadow=''" ondrop="plDrop(event,${i},${j})" ondragend="plDragEnd(event)" class="flex items-center gap-2 text-xs text-slate-300 py-0.5 rounded hover:bg-slate-800/50"><span title="ลากเพื่อเรียงลำดับเพลง" class="shrink-0 cursor-grab active:cursor-grabbing select-none text-slate-500 hover:text-slate-200 text-base leading-none">⠿</span><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlMv(${i},${j},-1)" title="เลื่อนขึ้น" class="text-slate-400 hover:text-white px-1 cursor-pointer">▲</button><button onclick="lhPlMv(${i},${j},1)" title="เลื่อนลง" class="text-slate-400 hover:text-white px-1 cursor-pointer">▼</button><button onclick="lhPlRm(${i},${j})" title="ลบเพลง" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
         return `<div class="p-4 rounded-2xl bg-slate-900 border ${h.enabled === false ? 'border-slate-800 opacity-70' : 'border-emerald-700/50'} space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-slate-200"><input type="checkbox" ${h.enabled !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].enabled=this.checked"> เปิด</label>
@@ -2362,7 +2362,7 @@
               <label class="flex items-center gap-1 text-slate-300"><input type="checkbox" ${lhMvAuto() ? 'checked' : ''} onchange="lhMvAuto(this.checked)"> 🎬 เพลงจาก YouTube Music ที่เป็นเสียงอย่างเดียว เปลี่ยนเป็น MV ให้อัตโนมัติ (ถ้ามี)</label>
               <button onclick="lhMvHall(${i})" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer">🎬 หา MV ให้เพลงในห้องนี้</button>
             </div>
-            <div class="max-h-64 overflow-y-auto pr-1">${pl || '<div class="text-xs text-slate-500">ยังไม่มีเพลง</div>'}</div>
+            <div id="lhPlBox${i}" class="max-h-64 overflow-y-auto pr-1">${pl || '<div class="text-xs text-slate-500">ยังไม่มีเพลง</div>'}</div>
           </div>
         </div>`;
       }).join('');
@@ -2518,8 +2518,59 @@
       document.querySelectorAll('[data-lh-row]').forEach((r) => { r.style.opacity = ''; r.style.boxShadow = ''; });
     }
     function lhMove(i, d) { const j = i + d; if (j < 0 || j >= lhCfg.halls.length) return; const a = lhCfg.halls; [a[i], a[j]] = [a[j], a[i]]; if (lhOpen === i) lhOpen = j; else if (lhOpen === j) lhOpen = i; lhSave('เรียงห้องใหม่แล้ว ✅'); }
-    function lhPlRm(i, j) { lhCfg.halls[i].playlist.splice(j, 1); lhRender(); }
-    function lhPlMv(i, j, d) { const a = lhCfg.halls[i].playlist; const k = j + d; if (k < 0 || k >= a.length) return; [a[j], a[k]] = [a[k], a[j]]; lhRender(); }
+    // drag a song (⠿) up or down in the hall playlist (kept with 💾 บันทึก, like ▲ ▼)
+    let plDrag = null;
+    function plKeepScroll(i, fn) {
+      const top = document.getElementById('lhPlBox' + i)?.scrollTop || 0;
+      fn();
+      const box = document.getElementById('lhPlBox' + i);
+      if (box) box.scrollTop = top;
+    }
+    function plDragStart(e, i, j) {
+      e.stopPropagation();
+      plDrag = { i, j };
+      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'song' + j); } catch {}
+      const r = e.currentTarget;
+      setTimeout(() => { r.style.opacity = '0.4'; }, 0);
+    }
+    function plDragOver(e) {
+      if (!plDrag) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const r = e.currentTarget;
+      const box = r.getBoundingClientRect();
+      const below = e.clientY > box.top + box.height / 2;
+      r.style.boxShadow = below ? 'inset 0 -2px 0 #34d399' : 'inset 0 2px 0 #34d399';
+      r.dataset.below = below ? '1' : '';
+      // near the top / bottom edge of the list: scroll it, for songs far away
+      const list = r.parentElement;
+      const lb = list.getBoundingClientRect();
+      if (e.clientY < lb.top + 28) list.scrollTop -= 12;
+      else if (e.clientY > lb.bottom - 28) list.scrollTop += 12;
+    }
+    function plDrop(e, i, j) {
+      e.preventDefault();
+      e.stopPropagation();
+      const d = plDrag;
+      const below = e.currentTarget.dataset.below === '1';
+      e.currentTarget.style.boxShadow = '';
+      plDrag = null;
+      if (!d || d.i !== i) return;
+      let to = j + (below ? 1 : 0);
+      if (d.j < to) to--;
+      if (to === d.j) return lhRender();
+      const a = lhCfg.halls[i].playlist;
+      const [x] = a.splice(d.j, 1);
+      a.splice(to, 0, x);
+      plKeepScroll(i, lhRender);
+      showToast('ย้ายเพลงแล้ว อย่าลืมกด 💾 บันทึก');
+    }
+    function plDragEnd(e) {
+      e.stopPropagation();
+      if (plDrag) { const i = plDrag.i; plDrag = null; plKeepScroll(i, lhRender); }
+    }
+    function lhPlRm(i, j) { lhCfg.halls[i].playlist.splice(j, 1); plKeepScroll(i, lhRender); }
+    function lhPlMv(i, j, d) { const a = lhCfg.halls[i].playlist; const k = j + d; if (k < 0 || k >= a.length) return; [a[j], a[k]] = [a[k], a[j]]; plKeepScroll(i, lhRender); }
     // show / hide a hall: saved at once
     function lhToggle(i) { const h = lhCfg.halls[i]; h.enabled = h.enabled === false; lhSave(h.enabled ? `แสดงห้อง "${h.name}" แล้ว ✅` : `ซ่อนห้อง "${h.name}" แล้ว`); }
     function lhPush(i, songs) {
