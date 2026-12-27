@@ -2347,7 +2347,7 @@
             <label class="flex items-center gap-1"><input type="checkbox" ${h.guestsListen !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].guestsListen=this.checked"> คนไม่ล็อกอินเข้าฟังได้</label>
           </div>
           <div class="space-y-1.5">
-            <div class="text-xs font-bold text-emerald-300">เพลย์ลิสต์ของห้อง (${(h.playlist || []).length}/300) <span class="font-normal text-slate-500">เล่นเองตอนไม่มีใครขอเพลง</span></div>
+            <div class="text-xs font-bold text-emerald-300">เพลย์ลิสต์ของห้อง (${(h.playlist || []).length}/1000) <span class="font-normal text-slate-500">เล่นเองตอนไม่มีใครขอเพลง</span></div>
             <div class="flex flex-wrap gap-1.5">
               <input id="lhQ${i}" placeholder="เติมอัตโนมัติจากคำค้น เช่น ชื่อศิลปิน หรือชื่อเพลง คั่นด้วย ," class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <select id="lhK${i}" onchange="try{localStorage.setItem('tn_lh_kind',this.value)}catch{}" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
@@ -2794,7 +2794,7 @@
       h.playlist = h.playlist || [];
       const have = new Set(h.playlist.map((x) => x.videoId));
       let n = 0;
-      for (const s of songs) { if (h.playlist.length >= 300) break; if (have.has(s.videoId)) continue; have.add(s.videoId); h.playlist.push(s); n++; }
+      for (const s of songs) { if (h.playlist.length >= 1000) break; if (have.has(s.videoId)) continue; have.add(s.videoId); h.playlist.push(s); n++; }
       return n;
     }
     function lhKind() {
