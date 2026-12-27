@@ -318,6 +318,7 @@
         "imageUrl": "https://karaoke.melodae.com/campaigns/promo-1212.jpg",
         "ctaLabel": "🛒 ช้อปดีล 12.12 Shopee ↗",
         "ctaUrl": "https://collshp.com/tanongdiyshop?view=storefront",
+        "ctaAction": "url",
         "secondaryLabel": "☕ เลี้ยงกาแฟผู้พัฒนา",
         "secondaryAction": "coffee",
         "secondaryUrl": "",
@@ -339,19 +340,20 @@
         "id": "camp_ny2027",
         "enabled": true,
         "badge": "🎆 ต้อนรับปีใหม่ 2027 • ปาร์ตี้ & พูลวิลล่า",
-        "badgeEn": "🎆 Happy New Year 2027 • Party & pool villa",
         "title": "ฉลองปีใหม่ 2027 — เปิดปาร์ตี้ KTV หรือรับทำแอปโลโก้ร้านของคุณ!",
-        "titleEn": "Celebrate 2027: throw a KTV party, or get the app with your own logo!",
         "message": "เตรียมเครื่องเสียงให้พร้อมสำหรับคืนเคาท์ดาวน์ปีใหม่! มีให้เลือกทั้งชุดอุปกรณ์ปาร์ตี้ราคาคุ้ม หรือติดต่องานทำแอป TN Karaoke KTV ติดโลโก้แบรนด์/ร้านอาหาร/พูลวิลล่าของคุณเอง ทัก LINE @674luhas ได้เลยครับ 🥳🎶",
-        "messageEn": "Get your sound gear ready for the countdown! Pick a great-value party gear set, or have TN Karaoke KTV made with the logo of your brand, restaurant or pool villa. Message us on LINE @674luhas 🥳🎶",
         "imageUrl": "https://karaoke.melodae.com/campaigns/promo-newyear.jpg",
         "ctaLabel": "💬 ทัก LINE @674luhas ↗",
-        "ctaLabelEn": "💬 Message LINE @674luhas ↗",
         "ctaUrl": "https://line.me/R/ti/p/@674luhas",
+        "ctaAction": "url",
         "secondaryLabel": "🛒 ดูอุปกรณ์ปาร์ตี้ปีใหม่",
-        "secondaryLabelEn": "🛒 See New Year party gear",
         "secondaryAction": "gear",
         "secondaryUrl": "",
+        "badgeEn": "🎆 Happy New Year 2027 • Party & pool villa",
+        "titleEn": "Celebrate 2027: throw a KTV party, or get the app with your own logo!",
+        "messageEn": "Get your sound gear ready for the countdown! Pick a great-value party gear set, or have TN Karaoke KTV made with the logo of your brand, restaurant or pool villa. Message us on LINE @674luhas 🥳🎶",
+        "ctaLabelEn": "💬 Message LINE @674luhas ↗",
+        "secondaryLabelEn": "🛒 See New Year party gear",
         "startAt": "2026-12-13T17:00:00.000Z",
         "endAt": "2027-01-30T17:00:00.000Z",
         "targets": {
@@ -361,7 +363,36 @@
           "android": true
         }
       }
-    ],
-    "updatedAt": "2026-12-26T14:27:52.449Z"
+    ]
+  },
+  "idleScreen": {
+    "parts": {
+      "shop": {
+        "phone": true,
+        "tablet": true,
+        "desktop": true,
+        "tv": true
+      }
+    },
+    "socialOn": {},
+    "custom": []
+  },
+  "scoring": {
+    "level": "easy"
+  },
+  "home": {
+    "enabled": true,
+    "theme": "vip",
+    "lockTheme": false,
+    "soloTheme": true,
+    "music": "lobby",
+    "musicVol": 30,
+    "headline": "",
+    "headlineEn": "",
+    "showNews": true,
+    "showParty": true,
+    "showHot": true,
+    "showShop": true,
+    "showSocial": true
   }
 }
