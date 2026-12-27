@@ -512,7 +512,7 @@
           document.getElementById('halls').classList.remove('hidden');
           el.innerHTML = last.map(function (h) {
             var name = (en() && h.nameEn) || h.name;
-            var img = /^https:\/\/telemetry\.melodae\.com\//.test(h.image || '') ? '<img src="' + esc(h.image) + '" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition">' : '<div class="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-emerald-500 to-sky-600">🎧</div>';
+            var img = /^https:\/\/telemetry\.melodae\.com\//.test(h.image || '') ? '<img src="' + esc(h.image) + '" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60"><img src="' + esc(h.image) + '" alt="" loading="lazy" class="relative w-full h-full object-contain group-hover:scale-105 transition">' : '<div class="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-emerald-500 to-sky-600">🎧</div>';
             var n = Number(h.listeners || 0);
             var badge = n > 0 ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 text-[11px] font-extrabold text-emerald-200">🎧 ' + (en() ? n + ' listening' : 'ฟังอยู่ ' + n + ' คน') + '</span>' : '';
             var now = h.now && h.now.title ? '<div class="mt-1 text-[11px] text-emerald-200/90 truncate">▶ ' + esc(h.now.title) + '</div>' : '';
