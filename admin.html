@@ -283,6 +283,9 @@
         <button data-tab="party" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🎉 ห้องปาร์ตี้ (<span id="partyLiveCount">0</span>)
         </button>
+        <button data-tab="listen" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          🎧 ห้องฟังเพลงรวม
+        </button>
         <button data-tab="phonefeat" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           📱 ใช้งานผ่านมือถือ
         </button>
@@ -1489,6 +1492,24 @@
         </div>
       </section>
 
+      <!-- TAB: public listening halls (worker /api/admin/listen) -->
+      <section id="panel-listen" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-white">🎧 ห้องฟังเพลงรวม</h2>
+              <p class="text-xs text-slate-400 mt-1">ห้องที่เปิดทิ้งไว้ตลอด ฟังอย่างเดียว ไม่มีการร้อง ทุกคนได้ยินเพลงเดียวกัน คนในห้องขอเพลงได้ตามจำนวนที่ตั้ง ถ้าไม่มีใครขอ ห้องจะเล่นเพลย์ลิสต์ของห้องเอง ไม่ต้องมีแอดมินอยู่ในห้อง (ตอนนี้มีในแอป Android)</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="lhAdd()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold cursor-pointer">＋ เพิ่มห้อง</button>
+              <button type="button" onclick="lhSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึก</button>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="lhEnabled" onchange="lhCfg.enabled=this.checked"> เปิดใช้ห้องฟังเพลงรวม (ปิด = ซ่อนทุกห้อง)</label>
+          <div id="lhList" class="space-y-4"><div class="text-xs text-slate-400">กำลังโหลด...</div></div>
+        </div>
+      </section>
+
       <!-- TAB: Promo image maker (drawn in the browser, nothing uploaded) -->
       <!-- Phone features: who uses song requests by QR and the phone remote, and on which app -->
       <section id="panel-phonefeat" class="admin-panel hidden space-y-4">
@@ -1884,6 +1905,7 @@
         if (target === 'inbox') { loadInbox(true); loadWelcome(); }
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
+        if (target === 'listen') lhLoad();
         if (target === 'playlists') loadAdminPlaylists();
         if (target === 'phonefeat') loadPhoneFeat();
       });
@@ -2118,6 +2140,132 @@
       plAdminAct('', 'add', { link }).then(() => {
         document.getElementById('plAdminLink').value = '';
       });
+    }
+
+
+    // ---- Public listening halls (worker KV listen:config) ----
+    const LH_THEMES = [['concert','คอนเสิร์ต'],['acoustic','อะคูสติก'],['neon','นีออน'],['disco','ดิสโก้'],['vip','VIP'],['pool','ริมสระ'],['sakura','ซากุระ'],['sky','ท้องฟ้า'],['beach','ชายหาด'],['aurora','ออโรรา']];
+    const LH_INSTR = /คาราโอเกะ|ไม่มีเสียงร้อง|ตัดเสียงร้อง|ดนตรีล้วน|บรรเลง|ซาวด์ดนตรี|มิดิ้|มีดี้|karaoke|instrumental|off\s*vocal|no\s*vocal|backing|minus\s*one|midi|รวมเพลง|รวมฮิต|nonstop|non-stop|cover|คัฟเวอร์|live|แสดงสด|reaction|ชั่วโมง|medley|playlist|เมดเลย์|remix/i;
+    let lhCfg = { enabled: true, halls: [] };
+    const lhSec = (d) => { const m = String(d || '').match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/); return typeof d === 'number' ? d : m ? (+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] : 0; };
+    const lhVid = (t) => { const s = String(t || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s; const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; };
+    async function lhLoad() {
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen`)).json();
+        if (!d.ok) throw new Error(d.error || 'load failed');
+        lhCfg = d.config;
+        let live = {};
+        try { const l = await (await fetch(`${ADMIN_API}/api/listen/halls`)).json(); (l.halls || []).forEach((h) => (live[h.id] = h)); } catch {}
+        lhCfg._live = live;
+        lhRender();
+      } catch (e) { document.getElementById('lhList').innerHTML = `<div class="text-xs text-rose-300">โหลดไม่ได้: ${escP(e.message)}</div>`; }
+    }
+    function lhRender() {
+      document.getElementById('lhEnabled').checked = lhCfg.enabled !== false;
+      const box = document.getElementById('lhList');
+      if (!lhCfg.halls.length) { box.innerHTML = '<div class="text-xs text-slate-400">ยังไม่มีห้อง กด "＋ เพิ่มห้อง"</div>'; return; }
+      box.innerHTML = lhCfg.halls.map((h, i) => {
+        const lv = (lhCfg._live || {})[h.id];
+        const inp = (k, ph, w = '') => `<input value="${escP(h[k] || '')}" placeholder="${ph}" oninput="lhCfg.halls[${i}].${k}=this.value" class="${w} px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">`;
+        const pl = (h.playlist || []).map((x, j) => `<div class="flex items-center gap-2 text-xs text-slate-300 py-0.5"><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlRm(${i},${j})" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
+        return `<div class="p-4 rounded-2xl bg-slate-900 border ${h.enabled === false ? 'border-slate-800 opacity-70' : 'border-emerald-700/50'} space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs text-slate-200"><input type="checkbox" ${h.enabled !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].enabled=this.checked"> เปิด</label>
+            <span class="text-xs text-slate-500">id: <b class="text-slate-300">${escP(h.id)}</b></span>
+            ${lv ? `<span class="text-xs text-emerald-300">👥 ${lv.listeners} คนฟังอยู่${lv.now?.title ? ' · 🎵 ' + escP(lv.now.title) : ''}</span>` : ''}
+            <span class="flex-1"></span>
+            <button onclick="lhMove(${i},-1)" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▲</button>
+            <button onclick="lhMove(${i},1)" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▼</button>
+            <button onclick="lhDel(${i})" class="px-2 py-1 rounded bg-rose-900/60 text-rose-200 text-xs cursor-pointer">ลบห้อง</button>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-2">${inp('name', 'ชื่อห้อง (ไทย)')}${inp('nameEn', 'Hall name (English)')}${inp('about', 'คำอธิบายสั้น (ไทย)')}${inp('aboutEn', 'Short description (English)')}</div>
+          <div class="flex flex-wrap gap-3 text-xs text-slate-300 items-center">
+            <label>ธีม <select onchange="lhCfg.halls[${i}].theme=this.value" class="ml-1 px-2 py-1 rounded bg-slate-950 border border-slate-700">${LH_THEMES.map(([v, n]) => `<option value="${v}" ${h.theme === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+            <label>ขอเพลงได้คนละ <input type="number" min="0" max="50" value="${h.songCap ?? 3}" onchange="lhCfg.halls[${i}].songCap=+this.value" class="w-14 px-1.5 py-1 rounded bg-slate-950 border border-slate-700"> เพลง <span class="text-slate-500">(0 = แอดมินเลือกเพลงเอง)</span></label>
+            <label>รับคนได้ <input type="number" min="10" max="2000" value="${h.maxPeople || 200}" onchange="lhCfg.halls[${i}].maxPeople=+this.value" class="w-20 px-1.5 py-1 rounded bg-slate-950 border border-slate-700"> คน</label>
+            <label class="flex items-center gap-1"><input type="checkbox" ${h.shuffle ? 'checked' : ''} onchange="lhCfg.halls[${i}].shuffle=this.checked"> สุ่มเพลย์ลิสต์</label>
+            <label class="flex items-center gap-1"><input type="checkbox" ${h.guestsListen !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].guestsListen=this.checked"> คนไม่ล็อกอินเข้าฟังได้</label>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold text-emerald-300">เพลย์ลิสต์ของห้อง (${(h.playlist || []).length}/300) <span class="font-normal text-slate-500">เล่นเองตอนไม่มีใครขอเพลง</span></div>
+            <div class="flex flex-wrap gap-1.5">
+              <input id="lhQ${i}" placeholder="เติมอัตโนมัติจากคำค้น เช่น ชื่อศิลปิน คั่นด้วย , (ได้เพลงเสียงต้นฉบับ)" class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <button onclick="lhAuto(${i})" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🔎 เติมเพลง</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <textarea id="lhL${i}" rows="2" placeholder="หรือวางลิงก์ YouTube ทีละบรรทัด" class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+              <button onclick="lhLinks(${i})" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">＋ ใส่ลิงก์</button>
+              <button onclick="if(confirm('ล้างเพลย์ลิสต์ห้องนี้?')){lhCfg.halls[${i}].playlist=[];lhRender()}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">ล้าง</button>
+            </div>
+            <div class="max-h-64 overflow-y-auto pr-1">${pl || '<div class="text-xs text-slate-500">ยังไม่มีเพลง</div>'}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function lhAdd() {
+      let id = prompt('รหัสห้อง (ภาษาอังกฤษตัวเล็ก ตัวเลข หรือ - เช่น luktung, pop-90)');
+      if (id == null) return;
+      id = String(id).trim().toLowerCase();
+      if (!/^[a-z0-9-]{2,24}$/.test(id)) return showToast('รหัสห้องใช้ a-z 0-9 - ยาว 2-24 ตัว', true);
+      if (lhCfg.halls.some((h) => h.id === id)) return showToast('มีห้องนี้แล้ว', true);
+      if (lhCfg.halls.length >= 12) return showToast('สร้างได้สูงสุด 12 ห้อง', true);
+      lhCfg.halls.push({ id, enabled: true, name: id, nameEn: '', about: '', aboutEn: '', theme: 'concert', songCap: 3, maxPeople: 300, guestsListen: true, shuffle: true, playlist: [] });
+      lhRender();
+    }
+    function lhDel(i) { if (confirm(`ลบห้อง "${lhCfg.halls[i].name}"?`)) { lhCfg.halls.splice(i, 1); lhRender(); } }
+    function lhMove(i, d) { const j = i + d; if (j < 0 || j >= lhCfg.halls.length) return; const a = lhCfg.halls; [a[i], a[j]] = [a[j], a[i]]; lhRender(); }
+    function lhPlRm(i, j) { lhCfg.halls[i].playlist.splice(j, 1); lhRender(); }
+    function lhPush(i, songs) {
+      const h = lhCfg.halls[i];
+      h.playlist = h.playlist || [];
+      const have = new Set(h.playlist.map((x) => x.videoId));
+      let n = 0;
+      for (const s of songs) { if (h.playlist.length >= 300) break; if (have.has(s.videoId)) continue; have.add(s.videoId); h.playlist.push(s); n++; }
+      return n;
+    }
+    async function lhAuto(i) {
+      const qs = String(document.getElementById('lhQ' + i).value || '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (!qs.length) return showToast('ใส่คำค้นก่อน', true);
+      showToast('กำลังค้นหาเพลง...');
+      const got = [];
+      for (const q of qs.slice(0, 20)) {
+        try {
+          const r = await (await fetch(`${ADMIN_API}/api/yt/search?q=${encodeURIComponent(q + ' official')}&autoKaraoke=0`)).json();
+          let n = 0;
+          for (const v of r.results || []) {
+            const sec = lhSec(v.duration);
+            if (!v.videoId || LH_INSTR.test(v.title) || sec < 120 || sec > 480) continue;
+            got.push({ videoId: v.videoId, title: v.title, author: v.author || '', thumbnail: v.thumbnail || '', duration: sec });
+            if (++n >= 6) break;
+          }
+        } catch {}
+      }
+      const n = lhPush(i, got);
+      lhRender();
+      showToast(`เติมเพลงแล้ว ${n} เพลง อย่าลืมกดบันทึก`);
+    }
+    async function lhLinks(i) {
+      const ids = String(document.getElementById('lhL' + i).value || '').split(/\s+/).map(lhVid).filter(Boolean);
+      if (!ids.length) return showToast('ไม่พบลิงก์ YouTube', true);
+      const songs = [];
+      for (const id of ids.slice(0, 100)) {
+        let title = id, author = '';
+        try { const o = await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`)).json(); title = o.title || id; author = o.author_name || ''; } catch {}
+        songs.push({ videoId: id, title, author, thumbnail: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, duration: 0 });
+      }
+      const n = lhPush(i, songs);
+      lhRender();
+      showToast(`ใส่แล้ว ${n} เพลง อย่าลืมกดบันทึก`);
+    }
+    async function lhSave() {
+      try {
+        const body = { enabled: lhCfg.enabled !== false, halls: lhCfg.halls };
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+        if (!d.ok) throw new Error(d.error || 'save failed');
+        lhCfg = { ...d.config, _live: lhCfg._live };
+        lhRender();
+        showToast('บันทึกห้องฟังเพลงแล้ว ✅');
+      } catch (e) { showToast('บันทึกไม่ได้: ' + e.message, true); }
     }
 
     // ---- Party rooms ----
