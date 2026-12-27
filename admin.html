@@ -1667,7 +1667,7 @@
               <div class="p-3 rounded-xl bg-fuchsia-500/[0.07] border border-fuchsia-500/30 space-y-2">
                 <div class="text-xs font-extrabold text-fuchsia-200">✨ ให้ AI วาดรูปพื้นหลัง (มีคนได้ · ฟรีวันละหลายสิบรูป)</div>
                 <div id="promoAiIdeas" class="flex flex-wrap gap-1.5"></div>
-                <textarea id="promoAiPrompt" rows="3" class="input !text-xs" placeholder="อธิบายรูปที่อยากได้ (ภาษาอังกฤษได้ผลดีที่สุด) หรือกดหัวข้อด้านบน"></textarea>
+                <textarea id="promoAiPrompt" rows="3" class="input !text-xs" placeholder="อธิบายรูปที่อยากได้ พิมพ์ภาษาไทยได้เลย หรือกดหัวข้อด้านบน"></textarea>
                 <button id="promoAiBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-600 hover:from-fuchsia-500 hover:to-violet-500 disabled:opacity-50 text-sm font-extrabold text-white cursor-pointer">✨ สร้างรูปด้วย AI</button>
                 <p class="text-[10px] text-slate-500 leading-relaxed">รอประมาณ 5–20 วินาที · ได้รูปสี่เหลี่ยม 1024×1024 ถ้าทำรูปแนวตั้งหรือแนวนอน ใช้แถบซูมและเลื่อนตำแหน่งช่วย · ไม่ถูกใจก็กดสร้างใหม่ได้ ได้รูปไม่ซ้ำกันทุกครั้ง</p>
               </div>
@@ -2324,13 +2324,16 @@
           <div class="flex flex-wrap items-center gap-3">
             ${h.image ? `<img src="${escP(h.image)}" class="w-20 h-20 rounded-xl object-cover border border-slate-700">` : '<div class="w-20 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-2xl">🎧</div>'}
             <div class="flex-1 min-w-[220px] space-y-1.5">
-              <input id="lhArtP${i}" placeholder="อธิบายรูปที่อยากได้ (ภาษาอังกฤษดีที่สุด) หรือเว้นว่างให้ระบบคิดเอง" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <input id="lhArtP${i}" placeholder="อธิบายรูปที่อยากได้ พิมพ์ภาษาไทยได้เลย หรือเว้นว่างให้ระบบคิดเอง" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <div class="flex flex-wrap gap-1.5">
                 <button id="lhArtB${i}" onclick="lhArt(${i})" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🎨 ให้ AI วาดรูปห้อง</button>
+                <label class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📷 อัปโหลดรูปเอง<input type="file" accept="image/*" class="hidden" onchange="lhUpload(${i}, this)"></label>
+                <button onclick="lhGallery(${i})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">🖼 เลือกรูปเดิม</button>
                 <input value="${escP(h.image || '')}" placeholder="หรือวางลิงก์รูป https://..." oninput="lhCfg.halls[${i}].image=this.value.trim()" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               </div>
             </div>
           </div>
+          <div id="lhGal${i}" class="hidden"></div>
           <div class="grid sm:grid-cols-2 gap-2">${inp('name', 'ชื่อห้อง (ไทย)')}${inp('nameEn', 'Hall name (English)')}${inp('about', 'คำอธิบายสั้น (ไทย)')}${inp('aboutEn', 'Short description (English)')}</div>
           <div class="flex flex-wrap gap-3 text-xs text-slate-300 items-center">
             <label>ธีม <select onchange="lhCfg.halls[${i}].theme=this.value" class="ml-1 px-2 py-1 rounded bg-slate-950 border border-slate-700">${LH_THEMES.map(([v, n]) => `<option value="${v}" ${h.theme === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -2370,7 +2373,7 @@
       btn.disabled = true; btn.textContent = '⏳ AI กำลังวาด…';
       try {
         const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: h.id, prompt }) })).json();
-        if (!d.ok) throw new Error(d.error === 'ai_quota' ? 'วันนี้ใช้โควตา AI ฟรีหมดแล้ว ลองใหม่พรุ่งนี้' : d.error || 'failed');
+        if (!d.ok) throw new Error(d.error === 'ai_quota' ? 'วันนี้ใช้โควตา AI ฟรีหมดแล้ว (ได้ใหม่ทุกวัน 7 โมงเช้า) ระหว่างนี้กด 📷 อัปโหลดรูปเอง หรือวางลิงก์รูปได้' : d.error || 'failed');
         h.image = d.url;
         // keep a small copy for phones (the AI picture is ~800 KB)
         try {
@@ -2383,8 +2386,58 @@
           if (s2.ok) h.image = s2.url;
         } catch {}
         lhRender();
-        showToast('🎨 ได้รูปใหม่แล้ว อย่าลืมกดบันทึก');
+        showToast('🎨 ได้รูปใหม่แล้ว อย่าลืมกดบันทึก' + (d.promptEn ? ' · AI อ่านว่า: ' + d.promptEn.slice(0, 120) : ''));
       } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); btn.disabled = false; btn.textContent = '🎨 ให้ AI วาดรูปห้อง'; }
+    }
+    // a picture from this computer / phone: cut to a square, made small (~560 px JPEG), kept on the server
+    async function lhUpload(i, input) {
+      const f = input.files && input.files[0];
+      input.value = '';
+      if (!f) return;
+      const h = lhCfg.halls[i];
+      try {
+        showToast('กำลังอัปโหลดรูป...');
+        const url = URL.createObjectURL(f);
+        const img = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('เปิดรูปนี้ไม่ได้')); m.src = url; });
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const c = document.createElement('canvas');
+        c.width = c.height = Math.min(560, side);
+        c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        let q = 0.85, jpeg = c.toDataURL('image/jpeg', q).split(',')[1];
+        while (jpeg.length > 540000 && q > 0.4) { q -= 0.15; jpeg = c.toDataURL('image/jpeg', q).split(',')[1]; }
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: h.id, jpeg }) })).json();
+        if (!d.ok) throw new Error(d.error || 'failed');
+        h.image = d.url;
+        lhRender();
+        showToast('📷 ใส่รูปแล้ว อย่าลืมกดบันทึก');
+      } catch (e) { showToast('อัปโหลดรูปไม่ได้: ' + e.message, true); }
+    }
+    // pictures kept before (drawn or uploaded, any hall): this hall's first, newest first; tap one to use it again
+    async function lhGallery(i) {
+      const box = document.getElementById('lhGal' + i);
+      if (!box) return;
+      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = '<div class="text-xs text-slate-400 py-2">กำลังโหลดรูปเดิม...</div>';
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/arts`)).json();
+        if (!d.ok) throw new Error(d.error || 'failed');
+        const h = lhCfg.halls[i];
+        // an AI picture is kept twice (full size, then a small copy a few seconds later): show the small one only
+        const list = (d.items || []).filter((it, k, all) => !all.some((o) => o.id === it.id && o.at > it.at && o.at - it.at < 90000));
+        list.sort((x, y) => (y.id === h.id) - (x.id === h.id) || y.at - x.at);
+        const names = {}; lhCfg.halls.forEach((x) => { names[x.id] = x.name; });
+        box.innerHTML = list.length ? `<div class="rounded-xl border border-slate-700 bg-slate-950/60 p-2">
+            <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-amber-300">🖼 รูปที่เคยสร้างไว้ (${list.length}) กดรูปเพื่อใช้</span><button onclick="document.getElementById('lhGal${i}').classList.add('hidden')" class="text-xs text-slate-400 cursor-pointer">ปิด ✕</button></div>
+            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-72 overflow-y-auto">${list.map((it) => `<button onclick="lhPick(${i}, '${escP(it.url)}')" title="${escP(names[it.id] || it.id)} · ${new Date(it.at).toLocaleString('th-TH')}" class="relative rounded-lg overflow-hidden border-2 ${it.url === h.image ? 'border-emerald-400' : 'border-transparent hover:border-amber-400'} cursor-pointer"><img src="${escP(it.url)}" loading="lazy" class="w-full aspect-square object-cover">${it.id !== h.id ? `<span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-slate-200 truncate px-1">${escP(names[it.id] || it.id)}</span>` : ''}</button>`).join('')}</div></div>`
+          : '<div class="text-xs text-slate-400 py-2">ยังไม่มีรูปที่เคยสร้างไว้</div>';
+      } catch (e) { box.innerHTML = `<div class="text-xs text-rose-300 py-2">โหลดรูปเดิมไม่ได้: ${escP(e.message)}</div>`; }
+    }
+    function lhPick(i, url) {
+      lhCfg.halls[i].image = url;
+      lhRender();
+      showToast('🖼 เปลี่ยนรูปแล้ว อย่าลืมกดบันทึก');
     }
     function lhAdd() {
       if (lhCfg.halls.length >= 12) return showToast('สร้างได้สูงสุด 12 ห้อง', true);
