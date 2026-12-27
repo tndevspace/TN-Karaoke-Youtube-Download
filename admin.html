@@ -1772,7 +1772,8 @@
           </div>
 
           <div class="lg:sticky lg:top-4 space-y-3">
-            <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center">
+            <div class="relative p-3 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center">
+              <button type="button" onclick="promoZoom()" title="ดูรูปจอใหญ่" class="absolute top-4 right-4 z-10 px-2.5 py-1 rounded-lg bg-black/60 hover:bg-black/80 text-white text-xs font-bold cursor-zoom-in">🔍 ดูจอใหญ่</button>
               <canvas id="promoCanvas" width="1080" height="1080" class="block max-w-full h-auto rounded-xl" style="max-height:72vh;width:auto;touch-action:none"></canvas>
             </div>
             <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
@@ -2324,7 +2325,7 @@
             <button onclick="lhOpen=-1;lhRender()" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">ปิด ✕</button>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            ${h.image ? `<img src="${escP(h.image)}" onclick="lhZoom(this.src)" title="กดดูรูปจอใหญ่" class="w-20 h-20 rounded-xl object-cover border border-slate-700 cursor-zoom-in hover:border-emerald-400">` : '<div class="w-20 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-2xl">🎧</div>'}
+            ${h.image ? `<button type="button" onclick="lhZoom('${escP(h.image)}')" title="กดดูรูปจอใหญ่" class="relative shrink-0 cursor-zoom-in group"><img src="${escP(h.image)}" class="w-24 h-24 rounded-xl object-cover border border-slate-700 group-hover:border-emerald-400"><span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-black/70 text-[10px] text-white">🔍 ขยาย</span></button>` : '<div class="w-20 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-2xl">🎧</div>'}
             <div class="flex-1 min-w-[220px] space-y-1.5">
               <input id="lhArtP${i}" placeholder="อธิบายรูปที่อยากได้ พิมพ์ภาษาไทยได้เลย หรือเว้นว่างให้ระบบคิดเอง" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <div class="flex flex-wrap gap-1.5">
@@ -2496,6 +2497,12 @@
       o.addEventListener('click', close);
       document.addEventListener('keydown', esc);
       document.body.appendChild(o);
+    }
+    // the promo picture as it is now, full screen (without the move handles)
+    function promoZoom() {
+      const cv = document.getElementById('promoCanvas');
+      if (!cv) return;
+      try { lhZoom(cv.toDataURL('image/jpeg', 0.92)); } catch { showToast('เปิดรูปจอใหญ่ไม่ได้', true); }
     }
     function lhPick(i, url) {
       lhCfg.halls[i].image = url;
