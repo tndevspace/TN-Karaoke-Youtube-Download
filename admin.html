@@ -2344,7 +2344,7 @@
               <button onclick="lhAuto(${i})" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🔎 เติมเพลง</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <textarea id="lhL${i}" rows="2" placeholder="หรือวางลิงก์ YouTube ทีละบรรทัด" class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
+              <textarea id="lhL${i}" rows="2" placeholder="หรือวางลิงก์ YouTube ทีละบรรทัด (ลิงก์เพลง หรือลิงก์เพลย์ลิสต์ YouTube / YouTube Music ก็ได้)" class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
               <button onclick="lhLinks(${i})" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">＋ ใส่ลิงก์</button>
               <button onclick="if(confirm('ล้างเพลย์ลิสต์ห้องนี้?')){lhCfg.halls[${i}].playlist=[];lhRender()}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">ล้าง</button>
             </div>
@@ -2425,9 +2425,23 @@
       showToast(`เติมเพลงแล้ว ${n} เพลง อย่าลืมกดบันทึก`);
     }
     async function lhLinks(i) {
-      const ids = String(document.getElementById('lhL' + i).value || '').split(/\s+/).map(lhVid).filter(Boolean);
-      if (!ids.length) return showToast('ไม่พบลิงก์ YouTube', true);
+      const lines = String(document.getElementById('lhL' + i).value || '').split(/\s+/).filter(Boolean);
+      // a playlist link (YouTube / YouTube Music, no single video in it): read the whole list
+      const lists = lines.filter((t) => /[?&]list=[A-Za-z0-9_-]+/.test(t) && !lhVid(t));
+      const ids = lines.map(lhVid).filter(Boolean);
+      if (!ids.length && !lists.length) return showToast('ไม่พบลิงก์ YouTube', true);
       const songs = [];
+      for (const link of lists.slice(0, 5)) {
+        showToast('กำลังอ่านเพลย์ลิสต์...');
+        try {
+          const d = await (await fetch(`${ADMIN_API}/api/playlist/import?url=${encodeURIComponent(link)}`)).json();
+          if (!d.ok) { showToast('อ่านเพลย์ลิสต์ไม่ได้ (เพลย์ลิสต์อาจเป็นส่วนตัว ตั้งเป็น สาธารณะ/ไม่แสดง ก่อน)', true); continue; }
+          for (const t of d.tracks || []) {
+            if (!t.videoId) continue; // the admin picked this list: keep every song in it
+            songs.push({ videoId: t.videoId, title: t.artist ? `${t.title} - ${t.artist.replace(/ - Topic$/, '')}` : t.title, author: (t.artist || '').replace(/ - Topic$/, ''), thumbnail: `https://i.ytimg.com/vi/${t.videoId}/mqdefault.jpg`, duration: 0 });
+          }
+        } catch { showToast('อ่านเพลย์ลิสต์ไม่ได้ ลองใหม่อีกครั้ง', true); }
+      }
       for (const id of ids.slice(0, 100)) {
         let title = id, author = '';
         try { const o = await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`)).json(); title = o.title || id; author = o.author_name || ''; } catch {}
