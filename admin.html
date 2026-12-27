@@ -2300,6 +2300,16 @@
             <button onclick="lhMove(${i},1)" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▼</button>
             <button onclick="lhDel(${i})" class="px-2 py-1 rounded bg-rose-900/60 text-rose-200 text-xs cursor-pointer">ลบห้อง</button>
           </div>
+          <div class="flex flex-wrap items-center gap-3">
+            ${h.image ? `<img src="${escP(h.image)}" class="w-20 h-20 rounded-xl object-cover border border-slate-700">` : '<div class="w-20 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-2xl">🎧</div>'}
+            <div class="flex-1 min-w-[220px] space-y-1.5">
+              <input id="lhArtP${i}" placeholder="อธิบายรูปที่อยากได้ (ภาษาอังกฤษดีที่สุด) หรือเว้นว่างให้ระบบคิดเอง" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <div class="flex flex-wrap gap-1.5">
+                <button id="lhArtB${i}" onclick="lhArt(${i})" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🎨 ให้ AI วาดรูปห้อง</button>
+                <input value="${escP(h.image || '')}" placeholder="หรือวางลิงก์รูป https://..." oninput="lhCfg.halls[${i}].image=this.value.trim()" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              </div>
+            </div>
+          </div>
           <div class="grid sm:grid-cols-2 gap-2">${inp('name', 'ชื่อห้อง (ไทย)')}${inp('nameEn', 'Hall name (English)')}${inp('about', 'คำอธิบายสั้น (ไทย)')}${inp('aboutEn', 'Short description (English)')}</div>
           <div class="flex flex-wrap gap-3 text-xs text-slate-300 items-center">
             <label>ธีม <select onchange="lhCfg.halls[${i}].theme=this.value" class="ml-1 px-2 py-1 rounded bg-slate-950 border border-slate-700">${LH_THEMES.map(([v, n]) => `<option value="${v}" ${h.theme === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
@@ -2323,6 +2333,30 @@
           </div>
         </div>`;
       }).join('');
+    }
+    async function lhArt(i) {
+      const h = lhCfg.halls[i];
+      const own = String(document.getElementById('lhArtP' + i).value || '').trim();
+      const prompt = own || `${h.nameEn || h.name} music listening room, ${h.about || ''}, colorful concert stage lights, joyful atmosphere`;
+      const btn = document.getElementById('lhArtB' + i);
+      btn.disabled = true; btn.textContent = '⏳ AI กำลังวาด…';
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: h.id, prompt }) })).json();
+        if (!d.ok) throw new Error(d.error === 'ai_quota' ? 'วันนี้ใช้โควตา AI ฟรีหมดแล้ว ลองใหม่พรุ่งนี้' : d.error || 'failed');
+        h.image = d.url;
+        // keep a small copy for phones (the AI picture is ~800 KB)
+        try {
+          const img = await new Promise((ok, no) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = no; m.src = d.url; });
+          const c = document.createElement('canvas'); const k = 560 / Math.max(img.naturalWidth, img.naturalHeight);
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const jpeg = c.toDataURL('image/jpeg', 0.8).split(',')[1];
+          const s2 = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: h.id, jpeg }) })).json();
+          if (s2.ok) h.image = s2.url;
+        } catch {}
+        lhRender();
+        showToast('🎨 ได้รูปใหม่แล้ว อย่าลืมกดบันทึก');
+      } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); btn.disabled = false; btn.textContent = '🎨 ให้ AI วาดรูปห้อง'; }
     }
     function lhAdd() {
       let id = prompt('รหัสห้อง (ภาษาอังกฤษตัวเล็ก ตัวเลข หรือ - เช่น luktung, pop-90)');
