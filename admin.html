@@ -2468,56 +2468,133 @@
     // pictures kept before (drawn or uploaded, any hall): this hall's first, newest first; tap one to use it again
     let lhArtAll = [];
     const lhArtKey = (url) => (String(url).match(/\/api\/listen\/art\/([a-z0-9-]+)\.jpg/) || [])[1] || '';
-    // delete a kept picture: first say where it is still used (halls on this page, saved or not, and the site
-    // settings); it can go only once nothing uses it. Its full-size twin (an AI picture's original) goes with it.
+    // a kept picture and its full-size twin (an AI picture's original, kept a few seconds before the small copy)
+    function lhArtKeys(key) {
+      const it = lhArtAll.find((x) => lhArtKey(x.url) === key);
+      const twins = it ? lhArtAll.filter((o) => o.id === it.id && o.at < it.at && it.at - o.at < 90000).map((o) => lhArtKey(o.url)) : [];
+      return [key, ...twins];
+    }
+    // where a picture is still used: halls on this page (saved or not) and the site settings
+    function lhArtUses(key) {
+      const keys = lhArtKeys(key);
+      const has = (t) => keys.some((k) => String(t || '').includes(`/api/listen/art/${k}.jpg`));
+      const used = [];
+      for (const h of lhCfg.halls || []) if (has(h.image)) used.push(`ห้อง "${h.name || h.id}"`);
+      try { if (has(JSON.stringify(typeof configData !== 'undefined' ? configData : {}) + JSON.stringify(configBase || {}))) used.push('การตั้งค่าเว็บ (ป๊อปอัป / แบนเนอร์ / ข่าว)'); } catch {}
+      return used;
+    }
+    // delete on the server, 10 at a time (it refuses any picture a saved hall still uses)
+    async function lhArtRemove(keys) {
+      const all = [...new Set(keys.flatMap(lhArtKeys))];
+      let n = 0;
+      for (let k = 0; k < all.length; k += 10) {
+        const r = await (await adminFetch(`${ADMIN_API}/api/admin/listen/arts/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: all.slice(k, k + 10) }) })).json();
+        if (!r.ok) {
+          if (r.error === 'in_use') throw new Error(`ห้องที่บันทึกไว้ในระบบยังใช้อยู่: ${(r.used || []).map((u) => 'ห้อง "' + u.hall + '"').join(', ')} เปลี่ยนรูปห้องนั้นแล้วกด 💾 บันทึก ก่อน`);
+          throw new Error(r.error || 'failed');
+        }
+        n += r.deleted || 0;
+      }
+      return n;
+    }
+    // delete one picture: first say where it is still used; it can go only once nothing uses it
     async function lhArtDel(i, url) {
       const key = lhArtKey(url);
       if (!key) return;
-      const it = lhArtAll.find((x) => lhArtKey(x.url) === key);
-      const twins = it ? lhArtAll.filter((o) => o.id === it.id && o.at < it.at && it.at - o.at < 90000).map((o) => lhArtKey(o.url)) : [];
-      const keys = [key, ...twins];
-      const used = [];
-      for (const h of lhCfg.halls || []) if (keys.some((k) => String(h.image || '').includes(`/api/listen/art/${k}.jpg`))) used.push(`ห้อง "${h.name || h.id}"`);
-      try {
-        const site = JSON.stringify(typeof configData !== 'undefined' ? configData : {}) + JSON.stringify(configBase || {});
-        if (keys.some((k) => site.includes(`/api/listen/art/${k}.jpg`))) used.push('การตั้งค่าเว็บ (ป๊อปอัป / แบนเนอร์ / ข่าว)');
-      } catch {}
-      if (used.length) {
-        alert(`ยังลบรูปนี้ไม่ได้ เพราะถูกใช้อยู่ที่:\n\n• ${used.join('\n• ')}\n\nเปลี่ยนเป็นรูปอื่นหรือลบรูปออกจากที่นั้นก่อน แล้วกด 💾 บันทึก จากนั้นค่อยกลับมาลบ`);
-        return;
-      }
-      if (!confirm('ลบรูปนี้ถาวร? (ไม่มีห้องไหนใช้รูปนี้อยู่)')) return;
-      try {
-        const r = await (await adminFetch(`${ADMIN_API}/api/admin/listen/arts/delete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys }) })).json();
-        if (!r.ok) {
-          if (r.error === 'in_use') return alert(`ยังลบรูปนี้ไม่ได้ เพราะห้องที่บันทึกไว้ในระบบยังใช้อยู่:\n\n• ${(r.used || []).map((u) => 'ห้อง "' + u.hall + '"').join('\n• ')}\n\nเปลี่ยนรูปห้องนั้นแล้วกด 💾 บันทึก ก่อน`);
-          throw new Error(r.error || 'failed');
-        }
-        showToast('🗑 ลบรูปแล้ว');
-        const box = document.getElementById('lhGal' + i);
-        if (box) box.classList.add('hidden');
-        lhGallery(i);
-      } catch (e) { showToast('ลบรูปไม่ได้: ' + e.message, true); }
+      const used = lhArtUses(key);
+      if (used.length) return alert(`ยังลบรูปนี้ไม่ได้ เพราะถูกใช้อยู่ที่:\n\n• ${used.join('\n• ')}\n\nเปลี่ยนเป็นรูปอื่นหรือลบรูปออกจากที่นั้นก่อน แล้วกด 💾 บันทึก จากนั้นค่อยกลับมาลบ`);
+      if (!confirm('ลบรูปนี้ถาวร? (ไม่มีที่ไหนใช้รูปนี้อยู่)')) return;
+      try { await lhArtRemove([key]); showToast('🗑 ลบรูปแล้ว'); lhGallery(i, true); }
+      catch (e) { alert('ลบรูปไม่ได้: ' + e.message); }
     }
-    async function lhGallery(i) {
+    // pick several pictures to delete at once
+    let lhArtSelMode = false;
+    const lhArtSel = new Set();
+    function lhArtSelToggle(i, url) {
+      const k = lhArtKey(url);
+      lhArtSel.has(k) ? lhArtSel.delete(k) : lhArtSel.add(k);
+      lhGalRender(i);
+    }
+    function lhArtMode(i, on) {
+      lhArtSelMode = on;
+      lhArtSel.clear();
+      lhGalRender(i);
+    }
+    function lhArtSelAll(i) {
+      const list = lhGalList(i);
+      if (lhArtSel.size === list.length) lhArtSel.clear(); else list.forEach((it) => lhArtSel.add(lhArtKey(it.url)));
+      lhGalRender(i);
+    }
+    async function lhArtDelSel(i) {
+      const keys = [...lhArtSel];
+      if (!keys.length) return;
+      const blocked = keys.map((k) => ({ k, used: lhArtUses(k) })).filter((x) => x.used.length);
+      const free = keys.filter((k) => !blocked.some((b) => b.k === k));
+      if (blocked.length) {
+        const where = [...new Set(blocked.flatMap((b) => b.used))];
+        const msg = `${blocked.length} รูปที่เลือกยังถูกใช้อยู่ ลบไม่ได้:\n\n• ${where.join('\n• ')}\n\nต้องไปเปลี่ยนรูปที่นั้นก่อน แล้วกด 💾 บันทึก (รูปที่ใช้อยู่มีกรอบสีแดงในรายการ)`;
+        if (!free.length) { alert(msg); lhArtSel.clear(); blocked.forEach((b) => lhArtSel.add(b.k)); return lhGalRender(i); }
+        if (!confirm(msg + `\n\nลบเฉพาะ ${free.length} รูปที่ไม่มีที่ไหนใช้ ไหม?`)) return;
+      } else if (!confirm(`ลบ ${free.length} รูปที่เลือกถาวร? (ไม่มีที่ไหนใช้รูปเหล่านี้อยู่)`)) return;
+      try {
+        await lhArtRemove(free);
+        showToast(`🗑 ลบแล้ว ${free.length} รูป`);
+        lhArtSel.clear();
+        blocked.forEach((b) => lhArtSel.add(b.k));
+        lhGallery(i, true);
+      } catch (e) { alert('ลบรูปไม่ได้: ' + e.message); lhGallery(i, true); }
+    }
+    // pictures kept before (drawn or uploaded, any hall): this hall's first, newest first; tap one to use it again
+    function lhGalList(i) {
+      const h = lhCfg.halls[i];
+      // an AI picture is kept twice (full size, then a small copy a few seconds later): show the small one only
+      const list = lhArtAll.filter((it, k, all) => !all.some((o) => o.id === it.id && o.at > it.at && o.at - it.at < 90000));
+      list.sort((x, y) => (y.id === h.id) - (x.id === h.id) || y.at - x.at);
+      return list;
+    }
+    function lhGalRender(i) {
       const box = document.getElementById('lhGal' + i);
       if (!box) return;
-      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      const h = lhCfg.halls[i];
+      const list = lhGalList(i);
+      for (const k of [...lhArtSel]) if (!list.some((it) => lhArtKey(it.url) === k)) lhArtSel.delete(k);
+      const names = {}; lhCfg.halls.forEach((x) => { names[x.id] = x.name; });
+      const sel = lhArtSelMode;
+      const b = 'px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 cursor-pointer';
+      const head = sel
+        ? `<span class="text-xs font-bold text-rose-300">🗑 เลือกรูปที่จะลบ (${lhArtSel.size}/${list.length})</span>
+           <div class="flex flex-wrap gap-1.5"><button onclick="lhArtSelAll(${i})" class="${b}">${lhArtSel.size && lhArtSel.size === list.length ? '☐ ไม่เลือกเลย' : '☑ เลือกทั้งหมด'}</button>
+           <button onclick="lhArtDelSel(${i})" ${lhArtSel.size ? '' : 'disabled'} class="px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 disabled:opacity-40 text-[11px] font-bold text-white cursor-pointer">🗑 ลบที่เลือก (${lhArtSel.size})</button>
+           <button onclick="lhArtMode(${i},false)" class="${b}">เสร็จ</button></div>`
+        : `<span class="text-xs font-bold text-amber-300">🖼 รูปที่เคยสร้างไว้ (${list.length}) กดรูปเพื่อใช้</span>
+           <div class="flex flex-wrap gap-1.5"><button onclick="lhArtMode(${i},true)" class="${b}">☑ เลือกหลายรูปเพื่อลบ</button><button onclick="document.getElementById('lhGal${i}').classList.add('hidden')" class="${b}">ปิด ✕</button></div>`;
+      box.innerHTML = list.length ? `<div class="rounded-xl border ${sel ? 'border-rose-500/60' : 'border-slate-700'} bg-slate-950/60 p-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">${head}</div>
+          <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-72 overflow-y-auto">${list.map((it) => {
+            const k = lhArtKey(it.url);
+            const on = lhArtSel.has(k);
+            const inUse = sel && lhArtUses(k).length > 0;
+            const border = sel ? (on ? (inUse ? 'border-rose-500' : 'border-sky-400') : 'border-transparent hover:border-slate-500') : it.url === h.image ? 'border-emerald-400' : 'border-transparent hover:border-amber-400';
+            return `<button onclick="${sel ? `lhArtSelToggle(${i}, '${escP(it.url)}')` : `lhPick(${i}, '${escP(it.url)}')`}" title="${escP(names[it.id] || it.id)} · ${new Date(it.at).toLocaleString('th-TH')}${inUse ? ' · ใช้อยู่' : ''}" class="relative rounded-lg overflow-hidden border-2 ${border} cursor-pointer"><img src="${escP(it.url)}" loading="lazy" class="w-full aspect-square object-cover ${sel && !on ? 'opacity-60' : ''}">${
+              sel
+                ? `<span class="absolute top-0.5 left-0.5 w-5 h-5 rounded ${on ? 'bg-sky-500 text-white' : 'bg-black/60 text-transparent'} border border-white/70 text-[12px] font-bold flex items-center justify-center">✓</span>${inUse ? '<span class="absolute top-0.5 right-0.5 px-1 rounded bg-rose-600 text-[9px] font-bold text-white">ใช้อยู่</span>' : ''}`
+                : `<span onclick="event.stopPropagation();lhArtDel(${i},'${escP(it.url)}')" title="ลบรูปนี้" class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-black/60 hover:bg-rose-700 text-[11px] flex items-center justify-center cursor-pointer">🗑</span><span onclick="event.stopPropagation();lhZoom('${escP(it.url)}')" title="ดูรูปจอใหญ่" class="absolute top-0.5 right-0.5 w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-[12px] flex items-center justify-center cursor-zoom-in">🔍</span>`
+            }${it.id !== h.id ? `<span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-slate-200 truncate px-1">${escP(names[it.id] || it.id)}</span>` : ''}</button>`;
+          }).join('')}</div></div>`
+        : '<div class="text-xs text-slate-400 py-2">ยังไม่มีรูปที่เคยสร้างไว้</div>';
+    }
+    async function lhGallery(i, reload) {
+      const box = document.getElementById('lhGal' + i);
+      if (!box) return;
+      if (!reload && !box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      if (!reload) { lhArtSelMode = false; lhArtSel.clear(); }
       box.classList.remove('hidden');
-      box.innerHTML = '<div class="text-xs text-slate-400 py-2">กำลังโหลดรูปเดิม...</div>';
+      if (!reload) box.innerHTML = '<div class="text-xs text-slate-400 py-2">กำลังโหลดรูปเดิม...</div>';
       try {
         const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/arts`)).json();
         if (!d.ok) throw new Error(d.error || 'failed');
-        const h = lhCfg.halls[i];
-        // an AI picture is kept twice (full size, then a small copy a few seconds later): show the small one only
         lhArtAll = d.items || [];
-        const list = (d.items || []).filter((it, k, all) => !all.some((o) => o.id === it.id && o.at > it.at && o.at - it.at < 90000));
-        list.sort((x, y) => (y.id === h.id) - (x.id === h.id) || y.at - x.at);
-        const names = {}; lhCfg.halls.forEach((x) => { names[x.id] = x.name; });
-        box.innerHTML = list.length ? `<div class="rounded-xl border border-slate-700 bg-slate-950/60 p-2">
-            <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-amber-300">🖼 รูปที่เคยสร้างไว้ (${list.length}) กดรูปเพื่อใช้</span><button onclick="document.getElementById('lhGal${i}').classList.add('hidden')" class="text-xs text-slate-400 cursor-pointer">ปิด ✕</button></div>
-            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-72 overflow-y-auto">${list.map((it) => `<button onclick="lhPick(${i}, '${escP(it.url)}')" title="${escP(names[it.id] || it.id)} · ${new Date(it.at).toLocaleString('th-TH')}" class="relative rounded-lg overflow-hidden border-2 ${it.url === h.image ? 'border-emerald-400' : 'border-transparent hover:border-amber-400'} cursor-pointer"><img src="${escP(it.url)}" loading="lazy" class="w-full aspect-square object-cover"><span onclick="event.stopPropagation();lhArtDel(${i},'${escP(it.url)}')" title="ลบรูปนี้" class="absolute top-0.5 left-0.5 w-6 h-6 rounded-full bg-black/60 hover:bg-rose-700 text-[11px] flex items-center justify-center cursor-pointer">🗑</span><span onclick="event.stopPropagation();lhZoom('${escP(it.url)}')" title="ดูรูปจอใหญ่" class="absolute top-0.5 right-0.5 w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-[12px] flex items-center justify-center cursor-zoom-in">🔍</span>${it.id !== h.id ? `<span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-slate-200 truncate px-1">${escP(names[it.id] || it.id)}</span>` : ''}</button>`).join('')}</div></div>`
-          : '<div class="text-xs text-slate-400 py-2">ยังไม่มีรูปที่เคยสร้างไว้</div>';
+        lhGalRender(i);
       } catch (e) { box.innerHTML = `<div class="text-xs text-rose-300 py-2">โหลดรูปเดิมไม่ได้: ${escP(e.message)}</div>`; }
     }
     // a picture full screen; tap anywhere or Esc to close
