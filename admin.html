@@ -1870,6 +1870,7 @@
     let adminToken = '';
     let rememberedLogin = false;
     let configSha = '';
+    let configBase = null; // the config as last read from / saved to GitHub (to merge when someone else changed it)
     let configData = null;
     let idleLockTimer = null;
     let campaignStatsMap = {};
@@ -2807,6 +2808,7 @@
       const file = await fetchGitHubFile(CONFIG_PATH);
       configSha = file.sha;
       configData = JSON.parse(base64ToUtf8(file.content));
+      configBase = JSON.parse(JSON.stringify(configData));
       populateForm();
       loadCampaignStats();
       loadStatsDashboard();
@@ -6193,12 +6195,45 @@
       };
 
       try {
-        const jsonStr = JSON.stringify(configData, null, 2);
-        const putRes = await githubPut(CONFIG_PATH, {
+        let jsonStr = JSON.stringify(configData, null, 2);
+        let putRes = await githubPut(CONFIG_PATH, {
             message: 'Update site config from Admin Panel',
             content: utf8ToBase64(jsonStr),
             sha: configSha,
           });
+
+        // the file changed on GitHub since this page read it (a release, another admin tab): read it again, keep
+        // what was changed here, take the other side's value for every part not touched here, and save once more
+        if (!putRes.ok && (putRes.status === 409 || putRes.status === 422)) {
+          const latest = await fetchGitHubFile(CONFIG_PATH);
+          const remote = JSON.parse(base64ToUtf8(latest.content));
+          const base = configBase || {};
+          const merged = {};
+          const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+          const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+          // field by field inside each part too: the form rebuilds whole parts (e.g. the update notice), and a
+          // field nobody touched here must not put an old value back (a release's new version number)
+          const pick = (m, b, r) => {
+            if (isObj(m) && isObj(b) && isObj(r)) {
+              const o = {};
+              for (const f of new Set([...Object.keys(r), ...Object.keys(m)])) {
+                const v = same(m[f], b[f]) ? r[f] : m[f];
+                if (v !== undefined) o[f] = v;
+              }
+              return o;
+            }
+            return same(m, b) ? r : m;
+          };
+          for (const k of new Set([...Object.keys(remote), ...Object.keys(configData)])) {
+            const v = pick(configData[k], base[k], remote[k]);
+            if (v !== undefined) merged[k] = v;
+          }
+          configData = merged;
+          configSha = latest.sha;
+          jsonStr = JSON.stringify(configData, null, 2);
+          putRes = await githubPut(CONFIG_PATH, { message: 'Update site config from Admin Panel', content: utf8ToBase64(jsonStr), sha: configSha });
+          if (putRes.ok) setTimeout(() => { try { populateForm(); } catch {} }, 0);
+        }
 
         if (!putRes.ok) {
           const errJson = await putRes.json().catch(() => ({}));
@@ -6207,6 +6242,7 @@
 
         const updated = await putRes.json();
         configSha = updated.content?.sha || configSha;
+        configBase = JSON.parse(jsonStr);
 
         // Instant zero-cache push to Cloudflare Worker KV so Maintenance Mode (ON & OFF) takes effect in <1s globally!
         // GitHub already has the new config at this point; a failed push only delays it (the site falls back to monetization.json).
