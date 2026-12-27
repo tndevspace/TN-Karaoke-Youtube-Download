@@ -517,7 +517,7 @@
             var badge = n > 0 ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 text-[11px] font-extrabold text-emerald-200">🎧 ' + (en() ? n + ' listening' : 'ฟังอยู่ ' + n + ' คน') + '</span>' : '';
             var now = h.now && h.now.title ? '<div class="mt-1 text-[11px] text-emerald-200/90 truncate">▶ ' + esc(h.now.title) + '</div>' : '';
             return '<a href="hall.html?id=' + encodeURIComponent(h.id) + '" class="group block rounded-2xl overflow-hidden bg-slate-950/60 border border-white/10 hover:border-emerald-400/60 transition">' +
-              '<div class="relative aspect-video overflow-hidden">' + img + badge + '</div>' +
+              '<div class="relative aspect-square overflow-hidden">' + img + badge + '</div>' +
               '<div class="p-3"><div class="font-extrabold text-white text-sm truncate">' + esc(name) + '</div>' + now +
               '<div class="mt-2 text-[11px] font-bold text-emerald-300">' + (en() ? 'Join and listen ›' : 'เข้าฟังเลย ›') + '</div></div></a>';
           }).join('');
