@@ -2329,7 +2329,7 @@
               <input id="lhArtP${i}" placeholder="อธิบายรูปที่อยากได้ พิมพ์ภาษาไทยได้เลย หรือเว้นว่างให้ระบบคิดเอง" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <div class="flex flex-wrap gap-1.5">
                 <button id="lhArtB${i}" onclick="lhArt(${i})" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🎨 ให้ AI วาดรูปห้อง</button>
-                <button id="lhArtL${i}" onclick="lhArtLocal(${i})" title="วาดด้วยการ์ดจอ RTX 4060 ในเครื่องนี้ ฟรี ไม่มีโควตา (เปิดหน้า Admin บนเครื่องนี้)" class="px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-bold cursor-pointer">🖥 วาดด้วยการ์ดจอเครื่องนี้</button>
+                <button id="lhArtL${i}" onclick="lhArtLocal(${i})" title="วาดด้วยการ์ดจอ RTX 4060 ที่คอมในบ้าน ฟรี ไม่มีโควตา ใช้จากเครื่องไหนก็ได้ (คอมเครื่องนั้นต้องเปิดอยู่)" class="px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-xs font-bold cursor-pointer">🖥 วาดด้วยการ์ดจอ (ฟรี)</button>
                 <label class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📷 อัปโหลดรูปเอง<input type="file" accept="image/*" class="hidden" onchange="lhUpload(${i}, this)"></label>
                 <button onclick="lhGallery(${i})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">🖼 เลือกรูปเดิม</button>
                 <input value="${escP(h.image || '')}" placeholder="หรือวางลิงก์รูป https://..." oninput="lhCfg.halls[${i}].image=this.value.trim()" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
@@ -2403,31 +2403,22 @@
     }
     // draw on the RTX 4060 in this computer (free, no quota) through scripts/hall-art-local.py, then keep a small copy on the server
     async function lhLocalArt(id, prompt) {
-      // a small window of the helper itself (browsers block a public page from calling 127.0.0.1, not from opening it)
-      const LOCAL = 'http://127.0.0.1:47865';
+      // the helper on the RTX 4060 computer keeps a line open to the worker: this works from any device (phone too)
       const words = `${prompt}, square album cover art, vibrant colors, high quality illustration`;
-      const w = window.open(`${LOCAL}/ui#` + new URLSearchParams({ prompt: words, id, origin: location.origin }).toString(), 'tnHallArt', 'width=420,height=460');
-      if (!w) throw new Error('เบราว์เซอร์กันหน้าต่างเล็ก: กดปุ่ม 🖥 วาดด้วยการ์ดจอเครื่องนี้ อีกครั้ง หรืออนุญาต Pop-up ของเว็บนี้');
-      const image = await new Promise((ok, no) => {
-        let done = false;
-        const end = (f, v) => { if (done) return; done = true; window.removeEventListener('message', on); clearInterval(t); f(v); };
-        const on = (e) => {
-          if (e.origin !== LOCAL || !e.data || !e.data.tnHallArt || e.data.id !== id) return;
-          e.data.image ? end(ok, e.data.image) : end(no, new Error('การ์ดจอวาดไม่สำเร็จ: ' + (e.data.error || '')));
-        };
-        window.addEventListener('message', on);
-        // the window closed with no picture: the helper is not running (the page did not open) or was closed
-        const t = setInterval(() => { if (w.closed) setTimeout(() => end(no, new Error('ไม่ได้รูป: ถ้าหน้าต่างขึ้นว่า 127.0.0.1 refused to connect แปลว่าเครื่องที่เปิดหน้านี้ไม่มีตัวช่วยวาดรูป (ต้องเปิดหน้า Admin บนคอมที่มีการ์ดจอ RTX 4060 ไม่ใช่มือถือหรือเครื่องอื่น) หรือตัวช่วยยังไม่เปิด ให้ดับเบิลคลิก scripts\\hall-art-local.bat')), 800); }, 1000);
-      });
-      const img = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('เปิดรูปไม่ได้')); m.src = 'data:image/jpeg;base64,' + image; });
-      const c = document.createElement('canvas');
-      c.width = c.height = 560;
-      const side = Math.min(img.naturalWidth, img.naturalHeight);
-      c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 560, 560);
-      const jpeg = c.toDataURL('image/jpeg', 0.85).split(',')[1];
-      const s2 = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, jpeg }) })).json();
-      if (!s2.ok) throw new Error(s2.error || 'failed');
-      return s2.url;
+      const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art-local`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, prompt: words }) })).json();
+      if (!d.ok) throw new Error(d.error === 'no_helper' ? 'คอมที่มีการ์ดจอ RTX 4060 ไม่ได้ต่ออยู่ (ปิดเครื่อง หรือตัวช่วยไม่ได้เปิด: ดับเบิลคลิก scripts\\hall-art-local.bat บนเครื่องนั้น)' : d.error === 'timeout' ? 'การ์ดจอวาดนานเกินไป ลองใหม่อีกครั้ง' : 'การ์ดจอวาดไม่สำเร็จ: ' + (d.error || ''));
+      // keep a small copy for phones (the picture is 1024 px)
+      try {
+        const img = await new Promise((ok, no) => { const m = new Image(); m.crossOrigin = 'anonymous'; m.onload = () => ok(m); m.onerror = no; m.src = d.url; });
+        const c = document.createElement('canvas');
+        c.width = c.height = 560;
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 560, 560);
+        const jpeg = c.toDataURL('image/jpeg', 0.85).split(',')[1];
+        const s2 = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, jpeg }) })).json();
+        if (s2.ok) return s2.url;
+      } catch {}
+      return d.url;
     }
     // the 🖥 button: straight to the RTX 4060 in this computer (free, no quota)
     async function lhArtLocal(i) {
@@ -2440,7 +2431,7 @@
         h.image = await lhLocalArt(h.id, prompt);
         lhRender();
         showToast('🎨 ได้รูปใหม่แล้ว (การ์ดจอในเครื่อง) อย่าลืมกดบันทึก');
-      } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); if (btn) { btn.disabled = false; btn.textContent = '🖥 วาดด้วยการ์ดจอเครื่องนี้'; } }
+      } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); if (btn) { btn.disabled = false; btn.textContent = '🖥 วาดด้วยการ์ดจอ (ฟรี)'; } }
     }
     // a picture from this computer / phone: cut to a square, made small (~560 px JPEG), kept on the server
     async function lhUpload(i, input) {
