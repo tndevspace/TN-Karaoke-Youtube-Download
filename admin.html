@@ -2324,7 +2324,7 @@
             <button onclick="lhOpen=-1;lhRender()" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">ปิด ✕</button>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            ${h.image ? `<img src="${escP(h.image)}" class="w-20 h-20 rounded-xl object-cover border border-slate-700">` : '<div class="w-20 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-2xl">🎧</div>'}
+            ${h.image ? `<img src="${escP(h.image)}" onclick="lhZoom(this.src)" title="กดดูรูปจอใหญ่" class="w-20 h-20 rounded-xl object-cover border border-slate-700 cursor-zoom-in hover:border-emerald-400">` : '<div class="w-20 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-2xl">🎧</div>'}
             <div class="flex-1 min-w-[220px] space-y-1.5">
               <input id="lhArtP${i}" placeholder="อธิบายรูปที่อยากได้ พิมพ์ภาษาไทยได้เลย หรือเว้นว่างให้ระบบคิดเอง" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               <div class="flex flex-wrap gap-1.5">
@@ -2378,8 +2378,11 @@
         const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: h.id, prompt }) })).json();
         if (!d.ok && d.error === 'ai_quota') {
           // the day's free AI allowance is used up: draw on our own RTX 4060 (scripts/hall-art-local.bat on this computer)
-          btn.textContent = '⏳ วาดด้วยการ์ดจอในเครื่อง… (~1 นาที)';
-          const url = await lhLocalArt(h.id, prompt);
+          btn.textContent = '⏳ โควตา AI หมด ส่งให้การ์ดจอ…';
+          showToast('โควตา AI วันนี้หมด ส่งให้การ์ดจอวาดแทนแล้ว ใช้เวลาประมาณ 1 นาที');
+          const t0 = Date.now();
+          const tick = setInterval(() => { btn.textContent = `⏳ การ์ดจอกำลังวาด… ${Math.round((Date.now() - t0) / 1000)} วิ`; }, 1000);
+          const url = await lhLocalArt(h.id, prompt).finally(() => clearInterval(tick));
           h.image = url;
           lhRender();
           showToast('🎨 ได้รูปใหม่แล้ว (วาดด้วยการ์ดจอในเครื่อง) อย่าลืมกดบันทึก');
@@ -2426,11 +2429,15 @@
       const own = String(document.getElementById('lhArtP' + i).value || '').trim();
       const prompt = own || `${h.nameEn || h.name} music listening room, ${h.about || ''}, colorful concert stage lights, joyful atmosphere`;
       const btn = document.getElementById('lhArtL' + i);
-      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังวาด… (~1 นาที)'; }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ ส่งงานให้การ์ดจอ…'; }
+      showToast('🖥 ส่งงานให้การ์ดจอแล้ว ใช้เวลาประมาณ 1 นาที ดูเวลาที่ปุ่มได้เลย');
+      const t0 = Date.now();
+      const tick = setInterval(() => { const b = document.getElementById('lhArtL' + i); if (b) b.textContent = `⏳ การ์ดจอกำลังวาด… ${Math.round((Date.now() - t0) / 1000)} วิ`; }, 1000);
       try {
-        h.image = await lhLocalArt(h.id, prompt);
+        h.image = await lhLocalArt(h.id, prompt).finally(() => clearInterval(tick));
         lhRender();
-        showToast('🎨 ได้รูปใหม่แล้ว (การ์ดจอในเครื่อง) อย่าลืมกดบันทึก');
+        showToast(`🎨 ได้รูปใหม่แล้ว (${Math.round((Date.now() - t0) / 1000)} วิ) กดรูปเพื่อดูจอใหญ่ อย่าลืมกดบันทึก`);
+        lhZoom(h.image);
       } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); if (btn) { btn.disabled = false; btn.textContent = '🖥 วาดด้วยการ์ดจอ (ฟรี)'; } }
     }
     // a picture from this computer / phone: cut to a square, made small (~560 px JPEG), kept on the server
@@ -2474,9 +2481,21 @@
         const names = {}; lhCfg.halls.forEach((x) => { names[x.id] = x.name; });
         box.innerHTML = list.length ? `<div class="rounded-xl border border-slate-700 bg-slate-950/60 p-2">
             <div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-amber-300">🖼 รูปที่เคยสร้างไว้ (${list.length}) กดรูปเพื่อใช้</span><button onclick="document.getElementById('lhGal${i}').classList.add('hidden')" class="text-xs text-slate-400 cursor-pointer">ปิด ✕</button></div>
-            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-72 overflow-y-auto">${list.map((it) => `<button onclick="lhPick(${i}, '${escP(it.url)}')" title="${escP(names[it.id] || it.id)} · ${new Date(it.at).toLocaleString('th-TH')}" class="relative rounded-lg overflow-hidden border-2 ${it.url === h.image ? 'border-emerald-400' : 'border-transparent hover:border-amber-400'} cursor-pointer"><img src="${escP(it.url)}" loading="lazy" class="w-full aspect-square object-cover">${it.id !== h.id ? `<span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-slate-200 truncate px-1">${escP(names[it.id] || it.id)}</span>` : ''}</button>`).join('')}</div></div>`
+            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 max-h-72 overflow-y-auto">${list.map((it) => `<button onclick="lhPick(${i}, '${escP(it.url)}')" title="${escP(names[it.id] || it.id)} · ${new Date(it.at).toLocaleString('th-TH')}" class="relative rounded-lg overflow-hidden border-2 ${it.url === h.image ? 'border-emerald-400' : 'border-transparent hover:border-amber-400'} cursor-pointer"><img src="${escP(it.url)}" loading="lazy" class="w-full aspect-square object-cover"><span onclick="event.stopPropagation();lhZoom('${escP(it.url)}')" title="ดูรูปจอใหญ่" class="absolute top-0.5 right-0.5 w-6 h-6 rounded-full bg-black/60 hover:bg-black/80 text-[12px] flex items-center justify-center cursor-zoom-in">🔍</span>${it.id !== h.id ? `<span class="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-slate-200 truncate px-1">${escP(names[it.id] || it.id)}</span>` : ''}</button>`).join('')}</div></div>`
           : '<div class="text-xs text-slate-400 py-2">ยังไม่มีรูปที่เคยสร้างไว้</div>';
       } catch (e) { box.innerHTML = `<div class="text-xs text-rose-300 py-2">โหลดรูปเดิมไม่ได้: ${escP(e.message)}</div>`; }
+    }
+    // a picture full screen; tap anywhere or Esc to close
+    function lhZoom(url) {
+      if (!url) return;
+      const o = document.createElement('div');
+      o.className = 'fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4 cursor-zoom-out';
+      o.innerHTML = `<img src="${escP(url)}" class="max-w-full max-h-full rounded-2xl shadow-2xl object-contain"><button class="absolute top-3 right-3 w-10 h-10 rounded-full bg-slate-800/90 text-white text-xl cursor-pointer">✕</button><a href="${escP(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="absolute bottom-4 right-4 px-3 py-1.5 rounded-lg bg-slate-800/90 text-xs text-slate-200">เปิดรูปต้นฉบับ ↗</a>`;
+      const close = () => { o.remove(); document.removeEventListener('keydown', esc); };
+      const esc = (e) => { if (e.key === 'Escape') close(); };
+      o.addEventListener('click', close);
+      document.addEventListener('keydown', esc);
+      document.body.appendChild(o);
     }
     function lhPick(i, url) {
       lhCfg.halls[i].image = url;
