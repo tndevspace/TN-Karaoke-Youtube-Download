@@ -2403,11 +2403,16 @@
     // draw on the RTX 4060 in this computer (free, no quota) through scripts/hall-art-local.py, then keep a small copy on the server
     async function lhLocalArt(id, prompt) {
       const LOCAL = 'http://127.0.0.1:8765';
-      try { const hz = await (await fetch(LOCAL + '/health', { signal: AbortSignal.timeout(4000) })).json(); if (!hz.ok) throw new Error(hz.error || 'gpu'); }
-      catch (e) { throw new Error('วันนี้ใช้โควตา AI ฟรีหมดแล้ว (ได้ใหม่ทุกวัน 7 โมงเช้า) ถ้าจะวาดด้วยการ์ดจอในเครื่อง ให้ดับเบิลคลิก scripts\\hall-art-local.bat ก่อนแล้วกดวาดใหม่ หรือใช้ 📷 อัปโหลดรูปเอง / 🖼 เลือกรูปเดิม'); }
+      // Chrome asks once "allow access to devices on your local network?": wait for that answer (no short timeout)
+      const LNA = { targetAddressSpace: 'loopback' };
+      try { const hz = await (await fetch(LOCAL + '/health', { ...LNA, signal: AbortSignal.timeout(60000) })).json(); if (!hz.ok) throw new Error('gpu:' + (hz.error || '')); }
+      catch (e) {
+        if (String(e.message).startsWith('gpu:')) throw new Error('ตัวช่วยเปิดอยู่ แต่ติดต่อการ์ดจอไม่ได้ (' + e.message.slice(4) + ') ลองใหม่อีกครั้ง หรือใช้ 📷 อัปโหลดรูปเอง / 🖼 เลือกรูปเดิม');
+        throw new Error('โควตา AI วันนี้หมด และหน้านี้ติดต่อตัวช่วยวาดรูปในเครื่องไม่ได้: ถ้าเบราว์เซอร์ถาม "เข้าถึงอุปกรณ์ในเครือข่ายภายใน" ให้กด อนุญาต แล้วกดวาดใหม่ ถ้าไม่ถาม กดไอคอนข้างลิงก์ด้านบน > การตั้งค่าเว็บไซต์ > เครือข่ายภายใน (Local network access) > อนุญาต · ต้องเปิดหน้า Admin บนเครื่องที่มีการ์ดจอเท่านั้น');
+      }
       let en = prompt;
       try { const t = await (await adminFetch(`${ADMIN_API}/api/admin/listen/art`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, prompt, translate: 1 }) })).json(); if (t.ok && t.promptEn) en = t.promptEn; } catch {}
-      const d = await (await fetch(LOCAL + '/draw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `${en}, square album cover art, vibrant colors, high quality illustration` }) })).json();
+      const d = await (await fetch(LOCAL + '/draw', { ...LNA, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `${en}, square album cover art, vibrant colors, high quality illustration` }) })).json();
       if (!d.ok) throw new Error('การ์ดจอในเครื่องวาดไม่สำเร็จ: ' + (d.error || ''));
       const img = await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('เปิดรูปไม่ได้')); m.src = 'data:image/jpeg;base64,' + d.image; });
       const c = document.createElement('canvas');
