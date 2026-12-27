@@ -1548,7 +1548,7 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 class="text-base font-extrabold text-white">🎧 ห้องฟังเพลงรวม</h2>
-              <p class="text-xs text-slate-400 mt-1">ห้องที่เปิดทิ้งไว้ตลอด ฟังอย่างเดียว ไม่มีการร้อง ทุกคนได้ยินเพลงเดียวกัน คนในห้องขอเพลงได้ตามจำนวนที่ตั้ง ถ้าไม่มีใครขอ ห้องจะเล่นเพลย์ลิสต์ของห้องเอง ไม่ต้องมีแอดมินอยู่ในห้อง (ตอนนี้มีในแอป Android)</p>
+              <p class="text-xs text-slate-400 mt-1">ห้องที่เปิดทิ้งไว้ตลอด ฟังอย่างเดียว ไม่มีการร้อง ทุกคนได้ยินเพลงเดียวกัน คนในห้องขอเพลงได้ตามจำนวนที่ตั้ง ถ้าไม่มีใครขอ ห้องจะเล่นเพลย์ลิสต์ของห้องเอง ไม่ต้องมีแอดมินอยู่ในห้อง · กด 🟢/⚫ เพื่อแสดงหรือซ่อนห้องได้ทันที · กด ✏️ เพื่อแก้ชื่อ รูป และเพลง</p>
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="lhAdd()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold cursor-pointer">＋ เพิ่มห้อง</button>
@@ -1556,6 +1556,7 @@
             </div>
           </div>
           <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="lhEnabled" onchange="lhCfg.enabled=this.checked"> เปิดใช้ห้องฟังเพลงรวม (ปิด = ซ่อนทุกห้อง)</label>
+          <div id="lhSum" class="space-y-1.5"></div>
           <div id="lhList" class="space-y-4"><div class="text-xs text-slate-400">กำลังโหลด...</div></div>
         </div>
       </section>
@@ -2282,23 +2283,41 @@
         lhRender();
       } catch (e) { document.getElementById('lhList').innerHTML = `<div class="text-xs text-rose-300">โหลดไม่ได้: ${escP(e.message)}</div>`; }
     }
+    let lhOpen = -1; // the hall being edited (one at a time, the rest stay a short list)
     function lhRender() {
       document.getElementById('lhEnabled').checked = lhCfg.enabled !== false;
+      const sum = document.getElementById('lhSum');
       const box = document.getElementById('lhList');
-      if (!lhCfg.halls.length) { box.innerHTML = '<div class="text-xs text-slate-400">ยังไม่มีห้อง กด "＋ เพิ่มห้อง"</div>'; return; }
+      if (!lhCfg.halls.length) { sum.innerHTML = ''; box.innerHTML = '<div class="text-xs text-slate-400">ยังไม่มีห้อง กด "＋ เพิ่มห้อง"</div>'; return; }
+      sum.innerHTML = lhCfg.halls.map((h, i) => {
+        const lv = (lhCfg._live || {})[h.id];
+        const on = h.enabled !== false;
+        return `<div class="flex items-center gap-2 p-2 rounded-xl ${i === lhOpen ? 'bg-emerald-900/30 border border-emerald-600/60' : 'bg-slate-900 border border-slate-800'}">
+          ${h.image ? `<img src="${escP(h.image)}" class="w-10 h-10 rounded-lg object-cover ${on ? '' : 'grayscale opacity-50'}">` : '<div class="w-10 h-10 rounded-lg bg-slate-800 flex items-center justify-center">🎧</div>'}
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold truncate ${on ? 'text-white' : 'text-slate-500 line-through'}">${escP(h.name || h.id)}</div>
+            <div class="text-[11px] text-slate-400 truncate">🎵 ${(h.playlist || []).length} เพลง${lv && lv.listeners > 0 ? ` · <span class="text-emerald-300">👥 ฟังอยู่ ${lv.listeners} คน</span>` : ''}${lv?.now?.title ? ' · ' + escP(lv.now.title) : ''}</div>
+          </div>
+          <button onclick="lhToggle(${i})" title="${on ? 'กดเพื่อซ่อนห้องนี้' : 'กดเพื่อแสดงห้องนี้'}" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${on ? 'bg-emerald-600/80 hover:bg-emerald-500 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'}">${on ? '🟢 แสดงอยู่' : '⚫ ซ่อนอยู่'}</button>
+          <button onclick="lhMove(${i},-1)" title="เลื่อนขึ้น" class="shrink-0 px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▲</button>
+          <button onclick="lhMove(${i},1)" title="เลื่อนลง" class="shrink-0 px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▼</button>
+          <button onclick="lhOpen=${i === lhOpen ? -1 : i};lhRender()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">${i === lhOpen ? 'ปิด' : '✏️ แก้ไข'}</button>
+        </div>`;
+      }).join('');
       box.innerHTML = lhCfg.halls.map((h, i) => {
+        if (i !== lhOpen) return '';
         const lv = (lhCfg._live || {})[h.id];
         const inp = (k, ph, w = '') => `<input value="${escP(h[k] || '')}" placeholder="${ph}" oninput="lhCfg.halls[${i}].${k}=this.value" class="${w} px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">`;
-        const pl = (h.playlist || []).map((x, j) => `<div class="flex items-center gap-2 text-xs text-slate-300 py-0.5"><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlRm(${i},${j})" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
+        const pl = (h.playlist || []).map((x, j) => `<div class="flex items-center gap-2 text-xs text-slate-300 py-0.5"><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlMv(${i},${j},-1)" title="เลื่อนขึ้น" class="text-slate-400 hover:text-white px-1 cursor-pointer">▲</button><button onclick="lhPlMv(${i},${j},1)" title="เลื่อนลง" class="text-slate-400 hover:text-white px-1 cursor-pointer">▼</button><button onclick="lhPlRm(${i},${j})" title="ลบเพลง" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
         return `<div class="p-4 rounded-2xl bg-slate-900 border ${h.enabled === false ? 'border-slate-800 opacity-70' : 'border-emerald-700/50'} space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-slate-200"><input type="checkbox" ${h.enabled !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].enabled=this.checked"> เปิด</label>
             <span class="text-xs text-slate-500">id: <b class="text-slate-300">${escP(h.id)}</b></span>
             ${lv ? `<span class="text-xs text-emerald-300">👥 ${lv.listeners} คนฟังอยู่${lv.now?.title ? ' · 🎵 ' + escP(lv.now.title) : ''}</span>` : ''}
             <span class="flex-1"></span>
-            <button onclick="lhMove(${i},-1)" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▲</button>
-            <button onclick="lhMove(${i},1)" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▼</button>
-            <button onclick="lhDel(${i})" class="px-2 py-1 rounded bg-rose-900/60 text-rose-200 text-xs cursor-pointer">ลบห้อง</button>
+            <button onclick="lhDel(${i})" class="px-2 py-1 rounded bg-rose-900/60 text-rose-200 text-xs cursor-pointer">🗑 ลบห้อง</button>
+            <button onclick="lhSave()" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึก</button>
+            <button onclick="lhOpen=-1;lhRender()" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">ปิด ✕</button>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             ${h.image ? `<img src="${escP(h.image)}" class="w-20 h-20 rounded-xl object-cover border border-slate-700">` : '<div class="w-20 h-20 rounded-xl bg-slate-800 flex items-center justify-center text-2xl">🎧</div>'}
@@ -2359,18 +2378,23 @@
       } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); btn.disabled = false; btn.textContent = '🎨 ให้ AI วาดรูปห้อง'; }
     }
     function lhAdd() {
-      let id = prompt('รหัสห้อง (ภาษาอังกฤษตัวเล็ก ตัวเลข หรือ - เช่น luktung, pop-90)');
-      if (id == null) return;
-      id = String(id).trim().toLowerCase();
-      if (!/^[a-z0-9-]{2,24}$/.test(id)) return showToast('รหัสห้องใช้ a-z 0-9 - ยาว 2-24 ตัว', true);
-      if (lhCfg.halls.some((h) => h.id === id)) return showToast('มีห้องนี้แล้ว', true);
       if (lhCfg.halls.length >= 12) return showToast('สร้างได้สูงสุด 12 ห้อง', true);
-      lhCfg.halls.push({ id, enabled: true, name: id, nameEn: '', about: '', aboutEn: '', theme: 'concert', songCap: 3, maxPeople: 300, guestsListen: true, shuffle: true, playlist: [] });
+      let name = prompt('ชื่อห้องใหม่ เช่น เพลงรักหวานๆ');
+      if (name == null || !String(name).trim()) return;
+      name = String(name).trim().slice(0, 40);
+      const id = 'h-' + Date.now().toString(36);
+      // a new hall starts hidden: fill its songs first, then press 🟢 to show it
+      lhCfg.halls.push({ id, enabled: false, name, nameEn: '', about: '', aboutEn: '', theme: 'concert', songCap: 3, maxPeople: 300, guestsListen: true, shuffle: true, playlist: [] });
+      lhOpen = lhCfg.halls.length - 1;
       lhRender();
+      showToast('เพิ่มห้องแล้ว (ยังซ่อนอยู่) ใส่เพลงแล้วกดบันทึก จากนั้นกด ⚫ ให้เป็น 🟢 เพื่อแสดง');
     }
-    function lhDel(i) { if (confirm(`ลบห้อง "${lhCfg.halls[i].name}"?`)) { lhCfg.halls.splice(i, 1); lhRender(); } }
-    function lhMove(i, d) { const j = i + d; if (j < 0 || j >= lhCfg.halls.length) return; const a = lhCfg.halls; [a[i], a[j]] = [a[j], a[i]]; lhRender(); }
+    function lhDel(i) { if (confirm(`ลบห้อง "${lhCfg.halls[i].name}" ถาวร? (ถ้าแค่อยากพักห้อง ใช้ปุ่ม ซ่อน แทน)`)) { lhCfg.halls.splice(i, 1); lhOpen = -1; lhSave('ลบห้องแล้ว'); } }
+    function lhMove(i, d) { const j = i + d; if (j < 0 || j >= lhCfg.halls.length) return; const a = lhCfg.halls; [a[i], a[j]] = [a[j], a[i]]; if (lhOpen === i) lhOpen = j; else if (lhOpen === j) lhOpen = i; lhSave('เรียงห้องใหม่แล้ว ✅'); }
     function lhPlRm(i, j) { lhCfg.halls[i].playlist.splice(j, 1); lhRender(); }
+    function lhPlMv(i, j, d) { const a = lhCfg.halls[i].playlist; const k = j + d; if (k < 0 || k >= a.length) return; [a[j], a[k]] = [a[k], a[j]]; lhRender(); }
+    // show / hide a hall: saved at once
+    function lhToggle(i) { const h = lhCfg.halls[i]; h.enabled = h.enabled === false; lhSave(h.enabled ? `แสดงห้อง "${h.name}" แล้ว ✅` : `ซ่อนห้อง "${h.name}" แล้ว`); }
     function lhPush(i, songs) {
       const h = lhCfg.halls[i];
       h.playlist = h.playlist || [];
@@ -2413,14 +2437,14 @@
       lhRender();
       showToast(`ใส่แล้ว ${n} เพลง อย่าลืมกดบันทึก`);
     }
-    async function lhSave() {
+    async function lhSave(okMsg) {
       try {
         const body = { enabled: lhCfg.enabled !== false, halls: lhCfg.halls };
         const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
         if (!d.ok) throw new Error(d.error || 'save failed');
         lhCfg = { ...d.config, _live: lhCfg._live };
         lhRender();
-        showToast('บันทึกห้องฟังเพลงแล้ว ✅');
+        showToast(typeof okMsg === 'string' ? okMsg : 'บันทึกห้องฟังเพลงแล้ว ✅');
       } catch (e) { showToast('บันทึกไม่ได้: ' + e.message, true); }
     }
 
