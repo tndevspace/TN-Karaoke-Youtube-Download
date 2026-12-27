@@ -286,6 +286,9 @@
         <button data-tab="listen" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🎧 ห้องฟังเพลงรวม
         </button>
+        <button data-tab="fbpost" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          📘 Facebook Auto Post
+        </button>
         <button data-tab="phonefeat" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           📱 ใช้งานผ่านมือถือ
         </button>
@@ -1492,6 +1495,53 @@
         </div>
       </section>
 
+      <!-- TAB: Facebook Page auto post (worker /api/admin/fbpost) -->
+      <section id="panel-fbpost" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-white">📘 Facebook Auto Post</h2>
+              <p class="text-xs text-slate-400 mt-1">ระบบโพสต์ลงเพจเองตามเวลาที่เลือก (เวลาไทย) สลับรูปแบบโพสต์ไม่ให้ซ้ำ แคปชันเขียนโดย AI รูปวาดโดย AI (ไม่ใช้ภาพปก MV ของคนอื่น)</p>
+            </div>
+            <button type="button" onclick="fbSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึก</button>
+          </div>
+          <div id="fbStatus" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">กำลังโหลด...</div>
+          <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="fbEnabled"> เปิดโพสต์อัตโนมัติ</label>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs text-slate-300">
+            <label class="space-y-1 block">Page ID (ตัวเลข) <input id="fbPageId" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="เช่น 1234567890"></label>
+            <label class="space-y-1 block">ลิงก์ท้ายโพสต์ <input id="fbLink" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></label>
+            <label class="space-y-1 block sm:col-span-2">แฮชแท็ก <input id="fbTags" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></label>
+          </div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-slate-200">เวลาโพสต์ (เวลาไทย) <span class="font-normal text-slate-500">เลือกได้สูงสุด 8 เวลา/วัน แนะนำ 2-3 เวลา</span></div>
+            <div id="fbHours" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-slate-200">รูปแบบโพสต์ที่ให้สุ่ม</div>
+            <div id="fbFormats" class="flex flex-wrap gap-x-4 gap-y-1"></div>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs text-slate-300">
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiText"> ให้ AI เขียนแคปชัน (ปิด = ใช้ข้อความสำเร็จรูป)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ให้ AI วาดรูปประกอบ (ปิด = โพสต์ลิงก์)</label>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-extrabold text-white">👀 ลองดูตัวอย่าง</span>
+              <select id="fbPrevFmt" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="">สุ่มรูปแบบ</option></select>
+              <label class="text-xs text-slate-300 flex items-center gap-1"><input type="checkbox" id="fbPrevImg"> วาดรูปด้วย</label>
+              <button onclick="fbPreview()" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">สร้างตัวอย่าง</button>
+              <button onclick="fbPostNow()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📤 โพสต์ข้อความนี้เลย</button>
+            </div>
+            <textarea id="fbPrevText" rows="8" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="กด สร้างตัวอย่าง (แก้ข้อความได้ก่อนกดโพสต์)"></textarea>
+            <img id="fbPrevImgEl" class="hidden max-w-xs rounded-xl border border-slate-700">
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="text-sm font-extrabold text-white mb-2">🗂 โพสต์ล่าสุด</div>
+            <div id="fbLog" class="space-y-2 text-xs text-slate-300">-</div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: public listening halls (worker /api/admin/listen) -->
       <section id="panel-listen" class="admin-panel hidden space-y-4">
         <div class="card p-5 sm:p-6 space-y-4">
@@ -1713,6 +1763,8 @@
               </div>
               <textarea id="promoCaption" rows="9" class="input !text-xs leading-relaxed"></textarea>
               <button id="promoCaptionCopy" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-white cursor-pointer">📋 คัดลอกข้อความโพสต์</button>
+              <button id="promoFbPost" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-sm font-extrabold text-white cursor-pointer">📘 โพสต์รูปนี้ + ข้อความนี้ลง Facebook เลย</button>
+              <p class="text-[10px] text-slate-500">ตั้งเวลาโพสต์อัตโนมัติได้ที่แท็บ 📘 Facebook Auto Post · กด 📘 ที่รูปในรายการด้านบน ให้ระบบหยิบรูปนั้นไปโพสต์เองตามเวลา</p>
             </div>
           </div>
 
@@ -1906,6 +1958,7 @@
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
         if (target === 'listen') lhLoad();
+        if (target === 'fbpost') fbLoad();
         if (target === 'playlists') loadAdminPlaylists();
         if (target === 'phonefeat') loadPhoneFeat();
       });
@@ -2142,6 +2195,75 @@
       });
     }
 
+
+
+    // ---- Facebook Page auto post ----
+    let fbCfg = null, fbFormats = [];
+    async function fbLoad() {
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost`)).json();
+        if (!d.ok) throw new Error(d.error || 'load failed');
+        fbCfg = d.config; fbFormats = d.formats || [];
+        document.getElementById('fbEnabled').checked = fbCfg.enabled;
+        document.getElementById('fbPageId').value = fbCfg.pageId || '';
+        document.getElementById('fbLink').value = fbCfg.link || '';
+        document.getElementById('fbTags').value = fbCfg.hashtags || '';
+        document.getElementById('fbAiText').checked = fbCfg.aiText;
+        document.getElementById('fbAiImage').checked = fbCfg.aiImage;
+        document.getElementById('fbHours').innerHTML = Array.from({ length: 24 }, (_, h) => `<label class="px-2 py-1 rounded-lg border border-slate-700 cursor-pointer ${fbCfg.hours.includes(h) ? 'bg-emerald-700/40' : 'bg-slate-950'}"><input type="checkbox" class="hidden fbHour" value="${h}" ${fbCfg.hours.includes(h) ? 'checked' : ''} onchange="this.parentNode.classList.toggle('bg-emerald-700/40',this.checked);this.parentNode.classList.toggle('bg-slate-950',!this.checked)">${String(h).padStart(2, '0')}:00</label>`).join('');
+        document.getElementById('fbFormats').innerHTML = fbFormats.map((f) => `<label class="flex items-center gap-1"><input type="checkbox" class="fbFmt" value="${f.id}" ${fbCfg.formats[f.id] !== false ? 'checked' : ''}> ${escP(f.name)}</label>`).join('');
+        const sel = document.getElementById('fbPrevFmt');
+        sel.innerHTML = '<option value="">สุ่มรูปแบบ</option>' + fbFormats.map((f) => `<option value="${f.id}">${escP(f.name)}</option>`).join('');
+        const st = document.getElementById('fbStatus');
+        if (!d.tokenSet) st.innerHTML = '⚠️ ยังไม่ได้ตั้ง <b>FB_PAGE_TOKEN</b> บนเซิร์ฟเวอร์ ระบบจะยังไม่โพสต์ (ลองดูตัวอย่างได้)';
+        else {
+          st.textContent = 'กำลังตรวจ token...';
+          const c = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/check`)).json();
+          st.innerHTML = c.ok ? `✅ เชื่อมกับเพจ <b>${escP(c.name)}</b> แล้ว${fbCfg.enabled ? ' · เปิดโพสต์อัตโนมัติอยู่' : ' · ยังปิดโพสต์อัตโนมัติ'}` : `❌ ${escP(c.error)}`;
+        }
+        document.getElementById('fbLog').innerHTML = (d.log || []).map((x) => `<div class="p-2 rounded-lg bg-slate-950 border ${x.format === 'error' ? 'border-rose-800' : 'border-slate-800'}"><div class="text-slate-500">${new Date(x.at).toLocaleString('th-TH')} · ${escP((fbFormats.find((f) => f.id === x.format) || {}).name || x.format)}${x.image ? ' · 🖼️' : ''}${x.id ? ` · <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.id)}">ดูโพสต์</a>` : ''}</div><div class="whitespace-pre-line mt-1">${escP(x.text)}</div></div>`).join('') || 'ยังไม่มีโพสต์';
+      } catch (e) { document.getElementById('fbStatus').textContent = 'โหลดไม่ได้: ' + e.message; }
+    }
+    async function fbSave() {
+      const body = {
+        enabled: document.getElementById('fbEnabled').checked,
+        pageId: document.getElementById('fbPageId').value.trim(),
+        link: document.getElementById('fbLink').value.trim(),
+        hashtags: document.getElementById('fbTags').value.trim(),
+        aiText: document.getElementById('fbAiText').checked,
+        aiImage: document.getElementById('fbAiImage').checked,
+        hours: [...document.querySelectorAll('.fbHour:checked')].map((x) => +x.value),
+        formats: Object.fromEntries([...document.querySelectorAll('.fbFmt')].map((x) => [x.value, x.checked])),
+      };
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+        if (!d.ok) throw new Error(d.error || 'save failed');
+        showToast('บันทึก Facebook Auto Post แล้ว ✅');
+        fbLoad();
+      } catch (e) { showToast('บันทึกไม่ได้: ' + e.message, true); }
+    }
+    async function fbPreview() {
+      const ta = document.getElementById('fbPrevText'), img = document.getElementById('fbPrevImgEl');
+      ta.value = 'กำลังให้ AI เขียน...'; img.classList.add('hidden');
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: document.getElementById('fbPrevFmt').value, image: document.getElementById('fbPrevImg').checked }) })).json();
+        if (!d.ok) throw new Error(d.error || 'failed');
+        ta.value = d.message; ta.dataset.format = d.format;
+        if (d.image) { img.src = d.image; img.classList.remove('hidden'); }
+      } catch (e) { ta.value = ''; showToast('สร้างตัวอย่างไม่ได้: ' + e.message, true); }
+    }
+    async function fbPostNow() {
+      const ta = document.getElementById('fbPrevText');
+      if (!confirm(ta.value.trim() ? 'โพสต์ข้อความนี้ลงเพจตอนนี้เลย?' : 'ให้ระบบสร้างโพสต์ใหม่แล้วโพสต์ลงเพจตอนนี้เลย?')) return;
+      // the text box holds the whole post (link + hashtags): send only the part above them
+      const text = ta.value.split('\n\n👉')[0].trim();
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/now`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: ta.dataset.format || document.getElementById('fbPrevFmt').value, text }) })).json();
+        if (!d.ok) throw new Error(d.error || 'failed');
+        showToast('โพสต์ลงเพจแล้ว ✅');
+        fbLoad();
+      } catch (e) { showToast('โพสต์ไม่ได้: ' + e.message, true); }
+    }
 
     // ---- Public listening halls (worker KV listen:config) ----
     const LH_THEMES = [['concert','คอนเสิร์ต'],['acoustic','อะคูสติก'],['neon','นีออน'],['disco','ดิสโก้'],['vip','VIP'],['pool','ริมสระ'],['sakura','ซากุระ'],['sky','ท้องฟ้า'],['beach','ชายหาด'],['aurora','ออโรรา']];
@@ -6790,6 +6912,25 @@
         showHandles = false; render();
         return new Promise((r) => cv.toBlob((b) => { showHandles = true; render(); r(b); }, 'image/png'));
       }
+      $('promoFbPost').addEventListener('click', async () => {
+        const text = $('promoCaption').value.trim();
+        if (!confirm('โพสต์รูปนี้พร้อมข้อความลงเพจ Facebook ตอนนี้เลย?')) return;
+        const btn = $('promoFbPost');
+        btn.disabled = true;
+        try {
+          showHandles = false; render();
+          const image = cv.toDataURL('image/jpeg', 0.9);
+          showHandles = true; render();
+          const res = await adminFetch(`${ADMIN_API}/api/admin/fbpost/photo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image, text }) });
+          const j = await res.json().catch(() => ({}));
+          if (!res.ok || !j.ok) throw new Error(j.error || `HTTP ${res.status}`);
+          showToast('✅ โพสต์ลงเพจแล้ว');
+        } catch (err) {
+          showToast('❌ โพสต์ไม่ได้: ' + err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
       $('promoDownload').addEventListener('click', async () => {
         const blob = await canvasBlob();
         if (!blob) return showToast('❌ สร้างไฟล์ไม่สำเร็จ', true);
@@ -6880,7 +7021,8 @@
             <div class="p-2 space-y-1.5">
               <div class="text-xs font-bold text-white truncate" title="${escH(d.name)}">${escH(d.name)}</div>
               <div class="text-[10px] text-slate-500">${d.w}×${d.h} · ${escH(when)}</div>
-              <div class="grid grid-cols-4 gap-1">
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" data-promo-fb="${escH(d.id)}" class="py-1 rounded-md ${d.fb ? 'bg-sky-600 text-white' : 'bg-slate-800 hover:bg-slate-700'} text-[11px] cursor-pointer" title="${d.fb ? 'ระบบสุ่มใช้รูปนี้ในโพสต์ Facebook อัตโนมัติอยู่ (กดเพื่อเอาออก)' : 'ให้ระบบสุ่มใช้รูปนี้ในโพสต์ Facebook อัตโนมัติ'}">📘</button>
                 <button type="button" data-promo-edit="${escH(d.id)}" class="py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer" title="แก้ไข">✏️</button>
                 <a href="./promo/${encodeURIComponent(d.id)}.jpg?v=${d.updatedAt}" download="${escH(d.name)}.jpg" class="py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-center" title="ดาวน์โหลด">⬇️</a>
                 <button type="button" data-promo-link="${escH(d.id)}" class="py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer" title="คัดลอกลิงก์รูป">🔗</button>
@@ -6939,7 +7081,7 @@
           const clean = await loadImg('data:image/jpeg;base64,' + finalJpg);
           t.getContext('2d').drawImage(clean, 0, 0, t.width, t.height);
           thumbs[id] = t.toDataURL('image/jpeg', 0.8);
-          const entry = { id, name, w: cv.width, h: cv.height, size: state.size, bg: !!state.bg, tvPic: !!state.tvPic, updatedAt: Date.now() };
+          const entry = { id, name, w: cv.width, h: cv.height, size: state.size, bg: !!state.bg, tvPic: !!state.tvPic, updatedAt: Date.now(), ...(old?.fb ? { fb: true } : {}) };
           designs = [entry, ...designs.filter((x) => x.id !== id)];
           await saveIndex();
           currentId = id; bgDirty = false; tvDirty = false;
@@ -7019,6 +7161,18 @@
         if (vw) {
           const d = designs.find((x) => x.id === vw.dataset.promoView);
           if (d) openLightbox(`./promo/${encodeURIComponent(d.id)}.jpg?v=${d.updatedAt}`, `${d.name} · ${d.w}×${d.h}`, `${d.name}.jpg`);
+          return;
+        }
+        const fbb = e.target.closest('[data-promo-fb]');
+        if (fbb) {
+          const d = designs.find((x) => x.id === fbb.dataset.promoFb);
+          if (!d) return;
+          d.fb = !d.fb;
+          renderList();
+          saveIndex().then(
+            () => showToast(d.fb ? '📘 ระบบจะสุ่มใช้รูปนี้ในโพสต์อัตโนมัติ (AI เขียนข้อความใหม่ทุกครั้ง)' : 'เอารูปนี้ออกจากโพสต์อัตโนมัติแล้ว'),
+            (err) => { d.fb = !d.fb; renderList(); showToast('❌ บันทึกไม่สำเร็จ: ' + err.message, true); }
+          );
           return;
         }
         const ed = e.target.closest('[data-promo-edit]'); if (ed) return openDesign(ed.dataset.promoEdit);
