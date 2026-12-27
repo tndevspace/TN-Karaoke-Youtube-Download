@@ -72,7 +72,9 @@
   <script>
     (function () {
       var THEMES = { vip: [1, '#f5c451'], neon: [2, '#ff3df2'], concert: [3, '#a78bfa'], pool: [4, '#2dd4bf'], disco: [5, '#f43f5e'], sakura: [6, '#f9a8d4'], sky: [7, '#fcd34d'], beach: [8, '#fdba74'], aurora: [9, '#5eead4'], acoustic: [10, '#fb923c'] };
-      var id = (new URLSearchParams(location.search).get('id') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+      var qs = new URLSearchParams(location.search);
+      // long link: hall.html?id=X · short link: /h?X
+      var id = (qs.get('id') || (location.search.slice(1).split('&')[0].indexOf('=') < 0 ? location.search.slice(1).split("&")[0] : '') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
       var $ = function (x) { return document.getElementById(x); };
       if (!id) { $('open').style.display = 'none'; return; }
       // the app opens it through its party link: code TNHALL + the hall id letters
