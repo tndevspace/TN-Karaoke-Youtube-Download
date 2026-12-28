@@ -185,6 +185,7 @@
     "enabled": true,
     "showOnWeb": true,
     "showTicker": true,
+    "auto": true,
     "items": [
       {
         "videoId": "VNYPYQJVvtk",
