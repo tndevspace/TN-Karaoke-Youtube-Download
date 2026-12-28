@@ -97,7 +97,15 @@
           $('card').style.setProperty('--glow', t[1]);
           $('name').textContent = h.name;
           $('about').textContent = h.about || 'ฟังเพลงด้วยกัน ทุกคนได้ยินเพลงเดียวกัน';
-          if (h.image && /^https:\/\/telemetry\.melodae\.com\//.test(h.image)) {
+          // same picture as the app: 4 song covers when the admin chose "songs"
+          var ids = (h.covers || []).filter(function (x) { return /^[A-Za-z0-9_-]{11}$/.test(String(x)); });
+          ids = ids.length >= 4 ? ids.slice(0, 4) : ids.length >= 2 ? ids.slice(0, 2) : ids;
+          if (h.cover === 'songs' && ids.length) {
+            var g = document.createElement('div');
+            g.style.cssText = 'position:absolute;inset:0;display:grid;gap:1px;background:#000;grid-template-columns:' + (ids.length >= 2 ? '1fr 1fr' : '1fr') + ';grid-template-rows:' + (ids.length >= 4 ? '1fr 1fr' : '1fr');
+            ids.forEach(function (v) { var c = document.createElement('img'); c.src = 'https://i.ytimg.com/vi/' + v + '/mqdefault.jpg'; c.alt = ''; g.appendChild(c); });
+            $('pic').innerHTML = ''; $('pic').appendChild(g);
+          } else if (h.image && /^https:\/\/telemetry\.melodae\.com\//.test(h.image)) {
             var im = document.createElement('img');
             im.src = h.image; im.alt = '';
             $('pic').innerHTML = ''; $('pic').appendChild(im);

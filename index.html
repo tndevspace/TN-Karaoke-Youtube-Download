@@ -512,7 +512,10 @@
           document.getElementById('halls').classList.remove('hidden');
           el.innerHTML = last.map(function (h) {
             var name = (en() && h.nameEn) || h.name;
-            var img = /^https:\/\/telemetry\.melodae\.com\//.test(h.image || '') ? '<img src="' + esc(h.image) + '" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60"><img src="' + esc(h.image) + '" alt="" loading="lazy" class="relative w-full h-full object-contain group-hover:scale-105 transition">' : '<div class="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-emerald-500 to-sky-600">🎧</div>';
+            // same picture as the app: 4 song covers when the admin chose "songs", else the hall's own picture
+            var ids = (h.covers || []).filter(function (x) { return /^[A-Za-z0-9_-]{11}$/.test(String(x)); });
+            ids = ids.length >= 4 ? ids.slice(0, 4) : ids.length >= 2 ? ids.slice(0, 2) : ids;
+            var img = h.cover === 'songs' && ids.length ? '<div class="absolute inset-0 grid gap-px bg-black ' + (ids.length >= 4 ? 'grid-cols-2 grid-rows-2' : ids.length === 2 ? 'grid-cols-2' : '') + '">' + ids.map(function (v) { return '<img src="https://i.ytimg.com/vi/' + v + '/mqdefault.jpg" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition">'; }).join('') + '</div>' : /^https:\/\/telemetry\.melodae\.com\//.test(h.image || '') ? '<img src="' + esc(h.image) + '" alt="" aria-hidden="true" loading="lazy" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60"><img src="' + esc(h.image) + '" alt="" loading="lazy" class="relative w-full h-full object-contain group-hover:scale-105 transition">' : '<div class="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-emerald-500 to-sky-600">🎧</div>';
             var n = Number(h.listeners || 0);
             var badge = n > 0 ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 text-[11px] font-extrabold text-emerald-200">🎧 ' + (en() ? n + ' listening' : 'ฟังอยู่ ' + n + ' คน') + '</span>' : '';
             var now = h.now && h.now.title ? '<div class="mt-1 text-[11px] text-emerald-200/90 truncate">▶ ' + esc(h.now.title) + '</div>' : '';
