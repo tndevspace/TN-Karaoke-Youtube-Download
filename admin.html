@@ -2370,8 +2370,10 @@
             <div class="flex flex-wrap gap-1.5">
               <textarea id="lhL${i}" rows="2" placeholder="หรือวางลิงก์ YouTube ทีละบรรทัด (ลิงก์เพลง หรือลิงก์เพลย์ลิสต์ YouTube / YouTube Music ก็ได้)" class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></textarea>
               <button onclick="lhLinks(${i})" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">＋ ใส่ลิงก์</button>
-              <button onclick="if(confirm('ล้างเพลย์ลิสต์ห้องนี้?')){lhCfg.halls[${i}].playlist=[];lhRender()}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">ล้าง</button>
+              <button onclick="if(confirm('ล้างเพลย์ลิสต์ห้องนี้?')){lhForget(${i},lhCfg.halls[${i}].playlist||[]);lhCfg.halls[${i}].playlist=[];lhRender()}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">ล้าง</button>
             </div>
+            <label class="flex items-center gap-1 text-xs text-slate-300"><input id="lhFollow${i}" type="checkbox" checked> 🔁 ลิงก์ที่เป็นเพลย์ลิสต์: ติดตามไว้ ให้ระบบดึงเพลงใหม่มาเติมเองทุกวัน</label>
+            ${lhSrcBox(i)}
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="flex items-center gap-1 text-slate-300"><input type="checkbox" ${lhMvAuto() ? 'checked' : ''} onchange="lhMvAuto(this.checked)"> 🎬 เพลงจาก YouTube Music ที่เป็นเสียงอย่างเดียว เปลี่ยนเป็น MV ให้อัตโนมัติ (ถ้ามี)</label>
               <button onclick="lhMvHall(${i})" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer">🎬 หา MV ให้เพลงในห้องนี้</button>
@@ -2753,6 +2755,7 @@
     function plDelSel(i) {
       const set = plSet(i);
       if (!set.size || !confirm(`ลบ ${set.size} เพลงที่เลือกออกจากเพลย์ลิสต์?`)) return;
+      lhForget(i, lhCfg.halls[i].playlist.filter((x) => set.has(x.videoId)));
       lhCfg.halls[i].playlist = lhCfg.halls[i].playlist.filter((x) => !set.has(x.videoId));
       set.clear();
       plKeepScroll(i, lhRender);
@@ -2833,6 +2836,82 @@
       plKeepScroll(i, lhRender);
       showToast(set.size ? `เจอเพลงซ้ำ ${set.size} เพลง เลือกไว้ให้แล้ว (เก็บอันแรกไว้) กด ✕ ลบที่เลือก ได้เลย` : 'ไม่มีเพลงซ้ำในห้องนี้ ✅');
     }
+    // ---- followed playlists (YouTube / YouTube Music): the worker adds their new songs about once a day ----
+    const lhListKey = (u) => (String(u || '').match(/[?&]list=([A-Za-z0-9_-]{2,64})/) || [])[1] || '';
+    function lhSrcPut(i, url, title) {
+      const h = lhCfg.halls[i], key = lhListKey(url);
+      if (!key) return false;
+      h.sources = h.sources || [];
+      if (h.sources.some((x) => x.key === key)) return true;
+      if (h.sources.length >= 5) { showToast('ติดตามได้ห้องละ 5 เพลย์ลิสต์', true); return false; }
+      const u = /^https:\/\//.test(url) ? url : `https://music.youtube.com/playlist?list=${key}`;
+      h.sources.push({ url: u, key, title: title || '', mirror: false, mv: true, lastSync: 0, pending: [], skip: [] });
+      return true;
+    }
+    // songs of a followed list taken out of the hall: the worker does not add them again
+    function lhForget(i, songs) {
+      const h = lhCfg.halls[i];
+      for (const x of songs || []) {
+        const s = x?.src && (h.sources || []).find((y) => y.key === x.src);
+        if (!s) continue;
+        s.skip = s.skip || [];
+        for (const v of [x.audioId, x.videoId]) if (v && !s.skip.includes(v)) s.skip.push(v);
+      }
+    }
+    function lhAgo(ms) {
+      if (!ms) return 'ยังไม่เคย';
+      const m = Math.round((Date.now() - ms) / 60000);
+      return m < 60 ? `${Math.max(1, m)} นาทีที่แล้ว` : m < 1440 ? `${Math.round(m / 60)} ชม.ที่แล้ว` : `${Math.round(m / 1440)} วันที่แล้ว`;
+    }
+    function lhSrcBox(i) {
+      const h = lhCfg.halls[i], src = h.sources || [];
+      const err = { full: 'เพลย์ลิสต์ห้องเต็ม 1000 เพลง', empty_or_private: 'ลิสต์ว่างหรือเป็นส่วนตัว', not_found: 'ไม่เจอลิสต์', fetch_failed: 'อ่านไม่ได้', failed: 'อ่านไม่ได้' };
+      const rows = src.map((x, k) => `<div class="flex flex-wrap items-center gap-2 text-xs p-2 rounded-lg bg-slate-900 border border-slate-800">
+          <a href="${escP(x.url)}" target="_blank" rel="noopener" class="flex-1 min-w-[160px] truncate text-sky-300 hover:underline">🔁 ${escP(x.title || x.key)}</a>
+          <span class="text-slate-400">อ่านล่าสุด ${lhAgo(x.lastSync)}${x.lastSync ? ` · ใหม่ ${x.lastAdded || 0}${x.lastRemoved ? ` · ลบ ${x.lastRemoved}` : ''}` : ''}${(x.pending || []).length ? ` · <span class="text-amber-300">รอหา MV ${(x.pending || []).length}</span>` : ''}${x.lastError ? ` · <span class="text-rose-300">${escP(err[x.lastError] || x.lastError)}</span>` : ''}</span>
+          <label class="flex items-center gap-1 text-slate-300" title="เพลงที่หลุดจากลิสต์ (เช่น หลุดชาร์ต) จะถูกเอาออกจากห้องด้วย เฉพาะเพลงที่มาจากลิสต์นี้"><input type="checkbox" ${x.mirror ? 'checked' : ''} onchange="lhCfg.halls[${i}].sources[${k}].mirror=this.checked;lhSave('ตั้งค่าแล้ว ✅')"> ลบเพลงที่หลุดลิสต์</label>
+          <label class="flex items-center gap-1 text-slate-300" title="เพลงจาก YouTube Music ที่เป็นเสียงอย่างเดียว เปลี่ยนเป็น MV ก่อนเข้าห้อง"><input type="checkbox" ${x.mv !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].sources[${k}].mv=this.checked;lhSave('ตั้งค่าแล้ว ✅')"> 🎬 เป็น MV</label>
+          <button onclick="if(confirm('เลิกติดตามลิสต์นี้? (เพลงที่อยู่ในห้องแล้วยังอยู่)')){lhCfg.halls[${i}].sources.splice(${k},1);lhSave('เลิกติดตามแล้ว')}" class="px-2 py-0.5 rounded bg-rose-900/60 text-rose-200 cursor-pointer">เลิกติดตาม</button>
+        </div>`).join('');
+      return `<div class="p-2.5 rounded-xl bg-slate-950/70 border border-sky-900/60 space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2"><div class="text-xs font-bold text-sky-300 flex-1">🔁 อัปเดตเพลงเองจากเพลย์ลิสต์ YouTube / YouTube Music <span class="font-normal text-slate-500">ระบบอ่านลิสต์วันละครั้ง เพลงใหม่ขึ้นบนสุดของห้อง</span></div>
+          ${src.length ? `<button id="lhSyncB${i}" onclick="lhSyncNow(${i})" class="px-2.5 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold cursor-pointer">🔄 อัปเดตเดี๋ยวนี้</button>` : ''}</div>
+        ${rows || '<div class="text-[11px] text-slate-500">ยังไม่ได้ติดตามลิสต์ไหน วางลิงก์เพลย์ลิสต์ที่เคยใช้ด้านล่าง (เพลงที่มีอยู่แล้วจะไม่ถูกเพิ่มซ้ำ)</div>'}
+        <div class="flex flex-wrap gap-1.5"><input id="lhSrcU${i}" placeholder="ลิงก์เพลย์ลิสต์ เช่น https://music.youtube.com/playlist?list=..." class="flex-1 min-w-[220px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"><button onclick="lhSrcAdd(${i})" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">＋ ติดตามลิสต์นี้</button></div>
+      </div>`;
+    }
+    async function lhSrcAdd(i) {
+      const el = document.getElementById('lhSrcU' + i);
+      const url = String(el?.value || '').trim();
+      if (!lhListKey(url)) return showToast('ไม่ใช่ลิงก์เพลย์ลิสต์ YouTube (ต้องมี list=...)', true);
+      if (!lhSrcPut(i, url, '')) return;
+      await lhSyncNow(i);
+    }
+    let lhSyncing = false;
+    async function lhSyncNow(i) {
+      if (lhSyncing) return;
+      lhSyncing = true;
+      const id = lhCfg.halls[i].id;
+      try {
+        await lhSave('บันทึกแล้ว กำลังอ่านเพลย์ลิสต์...');
+        let first = true, last = -1;
+        for (let n = 0; n < 80; n++) {
+          const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/sync`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, force: first }) })).json();
+          if (!d.ok) throw new Error(d.error || 'sync failed');
+          first = false;
+          const k = lhCfg.halls.findIndex((x) => x.id === id);
+          if (k >= 0 && d.hall) { lhCfg.halls[k] = d.hall; plKeepScroll(k, lhRender); }
+          const neu = (d.report || []).reduce((a, r) => a + (r.newSongs || 0), 0);
+          if (n === 0 && neu) showToast(`เจอเพลงใหม่ ${neu} เพลง กำลังหา MV แล้วใส่เข้าห้อง...`);
+          if (!d.pending) { showToast('อัปเดตจากเพลย์ลิสต์แล้ว ✅'); break; }
+          showToast(`🎬 รอหา MV อีก ${d.pending} เพลง...`);
+          if (d.pending === last) { showToast(`ยังเหลือ ${d.pending} เพลง ระบบจะทำต่อเองทุกชั่วโมง`); break; }
+          last = d.pending;
+        }
+      } catch (e) { showToast('อัปเดตไม่ได้: ' + e.message, true); }
+      lhSyncing = false;
+    }
+
     // copy / move the picked songs into another hall: songs it already has are not added twice; saved at once
     async function plSendSel(i, mode) {
       const t = +(document.getElementById('plTo' + i)?.value ?? -1);
@@ -2843,7 +2922,7 @@
       const songs = (src.playlist || []).filter((x) => set.has(x.videoId));
       if (!songs.length) return;
       const add = [], dup = [];
-      for (const x of songs) { const d = lhDupOf([...dst.playlist, ...add], x); if (d) dup.push([x, d]); else add.push({ ...x }); }
+      for (const x of songs) { const d = lhDupOf([...dst.playlist, ...add], x); if (d) dup.push([x, d]); else { const c = { ...x }; delete c.src; add.push(c); } }
       const over = add.length > 1000 - dst.playlist.length ? add.splice(Math.max(0, 1000 - dst.playlist.length)) : [];
       const verb = mode === 'move' ? 'ย้าย' : 'คัดลอก';
       const lines = [`${verb} ${songs.length} เพลง ไปห้อง "${dst.name || dst.id}"`, `• เพิ่มใหม่ ${add.length} เพลง`];
@@ -2859,6 +2938,7 @@
       dst.playlist.push(...add);
       if (mode === 'move') {
         const gone = new Set([...add, ...dup.map((d) => d[0])].map((x) => x.videoId));
+        lhForget(i, src.playlist.filter((x) => gone.has(x.videoId)));
         src.playlist = src.playlist.filter((x) => !gone.has(x.videoId));
       }
       set.clear();
@@ -2928,6 +3008,8 @@
       if (other >= 0 && !confirm(`คลิปนี้มีในห้องนี้อยู่แล้ว (ลำดับ ${other + 1})\nเปลี่ยนแล้วจะเหลือไว้อันเดียว ตรงตำแหน่งของเพลงเดิม ตกลงไหม?`)) return;
       const old = h.playlist[j];
       h.playlist[j] = { videoId: v.videoId, title: v.title || v.videoId, author: v.author || '', thumbnail: `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`, duration: Number(v.duration || 0), mvChecked: 1 };
+      // a song from a followed playlist: it stays that song, so the list does not bring the old version back
+      if (old.src) Object.assign(h.playlist[j], { src: old.src, audioId: old.audioId || old.videoId });
       if (other >= 0) h.playlist.splice(other, 1);
       const set = plSet(i);
       if (set.delete(old.videoId)) set.add(v.videoId);
@@ -2987,7 +3069,7 @@
       await lhSave(`เพิ่ม "${String(x.title || '').slice(0, 40)}" เข้าเพลย์ลิสต์แล้ว ✅`);
     }
 
-    function lhPlRm(i, j) { lhCfg.halls[i].playlist.splice(j, 1); plKeepScroll(i, lhRender); }
+    function lhPlRm(i, j) { lhForget(i, [lhCfg.halls[i].playlist[j]]); lhCfg.halls[i].playlist.splice(j, 1); plKeepScroll(i, lhRender); }
     function lhPlMv(i, j, d) { const a = lhCfg.halls[i].playlist; const k = j + d; if (k < 0 || k >= a.length) return; [a[j], a[k]] = [a[k], a[j]]; plKeepScroll(i, lhRender); }
     // show / hide a hall: saved at once
     function lhToggle(i) { const h = lhCfg.halls[i]; h.enabled = h.enabled === false; lhSave(h.enabled ? `แสดงห้อง "${h.name}" แล้ว ✅` : `ซ่อนห้อง "${h.name}" แล้ว`); }
@@ -3073,10 +3155,13 @@
         try {
           const d = await (await fetch(`${ADMIN_API}/api/playlist/import?url=${encodeURIComponent(link)}`)).json();
           if (!d.ok) { showToast('อ่านเพลย์ลิสต์ไม่ได้ (เพลย์ลิสต์อาจเป็นส่วนตัว ตั้งเป็น สาธารณะ/ไม่แสดง ก่อน)', true); continue; }
+          const key = lhListKey(link);
+          const follow = document.getElementById('lhFollow' + i)?.checked !== false;
           for (const t of d.tracks || []) {
             if (!t.videoId) continue; // the admin picked this list: keep every song in it
-            songs.push({ videoId: t.videoId, title: t.artist ? `${t.title} - ${t.artist.replace(/ - Topic$/, '')}` : t.title, author: (t.artist || '').replace(/ - Topic$/, ''), thumbnail: `https://i.ytimg.com/vi/${t.videoId}/mqdefault.jpg`, duration: 0 });
+            songs.push({ videoId: t.videoId, title: t.artist ? `${t.title} - ${t.artist.replace(/ - Topic$/, '')}` : t.title, author: (t.artist || '').replace(/ - Topic$/, ''), thumbnail: `https://i.ytimg.com/vi/${t.videoId}/mqdefault.jpg`, duration: 0, ...(follow && key ? { src: key } : {}) });
           }
+          if (follow && key) lhSrcPut(i, link, d.title);
         } catch { showToast('อ่านเพลย์ลิสต์ไม่ได้ ลองใหม่อีกครั้ง', true); }
       }
       for (const id of ids.slice(0, 100)) {
