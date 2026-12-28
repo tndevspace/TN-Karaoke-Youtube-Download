@@ -2347,6 +2347,13 @@
                 <button onclick="lhGallery(${i})" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">🖼 เลือกรูปเดิม</button>
                 <input value="${escP(h.image || '')}" placeholder="หรือวางลิงก์รูป https://..." oninput="lhCfg.halls[${i}].image=this.value.trim()" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
               </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-300">
+                <span class="font-bold text-slate-200">ปกการ์ดหน้าแรก:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="lhCov${i}" ${h.cover !== 'songs' ? 'checked' : ''} onchange="lhCfg.halls[${i}].cover='own'"> 🖼 รูปของห้อง</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="radio" name="lhCov${i}" ${h.cover === 'songs' ? 'checked' : ''} onchange="lhCfg.halls[${i}].cover='songs'"> 💿 ปกเพลงในห้อง 4 รูป</label>
+                <span class="inline-grid grid-cols-2 gap-px w-9 h-9 rounded-md overflow-hidden bg-black" title="ปกเพลง 4 เพลงแรกในรายการ">${(h.playlist || []).map((x) => x.videoId).filter((v, k, a) => v && a.indexOf(v) === k).slice(0, 4).map((v) => `<img src="https://i.ytimg.com/vi/${escP(v)}/default.jpg" class="w-full h-full object-cover">`).join('')}</span>
+                <span class="text-[10px] text-slate-500">ห้องที่ไม่มีรูปจะใช้ปกเพลงให้เอง · กดบันทึกด้วย</span>
+              </div>
             </div>
           </div>
           <div id="lhGal${i}" class="hidden"></div>

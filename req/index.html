@@ -119,7 +119,13 @@
     .rrow .val { min-width: 38px; text-align: center; font-weight: 900; color: #fcd34d; }
     .rrow .rbtn { flex: 1; padding: 9px 4px; font-size: 16px; }
     .sfx { display: flex; flex-wrap: wrap; gap: 6px; }
-    .sfx .rbtn { flex: 1 1 22%; padding: 9px 4px; font-size: 18px; }
+    .sfx .rbtn { flex: 1 1 30%; padding: 9px 4px; font-size: 18px; }
+    .sfx .rbtn small { margin-top: 3px; }
+    .stk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .stk button { border: 1px solid #334155; background: #0f172a; border-radius: 12px; padding: 5px 2px 3px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .stk button:active { transform: scale(0.9); background: #1e293b; }
+    .stk img { width: 100%; max-width: 44px; aspect-ratio: 1; }
+    .stk span { font-size: 9px; color: #94a3b8; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .qbtns { display: flex; gap: 5px; margin-left: auto; flex-shrink: 0; }
     .qbtns button { border: 1px solid #334155; background: #0f172a; color: #e2e8f0; border-radius: 9px; padding: 7px 9px; font-size: 13px; cursor: pointer; }
   </style>
@@ -172,10 +178,12 @@
         <button class="rbtn" onclick="ctrl('fullscreen')">⛶ เต็มจอ / ออก</button>
       </div>
       <div class="sfx" style="margin-bottom:10px;">
-        <button class="rbtn" onclick="ctrl('sfx', 'applause')">👏</button>
-        <button class="rbtn" onclick="ctrl('sfx', 'cheer')">🎉</button>
-        <button class="rbtn" onclick="ctrl('sfx', 'rimshot')">🥁</button>
-        <button class="rbtn" onclick="ctrl('sfx', 'airhorn')">🎺</button>
+        <button class="rbtn" onclick="ctrl('sfx', 'applause')">👏<small>ปรบมือ</small></button>
+        <button class="rbtn" onclick="ctrl('sfx', 'cheer')">🎉<small>เชียร์</small></button>
+        <button class="rbtn" onclick="ctrl('sfx', 'rimshot')">🥁<small>ตึ้งโป๊ะ</small></button>
+        <button class="rbtn" onclick="ctrl('sfx', 'airhorn')">🎺<small>แตร</small></button>
+        <button class="rbtn" onclick="ctrl('sfx', 'sparkle')">✨<small>วิ้งๆ</small></button>
+        <button class="rbtn" onclick="ctrl('sfx', 'ding')">🔔<small>ติ๊งต่อง</small></button>
       </div>
       <button class="btn btn-dark" style="width:100%;padding:11px;" onclick="endPair()">✋ ยกเลิกการควบคุม</button>
     </div>
@@ -184,6 +192,12 @@
     <div class="name-row">
       <label for="guestName">ชื่อคนขอเพลง:</label>
       <input id="guestName" class="input" type="text" placeholder="เช่น พี่ต้น, น้องเมย์ (ไม่ใส่ก็ได้)" />
+    </div>
+
+    <!-- Stickers: float up on the big screen with the name above (anyone in the room; owner-only on older screens) -->
+    <div class="card hidden" id="stkPanel">
+      <div class="remote-title" style="color:#f9a8d4;"><span>✨ ส่งสติกเกอร์ขึ้นจอ</span><span style="color:#94a3b8;font-weight:700;font-size:10px;">ขึ้นพร้อมชื่อของคุณ</span></div>
+      <div class="stk" id="stkGrid"></div>
     </div>
 
     <!-- Tabs -->
@@ -360,7 +374,7 @@
       return json(200, out);
     }
     if (path === '/api/search') return realFetch(API + '/api/yt/search' + qs);
-    if (path === '/api/queue/add' || path === '/api/skip' || path === '/api/control' || path === '/api/pair/end') return viaRoom(path, body);
+    if (path === '/api/queue/add' || path === '/api/skip' || path === '/api/control' || path === '/api/sticker' || path === '/api/pair/end') return viaRoom(path, body);
     if (path === '/api/pair/request') { body = body || {}; body.k = K; return viaRoom(path, body); }
     return json(404, { ok: false });
   };
@@ -729,6 +743,9 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
         isOwner = Boolean(data.owner);
         allowRemoteControl = Boolean(data.allowRemoteControl) || isOwner;
         document.getElementById('ownerPanel').classList.toggle('hidden', !isOwner);
+        stkGuest = Boolean(data.stickers);
+        // only screens that know stickers say so (older versions would not show them)
+        document.getElementById('stkPanel').classList.toggle('hidden', !stkGuest);
         const hasLists = isOwner && Array.isArray(data.playlists);
         document.getElementById('tabLists').classList.toggle('hidden', !hasLists);
         if (hasLists) renderLists(data.playlists, Array.isArray(data.recPlaylists) ? data.recPlaylists : []);
@@ -967,6 +984,33 @@ const uiTranslator = createUiTranslator({"text":{"ทั่วไป":"General",
     }
 
     let isOwner = false;
+    // stickers: the pictures come from the website (the phone is online anyway to search songs)
+    const STK = [['heart','หัวใจ'],['like','ไลก์'],['clap','ปรบมือ'],['wow','ว้าว'],['love','ปลื้ม'],['rose','ดอกไม้'],['cheers','ชนแก้ว'],['mic','ร้องเพราะ'],['laugh','ฮา'],['cry','ซึ้ง'],['fire','ไฟลุก'],['fireworks','พลุ'],['party','ปาร์ตี้'],['fun','มันส์']];
+    let stkGuest = false, stkLast = 0;
+    (function drawStickers() {
+      const g = document.getElementById('stkGrid');
+      if (!g) return;
+      g.innerHTML = STK.map(function (x) {
+        return '<button type="button" onclick="sendSticker(\'' + x[0] + '\')"><img src="https://karaoke.melodae.com/stickers/' + x[0] + '.webp" alt="" loading="lazy"><span>' + x[1] + '</span></button>';
+      }).join('');
+    })();
+    async function sendSticker(id) {
+      const now = Date.now();
+      if (now - stkLast < 1500) { showToast('ช้าลงหน่อยนะ ✨'); return; }
+      stkLast = now;
+      if (navigator.vibrate) navigator.vibrate(12);
+      const name = phoneName().slice(0, 24);
+      try {
+        const res = stkGuest
+          ? await fetch('/api/sticker', { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id: id, name: name }) })
+          : await fetch('/api/control', { method: 'POST', headers: apiHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ cmd: 'sticker', value: (id + '|' + name).slice(0, 40) }) });
+        if (res.status === 429) showToast('ส่งถี่ไป รอสักครู่นะ');
+        else if (!res.ok) showToast('ส่งสติกเกอร์ไม่สำเร็จ');
+      } catch (e) {
+        showToast('ส่งสติกเกอร์ไม่สำเร็จ');
+      }
+    }
+
     async function ctrl(cmd, value, queueId) {
       try {
         const res = await fetch('/api/control', {
