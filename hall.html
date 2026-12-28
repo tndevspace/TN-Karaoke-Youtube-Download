@@ -56,7 +56,7 @@
     <div class="pic" id="pic" style="background:linear-gradient(135deg,#34d399,#0ea5e9)"><span class="e">🎧</span></div>
     <div style="margin-top:10px"><span id="status" class="on">ห้องฟังเพลงด้วยกัน</span></div>
     <h1 id="name">มาฟังเพลงด้วยกัน 🎧</h1>
-    <div class="sub" id="about">ห้องฟังเพลงรวมใน TN Karaoke KTV ทุกคนได้ยินเพลงเดียวกัน</div>
+    <div class="sub" id="about">ฟังเพลงด้วยกันใน TN Karaoke KTV ทุกคนได้ยินเพลงเดียวกัน</div>
     <div class="now" id="now" style="display:none"></div>
     <a class="btn" id="open" href="#">เปิดในแอป TN Karaoke KTV</a>
     <a class="btn2" id="web" href="https://karaoke.melodae.com/app-ios/">🌐 ฟังบนเว็บ / iPhone</a>
@@ -96,7 +96,7 @@
           $('bg').style.backgroundImage = "url('scenes/scene-" + t[0] + ".jpg')";
           $('card').style.setProperty('--glow', t[1]);
           $('name').textContent = h.name;
-          $('about').textContent = h.about || 'ห้องฟังเพลงรวม ทุกคนได้ยินเพลงเดียวกัน';
+          $('about').textContent = h.about || 'ฟังเพลงด้วยกัน ทุกคนได้ยินเพลงเดียวกัน';
           if (h.image && /^https:\/\/telemetry\.melodae\.com\//.test(h.image)) {
             var im = document.createElement('img');
             im.src = h.image; im.alt = '';
