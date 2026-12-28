@@ -470,7 +470,7 @@
               <p id="membersSummary" class="text-xs text-slate-400 mt-0.5"></p>
             </div>
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <input id="memberSearch" type="search" oninput="renderMembersTable()" placeholder="🔍 ค้นหาชื่อ อีเมล เครื่อง เพลง เลเวล..." class="input flex-1 min-w-[180px] sm:w-72 text-xs" />
+              <input id="memberSearch" type="search" oninput="memberPage = 1; renderMembersTable()" placeholder="🔍 ค้นหาชื่อ อีเมล เครื่อง เพลง เลเวล..." class="input flex-1 min-w-[180px] sm:w-72 text-xs" />
               <select id="memberSortSel" onchange="setMemberSort(this.value)" class="input w-auto text-xs cursor-pointer" title="เรียงตาม">
                 <option value="activity:desc">เรียง: ใช้งานล่าสุด</option>
                 <option value="created:desc">เรียง: สมัครล่าสุด</option>
@@ -481,10 +481,18 @@
                 <option value="name:asc">เรียง: ชื่อ ก-ฮ / A-Z</option>
                 <option value="tier:desc">เรียง: VIP ก่อน</option>
               </select>
+              <select id="memberPageSizeSel" onchange="setMemberPageSize(this.value)" class="input w-auto text-xs cursor-pointer" title="จำนวนต่อหน้า">
+                <option value="20">แสดง 20 คน/หน้า</option>
+                <option value="50">แสดง 50 คน/หน้า</option>
+                <option value="100">แสดง 100 คน/หน้า</option>
+                <option value="200">แสดง 200 คน/หน้า</option>
+                <option value="0">แสดงทั้งหมด</option>
+              </select>
             </div>
           </div>
           <div id="memberFilters" class="flex flex-wrap items-center gap-1.5 mb-3"></div>
           <div id="membersTable" class="overflow-x-auto"></div>
+          <div id="membersPager" class="mt-3"></div>
         </div>
 
         <div class="card p-5 sm:p-6">
@@ -5483,6 +5491,23 @@
     // Members table: sort (click a column header or pick from the list) + quick filters + search
     let memberSort = { key: 'activity', dir: 'desc' };
     let memberFilter = 'all';
+    // paging: how many rows per page (0 = all), kept on this computer
+    let memberPage = 1;
+    let memberPageSize = (() => {
+      const v = Number(localStorage.getItem('tn_admin_member_ps'));
+      return [0, 20, 50, 100, 200].includes(v) && localStorage.getItem('tn_admin_member_ps') !== null ? v : 50;
+    })();
+    function setMemberPageSize(v) {
+      memberPageSize = Number(v) || 0;
+      try { localStorage.setItem('tn_admin_member_ps', String(memberPageSize)); } catch (e) {}
+      memberPage = 1;
+      renderMembersTable();
+    }
+    function goMemberPage(n) {
+      memberPage = Math.max(1, Number(n) || 1);
+      renderMembersTable();
+      document.getElementById('membersTable')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
     const MEMBER_FILTERS = [
       ['all', 'ทั้งหมด', () => true],
       ['online', '🟢 ออนไลน์', (u) => Boolean(u.online)],
@@ -5510,16 +5535,19 @@
     function setMemberSort(v) {
       const [key, dir] = String(v).split(':');
       memberSort = { key, dir: dir === 'asc' ? 'asc' : 'desc' };
+      memberPage = 1;
       renderMembersTable();
     }
     function clickMemberSort(key) {
       // same column again flips the direction; a new column starts with the most useful direction
       if (memberSort.key === key) memberSort = { key, dir: memberSort.dir === 'asc' ? 'desc' : 'asc' };
       else memberSort = { key, dir: key === 'name' || key === 'provider' ? 'asc' : 'desc' };
+      memberPage = 1;
       renderMembersTable();
     }
     function setMemberFilter(id) {
       memberFilter = id;
+      memberPage = 1;
       renderMembersTable();
     }
     function memberSearchText(u) {
@@ -6176,7 +6204,7 @@
       const q = (document.getElementById('memberSearch')?.value || '').trim().toLowerCase();
       const words = q.split(/\s+/).filter(Boolean);
       const fdef = MEMBER_FILTERS.find((f) => f[0] === memberFilter) || MEMBER_FILTERS[0];
-      const list = membersCache.filter((u) => {
+      let list = membersCache.filter((u) => {
         if (!fdef[2](u)) return false;
         if (!words.length) return true;
         const t = memberSearchText(u);
@@ -6218,9 +6246,37 @@
         el.innerHTML = '<div class="text-xs text-slate-500">ยังไม่มีสมาชิกในระบบ</div>';
         return;
       }
+      const pager = document.getElementById('membersPager');
+      const psSel = document.getElementById('memberPageSizeSel');
+      if (psSel) psSel.value = String(memberPageSize);
+      if (pager) pager.innerHTML = '';
       if (!list.length) {
         el.innerHTML = '<div class="text-xs text-slate-500">ไม่พบสมาชิกที่ตรงกับคำค้นหา</div>';
         return;
+      }
+      const allCount = list.length;
+      const pages = memberPageSize ? Math.max(1, Math.ceil(allCount / memberPageSize)) : 1;
+      if (memberPage > pages) memberPage = pages;
+      const from = memberPageSize ? (memberPage - 1) * memberPageSize : 0;
+      list = memberPageSize ? list.slice(from, from + memberPageSize) : list;
+      if (pager && pages > 1) {
+        // first, last, and two pages each side of the current one; gaps shown as …
+        const nums = [];
+        for (let n = 1; n <= pages; n++) if (n === 1 || n === pages || Math.abs(n - memberPage) <= 2) nums.push(n);
+        const btn = (n, label, on, off) =>
+          `<button type="button" ${off ? 'disabled' : `onclick="goMemberPage(${n})"`} class="min-w-[34px] h-8 px-2 rounded-lg text-xs font-bold border ${on ? 'bg-fuchsia-600 border-fuchsia-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500'} ${off ? 'opacity-40 cursor-default' : 'cursor-pointer'}">${label}</button>`;
+        let parts = [], prev = 0;
+        for (const n of nums) {
+          if (prev && n - prev > 1) parts.push('<span class="px-1 text-slate-500">…</span>');
+          parts.push(btn(n, n, n === memberPage, false));
+          prev = n;
+        }
+        pager.innerHTML = `<div class="flex flex-wrap items-center gap-1.5">
+          ${btn(memberPage - 1, '‹ ก่อนหน้า', false, memberPage <= 1)}
+          ${parts.join('')}
+          ${btn(memberPage + 1, 'ถัดไป ›', false, memberPage >= pages)}
+          <span class="ml-auto text-[11px] text-slate-400">คนที่ <b class="text-slate-200">${fmtN(from + 1)}–${fmtN(from + list.length)}</b> จาก ${fmtN(allCount)} · หน้า ${fmtN(memberPage)}/${fmtN(pages)}</span>
+        </div>`;
       }
       el.innerHTML = `
         <table class="w-full text-left text-xs">
