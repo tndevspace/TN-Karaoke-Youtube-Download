@@ -1222,6 +1222,13 @@
               </div>
               <input id="trendMasterEnabled" type="checkbox" checked class="w-5 h-5 accent-amber-500 cursor-pointer shrink-0" />
             </label>
+            <label class="flex items-center justify-between gap-4 cursor-pointer pt-2 border-t border-slate-800/80">
+              <div>
+                <div class="text-sm font-bold text-emerald-300">🤖 เติมเพลงฮิตอัตโนมัติ จากเพลงที่คนร้องจริง 30 วันล่าสุด</div>
+                <div class="text-xs text-slate-400">แอปดึงเพลงที่คนร้องเยอะสุดเองชั่วโมงละครั้ง ไม่ต้องกดอะไร · เพลงที่ใส่เองในรายการด้านล่างจะขึ้นก่อน (เป็นเพลงปักหมุด)</div>
+              </div>
+              <input id="trendAuto" type="checkbox" checked class="w-5 h-5 accent-emerald-500 cursor-pointer shrink-0" />
+            </label>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
               <label class="flex items-center justify-between gap-3 cursor-pointer p-2.5 rounded-xl bg-slate-900/70 border border-slate-800">
                 <div>
@@ -1240,7 +1247,12 @@
             </div>
           </div>
 
+          <div class="text-xs font-bold text-amber-300">📌 เพลงปักหมุด (ใส่เอง ขึ้นก่อนเพลงอัตโนมัติ)</div>
           <div id="trendingList" class="space-y-2.5"></div>
+          <div class="p-3 rounded-2xl bg-slate-950/60 border border-emerald-900/60">
+            <div class="flex items-center justify-between gap-2 mb-2"><div class="text-xs font-bold text-emerald-300">🤖 เพลงที่ระบบเติมให้ตอนนี้ (คนร้องเยอะสุด 30 วันล่าสุด)</div><button onclick="trendAutoPreview()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer">↻ โหลดใหม่</button></div>
+            <div id="trendAutoList" class="grid sm:grid-cols-2 gap-1 text-[11px] text-slate-300"></div>
+          </div>
         </div>
 
         <!-- Telemetry collection settings (the dashboard itself lives in the 📊 สถิติ tab) -->
@@ -2306,14 +2318,14 @@
           <button onclick="lhToggle(${i})" title="${on ? 'กดเพื่อซ่อนห้องนี้' : 'กดเพื่อแสดงห้องนี้'}" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${on ? 'bg-emerald-600/80 hover:bg-emerald-500 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'}">${on ? '🟢 แสดงอยู่' : '⚫ ซ่อนอยู่'}</button>
           <button onclick="lhMove(${i},-1)" title="เลื่อนขึ้น" class="shrink-0 px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▲</button>
           <button onclick="lhMove(${i},1)" title="เลื่อนลง" class="shrink-0 px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">▼</button>
-          <button onclick="lhOpen=${i === lhOpen ? -1 : i};lhRender()" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">${i === lhOpen ? 'ปิด' : '✏️ แก้ไข'}</button>
+          <button onclick="lhOpen=${i === lhOpen ? -1 : i};lhRender();if(lhOpen>=0)lhRecentLoad(lhOpen)" class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">${i === lhOpen ? 'ปิด' : '✏️ แก้ไข'}</button>
         </div>`;
       }).join('');
       box.innerHTML = lhCfg.halls.map((h, i) => {
         if (i !== lhOpen) return '';
         const lv = (lhCfg._live || {})[h.id];
         const inp = (k, ph, w = '') => `<input value="${escP(h[k] || '')}" placeholder="${ph}" oninput="lhCfg.halls[${i}].${k}=this.value" class="${w} px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">`;
-        const pl = (h.playlist || []).map((x, j) => `<div data-pl-row="${j}" data-pl-text="${escP(`${x.title} ${x.author || ''}`.toLowerCase())}" ${lhPlHit(h.id, x) ? '' : 'style="display:none"'} draggable="true" ondragstart="plDragStart(event,${i},${j})" ondragover="plDragOver(event)" ondragleave="this.style.boxShadow=''" ondrop="plDrop(event,${i},${j})" ondragend="plDragEnd(event)" class="flex items-center gap-2 text-xs text-slate-300 py-0.5 rounded ${plIsSel(i, x.videoId) ? 'bg-emerald-800/40' : 'hover:bg-slate-800/50'}"><span title="ลากเพื่อเรียงลำดับเพลง (เลือกไว้หลายเพลง = ลากไปพร้อมกัน)" class="shrink-0 cursor-grab active:cursor-grabbing select-none text-slate-500 hover:text-slate-200 text-base leading-none">⠿</span><input type="checkbox" ${plIsSel(i, x.videoId) ? 'checked' : ''} onclick="plToggle(event,${i},${j})" title="เลือก (กด Shift ค้างเพื่อเลือกเป็นช่วง)" class="shrink-0 accent-emerald-500 cursor-pointer"><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlMv(${i},${j},-1)" title="เลื่อนขึ้น" class="text-slate-400 hover:text-white px-1 cursor-pointer">▲</button><button onclick="lhPlMv(${i},${j},1)" title="เลื่อนลง" class="text-slate-400 hover:text-white px-1 cursor-pointer">▼</button><button onclick="lhPlRm(${i},${j})" title="ลบเพลง" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
+        const pl = (h.playlist || []).map((x, j) => `<div data-pl-row="${j}" data-pl-text="${escP(`${x.title} ${x.author || ''}`.toLowerCase())}" ${lhPlHit(h.id, x) ? '' : 'style="display:none"'} draggable="true" ondragstart="plDragStart(event,${i},${j})" ondragover="plDragOver(event)" ondragleave="this.style.boxShadow=''" ondrop="plDrop(event,${i},${j})" ondragend="plDragEnd(event)" class="flex items-center gap-2 text-xs text-slate-300 py-0.5 rounded ${plIsSel(i, x.videoId) ? 'bg-emerald-800/40' : 'hover:bg-slate-800/50'}"><span title="ลากเพื่อเรียงลำดับเพลง (เลือกไว้หลายเพลง = ลากไปพร้อมกัน)" class="shrink-0 cursor-grab active:cursor-grabbing select-none text-slate-500 hover:text-slate-200 text-base leading-none">⠿</span><input type="checkbox" ${plIsSel(i, x.videoId) ? 'checked' : ''} onclick="plToggle(event,${i},${j})" title="เลือก (กด Shift ค้างเพื่อเลือกเป็นช่วง)" class="shrink-0 accent-emerald-500 cursor-pointer"><span class="w-6 text-slate-500 text-right">${j + 1}</span><img src="${escP(x.thumbnail)}" class="w-10 h-6 object-cover rounded" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-slate-500">${x.duration ? Math.floor(x.duration / 60) + ':' + String(x.duration % 60).padStart(2, '0') : ''}</span><button onclick="lhPlMv(${i},${j},-1)" title="เลื่อนขึ้น" class="text-slate-400 hover:text-white px-1 cursor-pointer">▲</button><button onclick="lhPlMv(${i},${j},1)" title="เลื่อนลง" class="text-slate-400 hover:text-white px-1 cursor-pointer">▼</button><button onclick="lhSwapOpen(${i},'${escP(x.videoId)}')" title="เปลี่ยน MV / เปลี่ยนเป็นเวอร์ชันนักร้องคนอื่น" class="text-amber-300 hover:text-amber-200 px-1 cursor-pointer">🔄</button><button onclick="lhPlRm(${i},${j})" title="ลบเพลง" class="text-rose-300 px-1 cursor-pointer">✕</button></div>`).join('');
         return `<div class="p-4 rounded-2xl bg-slate-900 border ${h.enabled === false ? 'border-slate-800 opacity-70' : 'border-emerald-700/50'} space-y-3">
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-slate-200"><input type="checkbox" ${h.enabled !== false ? 'checked' : ''} onchange="lhCfg.halls[${i}].enabled=this.checked"> เปิด</label>
@@ -2364,6 +2376,7 @@
               <label class="flex items-center gap-1 text-slate-300"><input type="checkbox" ${lhMvAuto() ? 'checked' : ''} onchange="lhMvAuto(this.checked)"> 🎬 เพลงจาก YouTube Music ที่เป็นเสียงอย่างเดียว เปลี่ยนเป็น MV ให้อัตโนมัติ (ถ้ามี)</label>
               <button onclick="lhMvHall(${i})" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold cursor-pointer">🎬 หา MV ให้เพลงในห้องนี้</button>
             </div>
+            ${lhRecentBox(i)}
             <div class="flex items-center gap-2"><input value="${escP(lhPlQ[h.id] || '')}" oninput="lhPlFind(${i}, this.value)" type="search" placeholder="🔍 ค้นหาเพลงหรือศิลปินในเพลย์ลิสต์ห้องนี้" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"><span id="lhPlN${i}" class="text-[11px] text-slate-400 whitespace-nowrap">${lhPlCount(h)}</span></div>${plBar(i)}<div id="lhPlBox${i}" class="max-h-64 overflow-y-auto pr-1">${pl || '<div class="text-xs text-slate-500">ยังไม่มีเพลง</div>'}</div>
           </div>
         </div>`;
@@ -2708,10 +2721,14 @@
       const b = 'px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer';
       return `<div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
         <button onclick="plAll(${i})" class="${b}">${n && n === a.length ? '☐ ไม่เลือกเลย' : '☑ เลือกทั้งหมด'}</button>
+        <button onclick="plFindDups(${i})" title="เลือกเพลงที่ชื่อซ้ำกันในห้องนี้ (เก็บอันแรกไว้)" class="${b}">🔍 หาเพลงซ้ำ</button>
         ${n ? `<span class="text-emerald-300 font-bold">เลือกไว้ ${n} เพลง · ลาก ⠿ เพลงไหนก็ได้ที่เลือกไว้ เพื่อย้ายไปพร้อมกัน</span>
           <button onclick="plMoveSel(${i},'top')" class="${b}">⤒ ขึ้นบนสุด</button>
           <button onclick="plMoveSel(${i},'end')" class="${b}">⤓ ลงล่างสุด</button>
           <button onclick="plDelSel(${i})" class="px-2 py-1 rounded bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-[11px] cursor-pointer">✕ ลบที่เลือก</button>
+          ${lhCfg.halls.length > 1 ? `<span class="inline-flex items-center gap-1 pl-1 border-l border-slate-700">ไปห้อง <select id="plTo${i}" class="px-1.5 py-1 rounded bg-slate-950 border border-slate-700 text-[11px] text-white">${lhCfg.halls.map((x, k) => (k === i ? '' : `<option value="${k}">${escP(x.name || x.id)} (${(x.playlist || []).length})</option>`)).join('')}</select>
+          <button onclick="plSendSel(${i},'copy')" title="คัดลอกไปห้องนั้น ห้องนี้ยังมีอยู่" class="px-2 py-1 rounded bg-sky-800 hover:bg-sky-700 text-sky-100 text-[11px] cursor-pointer">📋 คัดลอกไป</button>
+          <button onclick="plSendSel(${i},'move')" title="ย้ายไปรวมที่ห้องนั้น แล้วเอาออกจากห้องนี้" class="px-2 py-1 rounded bg-violet-800 hover:bg-violet-700 text-violet-100 text-[11px] cursor-pointer">➡️ ย้ายไป</button></span>` : ''}
           <button onclick="plSet(${i}).clear();plKeepScroll(${i},lhRender)" class="${b}">ล้างที่เลือก</button>` : '<span>ติ๊กหลายเพลง (Shift = เลือกเป็นช่วง) แล้วลากไปพร้อมกันได้</span>'}
       </div>`;
     }
@@ -2799,6 +2816,177 @@
       e.stopPropagation();
       if (plDrag) { const i = plDrag.i; plDrag = null; plKeepScroll(i, lhRender); }
     }
+    // the same song, even from another upload: same video, or the same name once the "official MV / lyrics / (...)" bits are gone
+    const lhNorm = (t) => String(t || '').toLowerCase()
+      .replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】|「[^」]*」|\{[^}]*\}/g, ' ')
+      .replace(/\|.*$/, ' ')
+      .replace(/official|music\s*video|lyric(s)?|visualizer|audio|\bm\/?v\b|\bhd\b|\b4k\b|เนื้อเพลง|ฟังเพลง|ออฟฟิเชียล/gi, ' ')
+      .replace(/[^\p{L}\p{N}]+/gu, '');
+    function lhDupOf(list, s, skipVid) {
+      const n = lhNorm(s.title);
+      return list.find((x) => x.videoId !== skipVid && (x.videoId === s.videoId || (n.length >= 4 && lhNorm(x.title) === n)));
+    }
+    function plFindDups(i) {
+      const a = lhCfg.halls[i].playlist || [], set = plSet(i), seen = new Map();
+      set.clear();
+      for (const x of a) { const k = lhNorm(x.title) || x.videoId; if (seen.has(k)) set.add(x.videoId); else seen.set(k, 1); }
+      plKeepScroll(i, lhRender);
+      showToast(set.size ? `เจอเพลงซ้ำ ${set.size} เพลง เลือกไว้ให้แล้ว (เก็บอันแรกไว้) กด ✕ ลบที่เลือก ได้เลย` : 'ไม่มีเพลงซ้ำในห้องนี้ ✅');
+    }
+    // copy / move the picked songs into another hall: songs it already has are not added twice; saved at once
+    async function plSendSel(i, mode) {
+      const t = +(document.getElementById('plTo' + i)?.value ?? -1);
+      const src = lhCfg.halls[i], dst = lhCfg.halls[t];
+      if (!dst || t === i) return showToast('เลือกห้องปลายทางก่อน', true);
+      dst.playlist = dst.playlist || [];
+      const set = plSet(i);
+      const songs = (src.playlist || []).filter((x) => set.has(x.videoId));
+      if (!songs.length) return;
+      const add = [], dup = [];
+      for (const x of songs) { const d = lhDupOf([...dst.playlist, ...add], x); if (d) dup.push([x, d]); else add.push({ ...x }); }
+      const over = add.length > 1000 - dst.playlist.length ? add.splice(Math.max(0, 1000 - dst.playlist.length)) : [];
+      const verb = mode === 'move' ? 'ย้าย' : 'คัดลอก';
+      const lines = [`${verb} ${songs.length} เพลง ไปห้อง "${dst.name || dst.id}"`, `• เพิ่มใหม่ ${add.length} เพลง`];
+      if (dup.length) {
+        lines.push(`• ซ้ำ มีในห้องนั้นอยู่แล้ว ${dup.length} เพลง (ไม่เพิ่มซ้ำ):`);
+        dup.slice(0, 8).forEach(([x, d]) => lines.push(`   - ${x.title.slice(0, 50)}${d.videoId === x.videoId ? '' : `  ≈ ${d.title.slice(0, 40)}`}`));
+        if (dup.length > 8) lines.push(`   ... อีก ${dup.length - 8} เพลง`);
+      }
+      if (over.length) lines.push(`• ห้องนั้นเต็ม 1000 เพลง: ใส่ไม่ได้ ${over.length} เพลง (ยังอยู่ห้องนี้)`);
+      if (mode === 'move') lines.push('', 'เพลงที่ย้ายได้ และเพลงที่ห้องนั้นมีอยู่แล้ว จะเอาออกจากห้องนี้');
+      lines.push('', 'กด ตกลง = บันทึกเลย');
+      if (!confirm(lines.join('\n'))) return;
+      dst.playlist.push(...add);
+      if (mode === 'move') {
+        const gone = new Set([...add, ...dup.map((d) => d[0])].map((x) => x.videoId));
+        src.playlist = src.playlist.filter((x) => !gone.has(x.videoId));
+      }
+      set.clear();
+      await lhSave(`${verb}ไปห้อง "${dst.name || dst.id}" แล้ว ${add.length} เพลง${dup.length ? ` · ซ้ำ ${dup.length} เพลงไม่เพิ่ม` : ''} ✅`);
+    }
+
+    // change a song to another clip (its MV, or the same song by another singer): search or paste a link; saved at once
+    let lhSwap = null;
+    function lhSwapOpen(i, vid) {
+      const x = (lhCfg.halls[i].playlist || []).find((s) => s.videoId === vid);
+      if (!x) return;
+      const q = String(x.title || '').replace(/\([^)]*\)|\[[^\]]*\]|【[^】]*】|\|.*$/g, ' ').replace(/official|music\s*video|\bm\/?v\b|lyrics?/gi, ' ').replace(/\s+/g, ' ').trim();
+      lhSwap = { i, vid, results: [], busy: false };
+      let el = document.getElementById('lhSwapBox');
+      if (!el) { el = document.createElement('div'); el.id = 'lhSwapBox'; document.body.appendChild(el); }
+      el.className = 'fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-3';
+      el.onclick = (e) => { if (e.target === el) lhSwapClose(); };
+      el.innerHTML = `<div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
+        <div class="flex items-center gap-2"><div class="text-sm font-extrabold text-amber-300 flex-1">🔄 เปลี่ยน MV / เปลี่ยนเป็นนักร้องคนอื่น</div><button onclick="lhSwapClose()" class="px-2 py-1 rounded bg-slate-800 text-xs cursor-pointer">ปิด ✕</button></div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800"><img src="${escP(x.thumbnail || `https://i.ytimg.com/vi/${x.videoId}/mqdefault.jpg`)}" class="w-20 h-12 rounded object-cover"><div class="min-w-0 flex-1"><div class="text-[11px] text-slate-500">เพลงเดิม</div><div class="text-xs text-white truncate">${escP(x.title)}</div><a href="https://www.youtube.com/watch?v=${escP(x.videoId)}" target="_blank" rel="noopener" class="text-[11px] text-sky-300 underline">▶ ฟังบน YouTube</a></div></div>
+        <div class="flex flex-wrap gap-1.5"><input id="lhSwapQ" value="${escP(q)}" onkeydown="if(event.key==='Enter')lhSwapFind()" placeholder="ชื่อเพลง + ชื่อนักร้องที่อยากได้" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+          <select id="lhSwapK" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">${[['mv', '🎬 MV'], ['audio', '🎵 เพลงล้วน'], ['karaoke', '🎤 คาราโอเกะ']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>
+          <button id="lhSwapB" onclick="lhSwapFind()" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">🔎 ค้นหา</button></div>
+        <div class="text-[11px] text-slate-500">พิมพ์ชื่อนักร้องคนที่อยากได้ต่อท้ายชื่อเพลงได้เลย เช่น "ชื่อเพลง ชื่อนักร้อง"</div>
+        <div class="flex flex-wrap gap-1.5"><input id="lhSwapL" placeholder="หรือวางลิงก์ YouTube ของคลิปที่อยากได้" class="flex-1 min-w-[200px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"><button onclick="lhSwapLink()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">ใช้ลิงก์นี้</button></div>
+        <div id="lhSwapR" class="space-y-1"></div>
+      </div>`;
+      lhSwapFind();
+    }
+    function lhSwapClose() { document.getElementById('lhSwapBox')?.remove(); lhSwap = null; }
+    async function lhSwapFind() {
+      if (!lhSwap) return;
+      const q = String(document.getElementById('lhSwapQ')?.value || '').trim();
+      const box = document.getElementById('lhSwapR');
+      if (!q) return;
+      box.innerHTML = '<div class="text-xs text-slate-400">⏳ กำลังค้นหา...</div>';
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/find`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: document.getElementById('lhSwapK')?.value || 'mv', q: [q] }) })).json();
+        lhSwap.results = ((d.results || [])[0]?.songs || []).filter((v) => v.videoId !== lhSwap.vid);
+      } catch { lhSwap.results = []; }
+      const pl = lhCfg.halls[lhSwap.i]?.playlist || [];
+      box.innerHTML = lhSwap.results.length
+        ? lhSwap.results.map((v, k) => {
+            const have = pl.find((x) => x.videoId === v.videoId);
+            return `<div class="flex items-center gap-2 p-1.5 rounded-xl bg-slate-950 border border-slate-800">
+              <a href="https://www.youtube.com/watch?v=${escP(v.videoId)}" target="_blank" rel="noopener" title="เปิดฟังบน YouTube" class="relative shrink-0"><img src="https://i.ytimg.com/vi/${escP(v.videoId)}/mqdefault.jpg" class="w-24 h-14 rounded object-cover"><span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/75 text-[10px] text-white">▶ ฟัง</span></a>
+              <div class="min-w-0 flex-1"><div class="text-xs text-white line-clamp-2">${escP(v.title)}</div><div class="text-[11px] text-slate-400 truncate">${escP(v.author || '')}${v.duration ? ` · ${Math.floor(v.duration / 60)}:${String(v.duration % 60).padStart(2, '0')}` : ''}${have ? ' · <span class="text-amber-300">มีในห้องนี้แล้ว</span>' : ''}</div></div>
+              <button onclick="lhSwapUse(${k})" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">ใช้อันนี้</button></div>`;
+          }).join('')
+        : '<div class="text-xs text-slate-400">ไม่เจอ ลองพิมพ์ชื่อเพลง + ชื่อนักร้องใหม่ หรือเปลี่ยนเป็นเพลงล้วน/คาราโอเกะ หรือวางลิงก์เอง</div>';
+    }
+    async function lhSwapLink() {
+      const id = lhVid(document.getElementById('lhSwapL')?.value);
+      if (!id) return showToast('ไม่พบลิงก์ YouTube', true);
+      let title = id, author = '';
+      try { const o = await (await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}`)).json(); title = o.title || id; author = String(o.author_name || '').replace(/ - Topic$/, ''); } catch {}
+      lhSwapPut({ videoId: id, title, author, duration: 0 });
+    }
+    function lhSwapUse(k) { const v = lhSwap?.results?.[k]; if (v) lhSwapPut(v); }
+    async function lhSwapPut(v) {
+      if (!lhSwap) return;
+      const { i, vid } = lhSwap;
+      const h = lhCfg.halls[i];
+      const j = (h.playlist || []).findIndex((x) => x.videoId === vid);
+      if (j < 0) return lhSwapClose();
+      const other = h.playlist.findIndex((x, k) => k !== j && x.videoId === v.videoId);
+      if (other >= 0 && !confirm(`คลิปนี้มีในห้องนี้อยู่แล้ว (ลำดับ ${other + 1})\nเปลี่ยนแล้วจะเหลือไว้อันเดียว ตรงตำแหน่งของเพลงเดิม ตกลงไหม?`)) return;
+      const old = h.playlist[j];
+      h.playlist[j] = { videoId: v.videoId, title: v.title || v.videoId, author: v.author || '', thumbnail: `https://i.ytimg.com/vi/${v.videoId}/mqdefault.jpg`, duration: Number(v.duration || 0), mvChecked: 1 };
+      if (other >= 0) h.playlist.splice(other, 1);
+      const set = plSet(i);
+      if (set.delete(old.videoId)) set.add(v.videoId);
+      lhSwapClose();
+      await lhSave(`เปลี่ยนเป็น "${String(v.title || '').slice(0, 40)}" แล้ว ✅`);
+    }
+
+    // what the hall plays now, the songs people asked for next and the last ones played: keep one in the playlist
+    const lhRecent = {};
+    async function lhRecentLoad(i) {
+      const h = lhCfg.halls[i];
+      if (!h) return;
+      lhRecent[h.id] = { ...(lhRecent[h.id] || {}), loading: true };
+      plKeepScroll(i, lhRender);
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/listen/recent?id=${encodeURIComponent(h.id)}`)).json();
+        lhRecent[h.id] = d.ok ? { now: d.now || null, queue: d.queue || [], hist: d.hist || [] } : { error: d.error || 'error' };
+      } catch (e) { lhRecent[h.id] = { error: e.message }; }
+      if (lhCfg.halls[i]?.id === h.id && lhOpen === i) plKeepScroll(i, lhRender);
+    }
+    function lhRecentBox(i) {
+      const h = lhCfg.halls[i], r = lhRecent[h.id];
+      const pl = h.playlist || [];
+      const head = `<div class="flex items-center gap-2"><div class="text-xs font-bold text-sky-300 flex-1">🎧 เพลงที่กำลังเล่น · คนขอ · เล่นไปแล้ว <span class="font-normal text-slate-500">กด ➕ เก็บเข้าเพลย์ลิสต์ห้องนี้</span></div><button onclick="lhRecentLoad(${i})" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] cursor-pointer">${r?.loading ? '⏳' : '↻'} โหลดใหม่</button></div>`;
+      if (!r || (r.loading && !r.now && !r.hist)) return `<div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">${head}${r ? '<div class="text-[11px] text-slate-500">กำลังโหลด...</div>' : ''}</div>`;
+      if (r.error) return `<div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">${head}<div class="text-[11px] text-rose-300">โหลดไม่ได้: ${escP(r.error)}</div></div>`;
+      const rows = [];
+      const seen = new Set();
+      const put = (x, tag, cls) => {
+        if (!x?.videoId || seen.has(x.videoId)) return;
+        seen.add(x.videoId);
+        rows.push({ x, tag, cls });
+      };
+      put(r.now, '▶ กำลังเล่น', 'bg-emerald-600 text-white');
+      (r.queue || []).forEach((x) => put(x, 'รอเล่น', 'bg-amber-600/80 text-white'));
+      (r.hist || []).forEach((x) => put(x, 'เล่นไปแล้ว', 'bg-slate-700 text-slate-200'));
+      const list = rows.map(({ x, tag, cls }) => {
+        const exact = pl.find((p) => p.videoId === x.videoId);
+        const like = !exact && lhDupOf(pl, x);
+        return `<div class="flex items-center gap-2 text-xs text-slate-300 py-0.5">
+          <span class="shrink-0 px-1.5 rounded text-[10px] font-bold ${cls}">${tag}</span>
+          <img src="https://i.ytimg.com/vi/${escP(x.videoId)}/default.jpg" class="w-10 h-7 rounded object-cover" loading="lazy">
+          <span class="flex-1 min-w-0 truncate">${escP(x.title || x.videoId)}${x.by ? ` <span class="text-fuchsia-300">· ขอโดย ${escP(x.by)}</span>` : ''}${like ? ` <span class="text-amber-300">· คล้ายกับที่มี: ${escP(like.title.slice(0, 30))}</span>` : ''}</span>
+          ${exact ? '<span class="shrink-0 text-[11px] text-emerald-300">✓ มีในเพลย์ลิสต์</span>' : `<button onclick="lhRecentAdd(${i},'${escP(x.videoId)}')" class="shrink-0 px-2 py-0.5 rounded bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold cursor-pointer">➕ เพิ่ม</button>`}
+        </div>`;
+      }).join('');
+      return `<div class="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-1.5">${head}<div class="max-h-48 overflow-y-auto pr-1">${list || '<div class="text-[11px] text-slate-500">ยังไม่มีเพลงเล่นในห้องนี้</div>'}</div></div>`;
+    }
+    async function lhRecentAdd(i, vid) {
+      const h = lhCfg.halls[i], r = lhRecent[h.id] || {};
+      const x = [r.now, ...(r.queue || []), ...(r.hist || [])].find((s) => s?.videoId === vid);
+      if (!x) return;
+      const like = lhDupOf(h.playlist || [], x);
+      if (like && like.videoId !== x.videoId && !confirm(`ในเพลย์ลิสต์มีเพลงคล้ายกันอยู่แล้ว:\n"${like.title}"\n\nยังจะเพิ่ม "${x.title}" อีกไหม?`)) return;
+      const n = lhPush(i, [{ videoId: x.videoId, title: x.title || x.videoId, author: x.author || '', thumbnail: `https://i.ytimg.com/vi/${x.videoId}/mqdefault.jpg`, duration: Number(x.duration || 0), mvChecked: 1 }]);
+      if (!n) return showToast((h.playlist || []).length >= 1000 ? 'เพลย์ลิสต์เต็ม 1000 เพลงแล้ว' : 'มีเพลงนี้แล้ว', true);
+      await lhSave(`เพิ่ม "${String(x.title || '').slice(0, 40)}" เข้าเพลย์ลิสต์แล้ว ✅`);
+    }
+
     function lhPlRm(i, j) { lhCfg.halls[i].playlist.splice(j, 1); plKeepScroll(i, lhRender); }
     function lhPlMv(i, j, d) { const a = lhCfg.halls[i].playlist; const k = j + d; if (k < 0 || k >= a.length) return; [a[j], a[k]] = [a[k], a[j]]; plKeepScroll(i, lhRender); }
     // show / hide a hall: saved at once
@@ -3741,6 +3929,9 @@
         items: Array.isArray(tr.items) ? tr.items : [],
       };
       document.getElementById('trendMasterEnabled').checked = configData.trendingSongs.enabled;
+      const autoChk = document.getElementById('trendAuto');
+      if (autoChk) autoChk.checked = tr.auto !== false;
+      trendAutoPreview();
       const webChk = document.getElementById('trendShowOnWeb');
       if (webChk) webChk.checked = configData.trendingSongs.showOnWeb;
       const tickChk = document.getElementById('trendShowTicker');
@@ -5152,6 +5343,21 @@
       renderSupporters();
     }
 
+    // what the apps add by themselves: the most sung songs of the last 30 days (the same list they read)
+    async function trendAutoPreview() {
+      const box = document.getElementById('trendAutoList');
+      if (!box) return;
+      box.innerHTML = '<div class="text-slate-500">กำลังโหลด...</div>';
+      try {
+        const d = await (await fetch(`${ADMIN_API}/api/trending?days=30`)).json();
+        const pinned = new Set((configData.trendingSongs?.items || []).map((x) => x.videoId));
+        const list = (d.items || []).filter((x) => !pinned.has(x.videoId));
+        box.innerHTML = list.length
+          ? list.map((x, k) => `<div class="flex items-center gap-1.5 min-w-0"><span class="w-5 text-right text-slate-500">${k + 1}</span><img src="https://i.ytimg.com/vi/${escP(x.videoId)}/default.jpg" class="w-8 h-6 rounded object-cover" loading="lazy"><span class="flex-1 min-w-0 truncate">${escP(x.title)}</span><span class="text-emerald-300 font-bold">${Number(x.playCount || 0)}×</span></div>`).join('')
+          : '<div class="text-slate-500">ยังไม่มีสถิติใน 30 วันล่าสุด</div>';
+      } catch { box.innerHTML = '<div class="text-rose-300">โหลดไม่ได้</div>'; }
+    }
+
     async function pullTrendingFromStats() {
       const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
       if (!ep) {
@@ -6487,6 +6693,7 @@
         enabled: document.getElementById('trendMasterEnabled').checked,
         showOnWeb: document.getElementById('trendShowOnWeb')?.checked !== false,
         showTicker: document.getElementById('trendShowTicker')?.checked !== false,
+        auto: document.getElementById('trendAuto')?.checked !== false,
         items: (configData.trendingSongs?.items || [])
           .filter((s) => s && s.videoId)
           .map((s) => ({
