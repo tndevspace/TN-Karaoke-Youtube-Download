@@ -49,8 +49,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "3.4.2",
-    "releaseNotes": "🔔 ปุ่มติดตามช่อง ในหน้าเล่นเพลงและห้องฟังเพลงด้วยกัน ชอบเพลงไหนกดติดตามช่อง YouTube ของเพลงนั้นได้เลย",
+    "latestVersion": "3.4.3",
+    "releaseNotes": "🔔 ปุ่มติดตามช่อง ในห้องฟังเพลงด้วยกันย้ายมาอยู่แถบล่าง ข้างจำนวนคนที่ฟังอยู่ กดง่ายขึ้น",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
