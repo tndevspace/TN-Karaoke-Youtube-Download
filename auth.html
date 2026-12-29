@@ -211,6 +211,7 @@
           cancel: 'ยกเลิกการเข้าสู่ระบบด้วย ' + nm + ' แล้ว ลองใหม่ หรือเลือกวิธีอื่นได้เลย',
           off: 'การเข้าสู่ระบบด้วย ' + nm + ' ยังไม่เปิดใช้งาน',
           banned: 'บัญชีนี้ถูกระงับการใช้งาน',
+          nosignup: 'ตอนนี้ปิดรับสมัครใหม่ด้วย ' + nm + ' ชั่วคราว ถ้ามีบัญชีอยู่แล้ว เข้าสู่ระบบด้วยวิธีเดิมได้เลย',
         }[serr] || 'เข้าสู่ระบบด้วย ' + nm + ' ไม่สำเร็จ กรุณาลองใหม่';
         setTimeout(() => showError('❌ ' + msg), 50);
       }
@@ -235,8 +236,11 @@
       try {
         const res = await fetch(API_BASE + '/api/auth/google/config');
         const cfg = await res.json();
-        if (!cfg.ok || !cfg.client_id) {
-          showError('ยังไม่ได้ตั้งค่า Google Client ID บนระบบ');
+        if (!cfg.ok || !cfg.client_id || cfg.enabled === false) {
+          // Google switched off on the admin page: no button; say so only when nothing else is offered
+          document.getElementById('loadingBox').classList.add('hidden');
+          document.getElementById('googleBtnSlot').classList.add('hidden');
+          if (document.getElementById('socialBtns').classList.contains('hidden')) showError('ตอนนี้ปิดการเข้าสู่ระบบชั่วคราว กรุณาลองใหม่ภายหลัง');
           return;
         }
         const waitGis = () => new Promise((resolve) => {

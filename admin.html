@@ -571,6 +571,16 @@
 
       <!-- TAB 1: Site Control & Maintenance -->
       <section id="panel-control" class="admin-panel hidden space-y-4">
+        <!-- Sign-in methods: which ways members may sign in / sign up (applies at once) -->
+        <div class="card p-5 sm:p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-white">🔐 วิธีสมัครสมาชิก / เข้าสู่ระบบ</h2>
+            <button type="button" id="authMethodsReload" class="h-8 px-3 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold cursor-pointer">↻ โหลดใหม่</button>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">เปิด / ปิดได้ทันที (มีผลภายใน 30 วินาที) • <b class="text-slate-200">เข้าสู่ระบบ</b> = คนที่มีบัญชีอยู่แล้วเข้าได้ • <b class="text-slate-200">รับสมัครใหม่</b> = คนใหม่สร้างบัญชีได้ (ปิดเข้าสู่ระบบ จะปิดรับสมัครด้วย) • บัญชีแอดมินเข้าได้เสมอ</p>
+          <div id="authMethodsList" class="space-y-2 text-sm text-slate-400">กำลังโหลด…</div>
+          <div id="authMethodsMsg" class="text-xs"></div>
+        </div>
         <div class="card p-5 sm:p-6 space-y-5">
           <h2 class="text-base font-extrabold text-white">🚦 สถานะการทำงานของเว็บไซต์และการดาวน์โหลด</h2>
 
@@ -8308,6 +8318,59 @@
       document.fonts?.ready.then(render);
       document.querySelector('[data-tab="promo"]')?.addEventListener('click', () => { setTimeout(render, 0); if (!listLoaded) loadList(); loadTvDefault(); });
       showEditing();
+    })();
+  </script>
+  <script>
+    // 🔐 sign-in methods switches (control tab)
+    (function () {
+      const NAMES = { google: ["Google", "🟦"], line: ["LINE", "🟩"], facebook: ["Facebook", "🔵"], email: ["อีเมล + รหัสผ่าน", "✉️"] };
+      const box = document.getElementById("authMethodsList");
+      const msg = document.getElementById("authMethodsMsg");
+      let cur = null;
+      const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
+      function sw(m, kind, on, disabled) {
+        return '<button type="button" data-am="' + m + '" data-kind="' + kind + '" ' + (disabled ? "disabled" : "") + ' class="h-9 min-w-[88px] px-3 rounded-lg text-xs font-extrabold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ' +
+          (on ? "bg-emerald-600 text-white" : "bg-slate-800 text-slate-400 border border-slate-700") + '">' + (on ? "✓ เปิด" : "✕ ปิด") + "</button>";
+      }
+      function render() {
+        if (!cur) return;
+        box.innerHTML = Object.keys(NAMES).map((m) => {
+          const v = cur[m] || { login: true, signup: true };
+          const note = v.ready ? (v.members ? "สมาชิก " + v.members + " คน" : "พร้อมใช้") : "ยังไม่ได้ใส่รหัส (ปุ่มยังไม่ขึ้นแม้จะเปิด)";
+          return '<div class="p-3 rounded-xl bg-slate-950/80 border ' + (v.login ? "border-slate-700" : "border-rose-500/40") + ' flex flex-col sm:flex-row sm:items-center gap-2">' +
+            '<div class="flex-1 min-w-0"><div class="font-extrabold text-white">' + NAMES[m][1] + " " + esc(NAMES[m][0]) + '</div><div class="text-[11px] ' + (v.ready ? "text-slate-400" : "text-amber-300") + '">' + esc(note) + "</div></div>" +
+            '<div class="flex items-center gap-3"><label class="text-[11px] text-slate-400 flex items-center gap-1.5">เข้าสู่ระบบ ' + sw(m, "login", v.login, false) + "</label>" +
+            '<label class="text-[11px] text-slate-400 flex items-center gap-1.5">รับสมัครใหม่ ' + sw(m, "signup", v.login && v.signup, !v.login) + "</label></div></div>";
+        }).join("");
+      }
+      async function load(post) {
+        msg.textContent = "";
+        try {
+          const res = await adminFetch(ADMIN_API + "/api/admin/auth-methods", post ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ methods: post }) } : {});
+          const j = await res.json();
+          if (!j.ok) throw new Error(j.error || "โหลดไม่สำเร็จ");
+          cur = j.methods;
+          render();
+          if (post) { msg.className = "text-xs text-emerald-300"; msg.textContent = "✅ บันทึกแล้ว มีผลภายใน 30 วินาที"; }
+        } catch (e) {
+          msg.className = "text-xs text-rose-300";
+          msg.textContent = "❌ " + e.message;
+        }
+      }
+      box.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-am]");
+        if (!b || b.disabled || !cur) return;
+        const m = b.dataset.am, kind = b.dataset.kind;
+        const next = {};
+        for (const k of Object.keys(NAMES)) next[k] = { login: cur[k].login, signup: cur[k].signup };
+        next[m][kind] = !next[m][kind];
+        if (kind === "signup" && next[m].signup) next[m].login = true;
+        const any = Object.values(next).some((v) => v.login);
+        if (!any && !confirm("ปิดการเข้าสู่ระบบทุกวิธี? สมาชิกทุกคน (ยกเว้นแอดมิน) จะเข้าสู่ระบบไม่ได้")) return;
+        load(next);
+      });
+      document.getElementById("authMethodsReload").addEventListener("click", () => load());
+      document.querySelector('[data-tab="control"]')?.addEventListener("click", () => load());
     })();
   </script>
 </body>
