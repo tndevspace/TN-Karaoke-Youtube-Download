@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>เข้าสู่ระบบด้วย Google — TN Karaoke KTV</title>
+  <title>เข้าสู่ระบบ — TN Karaoke KTV</title>
   <link rel="icon" type="image/png" href="./logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -13,7 +13,7 @@
     <img src="./logo.png" alt="TN Karaoke KTV" class="w-16 h-16 mx-auto rounded-2xl ring-1 ring-amber-400/50 shadow-lg" />
     <div>
       <h1 class="text-xl font-extrabold text-amber-300">เข้าสู่ระบบ TN Karaoke KTV</h1>
-      <p class="text-xs text-slate-400 mt-1">เลือกบัญชี Google เพื่อซิงก์เพลย์ลิสต์ข้าม Windows / macOS / Android</p>
+      <p class="text-xs text-slate-400 mt-1">เข้าสู่ระบบเพื่อซิงก์เพลย์ลิสต์และเพลงที่ชอบทุกเครื่อง</p>
     </div>
 
     <div id="remoteAppBox" class="hidden space-y-2">
@@ -21,10 +21,20 @@
         📱 อนุญาตด้วยแอป TN Karaoke ในมือถือนี้
       </a>
       <div class="text-[11px] text-slate-400">ถ้าล็อกอินแอปในมือถือไว้แล้ว กดปุ่มนี้แล้วกด "อนุญาต" ได้เลย ไม่ต้องล็อกอินใหม่</div>
-      <div class="pt-1 text-[11px] text-slate-500">— หรือล็อกอินด้วย Google ด้านล่าง —</div>
+      <div class="pt-1 text-[11px] text-slate-500">— หรือเข้าสู่ระบบด้านล่าง —</div>
     </div>
     <div id="loadingBox" class="text-xs text-cyan-300 py-3">⏳ กำลังโหลดปุ่ม Sign in with Google...</div>
     <div id="googleBtnSlot" class="flex justify-center min-h-[44px]"></div>
+    <div id="socialBtns" class="hidden space-y-2.5">
+      <a id="lineBtn" href="#" class="hidden mx-auto w-[300px] max-w-full h-11 rounded-full bg-[#06C755] hover:brightness-110 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path fill="#fff" d="M12 2.5C6.2 2.5 1.5 6.3 1.5 11c0 4.2 3.7 7.7 8.8 8.4.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8.1-6c1.5-1.6 2.3-3.3 2.3-5.3 0-4.7-4.7-8.5-10.5-8.5z"/><path fill="#06C755" d="M8.6 13.3H6.5V9.2a.5.5 0 0 0-1 0v4.6c0 .3.2.5.5.5h2.6a.5.5 0 0 0 0-1zm1.6-4.6a.5.5 0 0 0-.5.5v4.6a.5.5 0 0 0 1 0V9.2a.5.5 0 0 0-.5-.5zm5.2 0a.5.5 0 0 0-.5.5v2.9l-2.3-3.2a.5.5 0 0 0-.9.3v4.6a.5.5 0 0 0 1 0v-2.9l2.4 3.2a.5.5 0 0 0 .8-.3V9.2a.5.5 0 0 0-.5-.5zm3.7 1a.5.5 0 0 0 0-1h-2.6a.5.5 0 0 0-.5.5v4.6c0 .3.2.5.5.5h2.6a.5.5 0 0 0 0-1h-2.1v-1.3h2.1a.5.5 0 0 0 0-1h-2.1V9.7z"/></svg>
+        เข้าสู่ระบบด้วย LINE
+      </a>
+      <a id="fbBtn" href="#" class="hidden mx-auto w-[300px] max-w-full h-11 rounded-full bg-[#1877F2] hover:brightness-110 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path fill="#fff" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4h-3V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg>
+        เข้าสู่ระบบด้วย Facebook
+      </a>
+    </div>
     <div id="errorBox" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs text-rose-200"></div>
 
     <!-- Success Box -->
@@ -128,11 +138,19 @@
         });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ');
+        showSuccess(data);
+      } catch (err) {
+        showError('❌ ' + err.message);
+      }
+    }
 
+    function showSuccess(data) {
+        document.getElementById('socialBtns').classList.add('hidden');
         document.getElementById('loadingBox').classList.add('hidden');
         document.getElementById('googleBtnSlot').classList.add('hidden');
         document.getElementById('backToAppPreBtn')?.classList.add('hidden');
-        document.getElementById('userLabel').textContent = data.user.name + ' (' + data.user.email + ')';
+        const mail = /@no-email\.invalid$/.test(data.user.email || '') ? '' : data.user.email;
+        document.getElementById('userLabel').textContent = data.user.name + (mail ? ' (' + mail + ')' : '');
         const deepLink = 'tnkaraoke://auth?token=' + encodeURIComponent(data.token);
         document.getElementById('openAppBtn').href = deepLink;
         document.getElementById('tokenInput').value = data.token;
@@ -156,9 +174,61 @@
         }
         // Auto-open back into Desktop or Android app
         setTimeout(() => { window.location.href = deepLink; }, 400);
-      } catch (err) {
-        showError('❌ ' + err.message);
+    }
+
+    // LINE / Facebook: the button leaves for the provider; it comes back here with ?sr=<one-time id> (or ?serr=)
+    const SOCIAL_NAME = { line: 'LINE', facebook: 'Facebook' };
+    function socialStartUrl(p) {
+      const q = new URLSearchParams({ platform });
+      if (handoff) q.set('handoff', handoff);
+      if (params.get('remote') === '1') q.set('remote', '1');
+      return API_BASE + '/api/auth/' + p + '/start?' + q.toString();
+    }
+    async function initSocial() {
+      const sr = params.get('sr') || '';
+      const serr = params.get('serr') || '';
+      if (sr || serr) {
+        // keep the page address clean (no one-time id in history / reload)
+        const clean = new URLSearchParams(params);
+        ['sr', 'serr', 'sp'].forEach((k) => clean.delete(k));
+        try { history.replaceState(null, '', location.pathname + (clean.toString() ? '?' + clean.toString() : '')); } catch (e) {}
       }
+      if (/^[a-f0-9]{32}$/.test(sr)) {
+        document.getElementById('loadingBox').textContent = '⏳ กำลังเข้าสู่ระบบ...';
+        try {
+          const res = await fetch(API_BASE + '/api/auth/social/result?r=' + sr, { cache: 'no-store' });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error('หมดเวลาแล้ว กรุณากดเข้าสู่ระบบอีกครั้ง');
+          document.getElementById('googleBtnSlot').classList.add('hidden');
+          showSuccess(data);
+          return true;
+        } catch (err) {
+          showError('❌ ' + err.message);
+        }
+      } else if (serr) {
+        const nm = SOCIAL_NAME[params.get('sp')] || '';
+        const msg = {
+          cancel: 'ยกเลิกการเข้าสู่ระบบด้วย ' + nm + ' แล้ว ลองใหม่ หรือเลือกวิธีอื่นได้เลย',
+          off: 'การเข้าสู่ระบบด้วย ' + nm + ' ยังไม่เปิดใช้งาน',
+          banned: 'บัญชีนี้ถูกระงับการใช้งาน',
+        }[serr] || 'เข้าสู่ระบบด้วย ' + nm + ' ไม่สำเร็จ กรุณาลองใหม่';
+        setTimeout(() => showError('❌ ' + msg), 50);
+      }
+      let any = false;
+      for (const p of ['line', 'facebook']) {
+        try {
+          const cfg = await (await fetch(API_BASE + '/api/auth/' + p + '/config', { cache: 'no-store' })).json();
+          if (cfg.enabled) {
+            const a = document.getElementById(p === 'line' ? 'lineBtn' : 'fbBtn');
+            a.href = socialStartUrl(p);
+            a.classList.remove('hidden');
+            a.classList.add('flex');
+            any = true;
+          }
+        } catch (e) {}
+      }
+      if (any && document.getElementById('successBox').classList.contains('hidden')) document.getElementById('socialBtns').classList.remove('hidden');
+      return false;
     }
 
     async function initGoogleSignIn() {
@@ -201,7 +271,10 @@
       }
     }
 
-    window.addEventListener('load', initGoogleSignIn);
+    window.addEventListener('load', async () => {
+      const done = await initSocial();
+      if (!done) initGoogleSignIn();
+    });
   </script>
 </body>
 </html>
