@@ -49,8 +49,8 @@
     "macIntelUrl": ""
   },
   "appUpdate": {
-    "latestVersion": "3.7.1",
-    "releaseNotes": "🔑 เข้าสู่ระบบได้ทั้ง Google / LINE / Facebook ไม่มี Google ก็สมัครได้ • 📱 ปุ่มพอดีทุกขนาดจอ จอเล็กหรือแนวนอนก็กดได้ครบ",
+    "latestVersion": "3.7.5",
+    "releaseNotes": "💬 แชตขึ้นบนจอเพลงแบบไลฟ์สด ในห้องปาร์ตี้และห้องฟังเพลง • 📱 เมนูเลื่อนซ้ายขวาได้ พอดีทุกขนาดจอ",
     "forceUpdate": false,
     "winSetupUrl": "",
     "macDmgUrl": ""
