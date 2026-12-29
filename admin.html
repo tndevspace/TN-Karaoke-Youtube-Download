@@ -1545,8 +1545,12 @@
             <label class="space-y-1 block sm:col-span-2">แฮชแท็ก <input id="fbTags" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></label>
           </div>
           <div class="text-xs text-slate-300 space-y-1">
-            <div class="font-bold text-slate-200">เวลาโพสต์ (เวลาไทย) <span class="font-normal text-slate-500">เลือกได้สูงสุด 8 เวลา/วัน แนะนำ 2-3 เวลา</span></div>
-            <div id="fbHours" class="flex flex-wrap gap-1"></div>
+            <div class="font-bold text-slate-200">⏰ เวลาโพสต์ทุกวัน (เวลาไทย) <span class="font-normal text-slate-500">ถึงเวลาไหน ระบบโพสต์โพสต์ถัดไปจากคลังด้านล่าง · สูงสุด 12 เวลา/วัน</span></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="fbTimes" class="flex flex-wrap gap-1.5"></div>
+              <input type="time" step="900" id="fbTimeNew" value="12:00" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+              <button type="button" onclick="fbTimeAdd()" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มเวลา</button>
+            </div>
           </div>
           <div class="text-xs text-slate-300 space-y-1">
             <div class="font-bold text-slate-200">รูปแบบโพสต์ที่ให้สุ่ม</div>
@@ -1555,23 +1559,23 @@
           <div class="flex flex-wrap gap-4 text-xs text-slate-300">
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiText"> ให้ AI เขียนแคปชัน (ปิด = ใช้ข้อความสำเร็จรูป)</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ให้ AI วาดรูปประกอบ (ปิด = โพสต์ลิงก์)</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> โพสต์เฉพาะรายการรอโพสต์ (ไม่ให้ AI สร้างโพสต์เอง)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> ใช้เฉพาะโพสต์ในคลัง (คลังว่าง = ไม่โพสต์ ไม่ให้ AI แต่งเอง)</label>
+          </div>
+          <div id="fqPlan" class="p-4 rounded-2xl bg-slate-900 border border-emerald-800/60 space-y-2">
+            <div class="text-sm font-extrabold text-white">📅 ตารางโพสต์ที่จะเกิดขึ้น</div>
+            <div id="fqPlanList" class="space-y-1 text-xs text-slate-300">-</div>
           </div>
           <div id="fqCard" class="p-4 rounded-2xl bg-slate-900 border border-sky-800/60 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-extrabold text-white">🗓️ รายการรอโพสต์</span>
+              <span class="text-sm font-extrabold text-white">📚 คลังโพสต์</span>
               <span id="fqCount" class="text-[11px] text-slate-400"></span>
               <button type="button" onclick="fqNew()" class="ml-auto px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มโพสต์</button>
-              <button type="button" onclick="fqAct('clearDone')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">🧹 ล้างที่โพสต์แล้ว</button>
             </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">ตั้งเวลาไว้ = โพสต์ตามวันเวลานั้น (ระบบเช็คทุก 15 นาที) · ตั้ง 🔁 ทำซ้ำ = โพสต์ทุกวัน/ทุกสัปดาห์ เวลาเดิม · ไม่ตั้งเวลา = โพสต์ตามลำดับในรายการ ทีละโพสต์ ในเวลาโพสต์อัตโนมัติด้านบน (มาก่อนโพสต์ที่ AI สร้าง) · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">ถึงเวลาโพสต์แต่ละรอบ ระบบหยิบโพสต์ถัดไปตามลำดับ (▶ ถัดไป) ครบทุกโพสต์แล้ววนกลับไปโพสต์แรกเรื่อย ๆ · เลื่อน ▲▼ เพื่อเปลี่ยนลำดับ · ⏸ ปิด = ข้ามโพสต์นั้น · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
             <div id="fqForm" class="hidden p-3 rounded-xl bg-slate-950 border border-sky-700/60 space-y-2">
               <div class="text-xs font-extrabold text-sky-200" id="fqFormTitle">➕ เพิ่มโพสต์</div>
               <textarea id="fqText" rows="6" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" placeholder="ข้อความโพสต์"></textarea>
               <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                <label class="flex items-center gap-1.5">🕒 เวลาโพสต์ <input type="datetime-local" step="900" id="fqAt" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white"></label>
-                <button type="button" onclick="document.getElementById('fqAt').value=''" class="px-2 py-1 rounded bg-slate-800 text-slate-300 cursor-pointer">ไม่ตั้งเวลา (ตามคิว)</button>
-                <label class="flex items-center gap-1.5">🔁 ทำซ้ำ <select id="fqRepeat" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white"><option value="none">ไม่ซ้ำ (ครั้งเดียว)</option><option value="daily">ทุกวัน เวลาเดิม</option><option value="weekly">ทุกสัปดาห์ วันและเวลาเดิม</option></select></label>
                 <label class="flex items-center gap-1.5"><input type="checkbox" id="fqLink" checked> เติมลิงก์ + แฮชแท็กท้ายโพสต์</label>
                 <label class="flex items-center gap-1.5"><input type="checkbox" id="fqOn" checked> เปิดใช้</label>
               </div>
@@ -1600,7 +1604,7 @@
               <label class="text-xs text-slate-300 flex items-center gap-1"><input type="checkbox" id="fbPrevImg"> วาดรูปด้วย</label>
               <button onclick="fbPreview()" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">สร้างตัวอย่าง</button>
               <button onclick="fbPostNow()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📤 โพสต์ข้อความนี้เลย</button>
-              <button onclick="fqFromPreview()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ ใส่รายการรอโพสต์</button>
+              <button onclick="fqFromPreview()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ ใส่คลังโพสต์</button>
             </div>
             <textarea id="fbPrevText" rows="8" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="กด สร้างตัวอย่าง (แก้ข้อความได้ก่อนกดโพสต์)"></textarea>
             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
@@ -2306,7 +2310,7 @@
         document.getElementById('fbAiText').checked = fbCfg.aiText;
         document.getElementById('fbAiImage').checked = fbCfg.aiImage;
         document.getElementById('fbQueueOnly').checked = Boolean(fbCfg.queueOnly);
-        document.getElementById('fbHours').innerHTML = Array.from({ length: 24 }, (_, h) => `<label class="px-2 py-1 rounded-lg border border-slate-700 cursor-pointer ${fbCfg.hours.includes(h) ? 'bg-emerald-700/40' : 'bg-slate-950'}"><input type="checkbox" class="hidden fbHour" value="${h}" ${fbCfg.hours.includes(h) ? 'checked' : ''} onchange="this.parentNode.classList.toggle('bg-emerald-700/40',this.checked);this.parentNode.classList.toggle('bg-slate-950',!this.checked)">${String(h).padStart(2, '0')}:00</label>`).join('');
+        fbTimesRender(); fqPlan();
         document.getElementById('fbFormats').innerHTML = fbFormats.map((f) => `<label class="flex items-center gap-1"><input type="checkbox" class="fbFmt" value="${f.id}" ${fbCfg.formats[f.id] !== false ? 'checked' : ''}> ${escP(f.name)}</label>`).join('');
         const sel = document.getElementById('fbPrevFmt');
         sel.innerHTML = '<option value="">สุ่มรูปแบบ</option>' + fbFormats.map((f) => `<option value="${f.id}">${escP(f.name)}</option>`).join('');
@@ -2329,7 +2333,7 @@
         aiText: document.getElementById('fbAiText').checked,
         aiImage: document.getElementById('fbAiImage').checked,
         queueOnly: document.getElementById('fbQueueOnly').checked,
-        hours: [...document.querySelectorAll('.fbHour:checked')].map((x) => +x.value),
+        times: (fbCfg && fbCfg.times) || [],
         formats: Object.fromEntries([...document.querySelectorAll('.fbFmt')].map((x) => [x.value, x.checked])),
       };
       try {
@@ -2412,10 +2416,66 @@
       } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); }
       finally { btn.disabled = false; btn.textContent = '🎨 ให้ AI วาดใหม่'; }
     }
-    // ---- waiting-post list ----
-    let fqItems = [], fqEditId = '', fqImg = null; // fqImg: null | { mode: 'url'|'data'|'keep', src }
-    const fqLocal = (ms) => { const d = new Date(ms); return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
-    const fqWhen = (ms) => new Date(ms).toLocaleString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+    // ---- daily times + post library (loops in order) ----
+    let fqItems = [], fqCursor = '', fqEditId = '', fqImg = null; // fqImg: null | { mode: 'url'|'data'|'keep', src }
+    const fqDay = (ms) => {
+      const th = new Date(ms + 7 * 3600e3), now = new Date(Date.now() + 7 * 3600e3);
+      const d0 = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()), d1 = Date.UTC(th.getUTCFullYear(), th.getUTCMonth(), th.getUTCDate());
+      const diff = Math.round((d1 - d0) / 864e5);
+      return diff === 0 ? 'วันนี้' : diff === 1 ? 'พรุ่งนี้' : th.toLocaleDateString('th-TH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+    };
+    const fqWhen = (ms) => new Date(ms).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    function fbTimesRender() {
+      const t = (fbCfg && fbCfg.times) || [];
+      document.getElementById('fbTimes').innerHTML = t.length ? t.map((x) => `<span class="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-lg bg-emerald-800/50 border border-emerald-600/60 text-sm font-bold text-emerald-100">${x} <button type="button" onclick="fbTimeDel('${x}')" class="w-5 h-5 rounded bg-black/30 hover:bg-rose-700 text-[11px] cursor-pointer" title="ลบเวลานี้">✕</button></span>`).join('') : '<span class="text-slate-500">ยังไม่มีเวลาโพสต์</span>';
+    }
+    async function fbTimeAdd() {
+      const v = document.getElementById('fbTimeNew').value;
+      const m = /^(\d{2}):(\d{2})$/.exec(v || '');
+      if (!m) return showToast('เลือกเวลาก่อน', true);
+      const mm = String(Math.floor(+m[2] / 15) * 15).padStart(2, '0');
+      const t = `${m[1]}:${mm}`;
+      if (mm !== m[2]) showToast(`ปัดเป็น ${t} (ระบบโพสต์ทุก 15 นาที)`);
+      if (!fbCfg) return;
+      if ((fbCfg.times || []).includes(t)) return showToast('มีเวลานี้แล้ว', true);
+      if ((fbCfg.times || []).length >= 12) return showToast('ได้สูงสุด 12 เวลา/วัน', true);
+      fbCfg.times = [...(fbCfg.times || []), t].sort();
+      fbTimesRender(); fqPlan(); await fbSave();
+    }
+    async function fbTimeDel(t) {
+      if (!fbCfg) return;
+      fbCfg.times = (fbCfg.times || []).filter((x) => x !== t);
+      fbTimesRender(); fqPlan(); await fbSave();
+    }
+    function fqNextFrom(cursor) {
+      if (!fqItems.some((x) => x.on)) return null;
+      const start = fqItems.findIndex((x) => x.id === cursor);
+      for (let k = 1; k <= fqItems.length; k++) { const it = fqItems[(start + k + fqItems.length) % fqItems.length]; if (it.on) return it; }
+      return null;
+    }
+    // the next posts: each daily time from now on, paired with the library post it will use
+    function fqPlan() {
+      const box = document.getElementById('fqPlanList');
+      if (!box || !fbCfg) return;
+      const times = fbCfg.times || [];
+      if (!fbCfg.enabled) { box.innerHTML = '<div class="p-2 rounded-lg bg-amber-950/50 border border-amber-700/50 text-amber-200">⚠️ ยังไม่ได้ติ๊ก "เปิดโพสต์อัตโนมัติ" ด้านบน ระบบจะยังไม่โพสต์ (ติ๊กแล้วกด 💾 บันทึก)</div>'; return; }
+      if (!times.length) { box.innerHTML = '<div class="text-slate-500">ยังไม่มีเวลาโพสต์ เพิ่มเวลาที่ ⏰ ด้านบน</div>'; return; }
+      const slots = [];
+      const now = Date.now();
+      const nowTh = new Date(now + 7 * 3600e3);
+      const base = Date.UTC(nowTh.getUTCFullYear(), nowTh.getUTCMonth(), nowTh.getUTCDate()) - 7 * 3600e3; // Thai midnight today
+      for (let d = 0; d < 8 && slots.length < 10; d++) for (const t of times) {
+        const ms = base + d * 864e5 + (+t.slice(0, 2)) * 3600e3 + (+t.slice(3)) * 60e3;
+        if (ms + 14 * 60e3 > now && slots.length < 10) slots.push({ ms, t });
+      }
+      let cur = fqCursor, any = fqItems.some((x) => x.on);
+      box.innerHTML = slots.map((sl) => {
+        let what;
+        if (any) { const it = fqNextFrom(cur); cur = it.id; const n = fqItems.indexOf(it) + 1; what = `<span class="px-1.5 rounded bg-sky-900/60 text-sky-200 font-bold">#${n}</span> ${it.thumb ? '🖼️ ' : ''}${escP((it.text || '(ไม่มีข้อความ)').split('\n')[0].slice(0, 70))}`; }
+        else what = fbCfg.queueOnly ? '<span class="text-slate-500">— คลังว่าง ไม่โพสต์ —</span>' : '<span class="text-fuchsia-300">🤖 AI แต่งโพสต์ให้ (คลังว่าง)</span>';
+        return `<div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-950 border border-slate-800"><span class="min-w-[9.5rem] shrink-0 whitespace-nowrap font-bold text-emerald-200">${fqDay(sl.ms)} ${sl.t}</span><span class="min-w-0 truncate">${what}</span></div>`;
+      }).join('');
+    }
     function fqSetImg(v) {
       fqImg = v;
       const img = document.getElementById('fqImgEl'), none = document.getElementById('fqNoImg');
@@ -2424,46 +2484,46 @@
     }
     async function fqCall(body) {
       const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/queue`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined)).json();
-      if (d.items) { fqItems = d.items; fqRender(); }
+      if (d.items) { fqItems = d.items; if (typeof d.cursor === 'string') fqCursor = d.cursor; fqRender(); }
       if (!d.ok) throw new Error(d.error || 'failed');
       return d;
     }
     async function fqLoad() {
-      try { await fqCall(); } catch (e) { document.getElementById('fqList').textContent = 'โหลดรายการไม่ได้: ' + e.message; }
+      try { await fqCall(); } catch (e) { document.getElementById('fqList').textContent = 'โหลดคลังไม่ได้: ' + e.message; }
     }
     function fqRender() {
       const box = document.getElementById('fqList');
-      const waiting = fqItems.filter((x) => x.status !== 'done');
-      document.getElementById('fqCount').textContent = fqItems.length ? `รอโพสต์ ${waiting.filter((x) => x.on).length} · ปิดอยู่ ${waiting.filter((x) => !x.on).length} · โพสต์แล้ว ${fqItems.length - waiting.length}` : '';
-      if (!fqItems.length) { box.innerHTML = '<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-slate-500">ยังไม่มีโพสต์ในรายการ กด ➕ เพิ่มโพสต์</div>'; return; }
-      let line = 0;
-      box.innerHTML = fqItems.map((x, i) => {
-        let badge;
-        if (x.status === 'done') badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-200">✅ โพสต์แล้ว ${x.postedAt ? fqWhen(x.postedAt) : ''}</span>${x.postId ? ` <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.postId)}">ดูโพสต์</a>` : ''}`;
-        else if (x.status === 'error') badge = `<span class="px-1.5 py-0.5 rounded bg-rose-900/60 text-rose-200">❌ โพสต์ไม่ได้: ${escP(x.err || '')}</span>`;
-        else if (!x.on) badge = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⏸ ปิดอยู่</span>';
-        else if (x.at && x.repeat && x.repeat !== 'none') badge = `<span class="px-1.5 py-0.5 rounded bg-teal-900/60 text-teal-200">🔁 ${x.repeat === 'daily' ? 'ทุกวัน' : 'ทุกสัปดาห์'} · ครั้งถัดไป ${fqWhen(x.at)}</span>${x.count ? ` <span class="text-slate-400">โพสต์แล้ว ${x.count} ครั้ง</span>` : ''}${x.postId ? ` <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.postId)}">ล่าสุด</a>` : ''}`;
-        else if (x.at) badge = `<span class="px-1.5 py-0.5 rounded ${x.at < Date.now() ? 'bg-amber-900/60 text-amber-200' : 'bg-sky-900/60 text-sky-200'}">🕒 ${fqWhen(x.at)}${x.at < Date.now() ? ' (ถึงเวลาแล้ว รอระบบโพสต์)' : ''}</span>`;
-        else badge = `<span class="px-1.5 py-0.5 rounded bg-violet-900/60 text-violet-200">📋 ตามคิว ลำดับที่ ${++line}</span>`;
+      const on = fqItems.filter((x) => x.on).length;
+      document.getElementById('fqCount').textContent = fqItems.length ? `ใช้อยู่ ${on} · ปิด ${fqItems.length - on}` : '';
+      const next = fqNextFrom(fqCursor);
+      if (!fqItems.length) box.innerHTML = '<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-slate-500">คลังยังว่าง กด ➕ เพิ่มโพสต์</div>';
+      else box.innerHTML = fqItems.map((x, i) => {
+        const tags = [];
+        if (next && next.id === x.id) tags.push('<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-extrabold">▶ ถัดไป</span>');
+        if (!x.on) tags.push('<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⏸ ปิด (ข้าม)</span>');
+        if (x.status === 'error') tags.push(`<span class="px-1.5 py-0.5 rounded bg-rose-900/60 text-rose-200">❌ ครั้งล่าสุดโพสต์ไม่ได้: ${escP(x.err || '')}</span>`);
+        if (x.count) tags.push(`<span class="text-slate-400">โพสต์แล้ว ${x.count} ครั้ง · ล่าสุด ${fqWhen(x.postedAt)}</span>${x.postId ? ` <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.postId)}">ดูโพสต์</a>` : ''}`);
         const btn = (act, label, cls = 'bg-slate-800 hover:bg-slate-700 text-slate-200') => `<button type="button" onclick="fqAct('${act}','${x.id}')" class="px-2 py-1 rounded ${cls} font-bold cursor-pointer">${label}</button>`;
-        return `<div class="p-2.5 rounded-xl bg-slate-950 border ${x.status === 'done' ? 'border-slate-800 opacity-70' : x.on ? 'border-slate-700' : 'border-slate-800 opacity-60'} flex gap-2.5">
-          <div class="flex flex-col gap-1 shrink-0">
+        return `<div class="p-2.5 rounded-xl bg-slate-950 border ${next && next.id === x.id ? 'border-emerald-600' : x.on ? 'border-slate-700' : 'border-slate-800 opacity-60'} flex gap-2.5">
+          <div class="flex flex-col items-center gap-1 shrink-0">
+            <span class="text-sm font-extrabold text-sky-200">#${i + 1}</span>
             <button type="button" onclick="fqMove('${x.id}',-1)" ${i === 0 ? 'disabled' : ''} class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 cursor-pointer" title="เลื่อนขึ้น">▲</button>
             <button type="button" onclick="fqMove('${x.id}',1)" ${i === fqItems.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 cursor-pointer" title="เลื่อนลง">▼</button>
           </div>
           ${x.thumb ? `<img src="${escP(x.thumb)}" loading="lazy" class="w-20 h-20 rounded-lg object-cover border border-slate-700 shrink-0">` : '<div class="w-20 h-20 rounded-lg border border-dashed border-slate-700 text-[10px] text-slate-500 flex items-center justify-center shrink-0">ไม่มีรูป</div>'}
           <div class="min-w-0 flex-1 space-y-1.5">
-            <div class="flex flex-wrap items-center gap-1.5">${badge}</div>
+            ${tags.length ? `<div class="flex flex-wrap items-center gap-1.5">${tags.join(' ')}</div>` : ''}
             <div class="whitespace-pre-line text-slate-200 line-clamp-3">${escP(x.text || '(ไม่มีข้อความ)')}</div>
             <div class="flex flex-wrap gap-1">
               ${btn('edit', '✏️ แก้ไข')}
-              ${x.status === 'done' ? btn('requeue', '🔁 ใส่คิวอีกครั้ง') : btn('toggle', x.on ? '⏸ ปิด' : '▶ เปิด')}
-              ${x.status !== 'done' ? btn('post', '📤 โพสต์เลย', 'bg-sky-800 hover:bg-sky-700 text-white') : ''}
+              ${btn('toggle', x.on ? '⏸ ปิด' : '▶ เปิด')}
+              ${btn('post', '📤 โพสต์เลย', 'bg-sky-800 hover:bg-sky-700 text-white')}
               ${btn('delete', '🗑️ ลบ', 'bg-rose-900/60 hover:bg-rose-800 text-rose-100')}
             </div>
           </div>
         </div>`;
       }).join('');
+      fqPlan();
     }
     function fqOpen(title) {
       document.getElementById('fqFormTitle').textContent = title;
@@ -2473,10 +2533,8 @@
     function fqNew() {
       fqEditId = '';
       document.getElementById('fqText').value = '';
-      document.getElementById('fqAt').value = '';
       document.getElementById('fqLink').checked = true;
       document.getElementById('fqOn').checked = true;
-      document.getElementById('fqRepeat').value = 'none';
       fqSetImg(null);
       fqOpen('➕ เพิ่มโพสต์');
     }
@@ -2495,15 +2553,10 @@
       fqOpen('➕ เพิ่มโพสต์ (จากตัวอย่าง)');
     }
     async function fqSave() {
-      const atV = document.getElementById('fqAt').value;
-      const at = atV ? new Date(atV).getTime() : null;
-      const repeat = document.getElementById('fqRepeat').value;
-      if (repeat !== 'none' && !at) return showToast('โพสต์ซ้ำต้องตั้งวันเวลาครั้งแรกด้วย', true);
-      if (at && at < Date.now() - 60000 && !confirm('เวลาที่ตั้งผ่านไปแล้ว ระบบจะโพสต์ในรอบถัดไป (ภายใน 15 นาที) ใช่ไหม?')) return;
       const body = {
         action: 'save', id: fqEditId || undefined,
         text: document.getElementById('fqText').value,
-        at, repeat, addLink: document.getElementById('fqLink').checked, on: document.getElementById('fqOn').checked,
+        addLink: document.getElementById('fqLink').checked, on: document.getElementById('fqOn').checked,
         imageMode: !fqImg ? 'none' : fqImg.mode,
         imageUrl: fqImg && fqImg.mode === 'url' ? fqImg.src : '',
         image: fqImg && fqImg.mode === 'data' ? fqImg.src : '',
@@ -2512,7 +2565,7 @@
       btn.disabled = true;
       try {
         await fqCall(body);
-        showToast(fqEditId ? 'แก้ไขโพสต์แล้ว ✅' : 'เพิ่มโพสต์ในรายการแล้ว ✅');
+        showToast(fqEditId ? 'แก้ไขโพสต์แล้ว ✅' : 'เพิ่มโพสต์ในคลังแล้ว ✅');
         fqClose();
       } catch (e) { showToast('บันทึกไม่ได้: ' + e.message, true); }
       finally { btn.disabled = false; }
@@ -2523,17 +2576,14 @@
         if (!x) return;
         fqEditId = id;
         document.getElementById('fqText').value = x.text || '';
-        document.getElementById('fqAt').value = x.at ? fqLocal(x.at) : '';
         document.getElementById('fqLink').checked = x.addLink !== false;
         document.getElementById('fqOn').checked = x.on !== false;
-        document.getElementById('fqRepeat').value = x.repeat || 'none';
         fqSetImg(x.thumb ? { mode: 'keep', src: x.thumb } : null);
-        fqOpen('✏️ แก้ไขโพสต์');
+        fqOpen('✏️ แก้ไขโพสต์ #' + (fqItems.indexOf(x) + 1));
         return;
       }
-      if (act === 'delete' && !confirm('ลบโพสต์นี้ออกจากรายการ?')) return;
-      if (act === 'post' && !confirm('โพสต์รายการนี้ลงเพจตอนนี้เลย?')) return;
-      if (act === 'clearDone' && !confirm('ลบรายการที่โพสต์แล้วทั้งหมดออกจากรายการ? (โพสต์บนเพจยังอยู่)')) return;
+      if (act === 'delete' && !confirm('ลบโพสต์นี้ออกจากคลัง?')) return;
+      if (act === 'post' && !confirm('โพสต์อันนี้ลงเพจตอนนี้เลย? (ลำดับรอบอัตโนมัติไม่เปลี่ยน)')) return;
       try {
         await fqCall({ action: act, id });
         if (act === 'post') { showToast('โพสต์ลงเพจแล้ว ✅'); fbLoad(); }
