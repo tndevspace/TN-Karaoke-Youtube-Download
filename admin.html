@@ -1565,7 +1565,28 @@
               <button onclick="fbPostNow()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📤 โพสต์ข้อความนี้เลย</button>
             </div>
             <textarea id="fbPrevText" rows="8" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="กด สร้างตัวอย่าง (แก้ข้อความได้ก่อนกดโพสต์)"></textarea>
-            <img id="fbPrevImgEl" class="hidden max-w-xs rounded-xl border border-slate-700">
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <div class="text-xs font-bold text-slate-300">🖼️ รูปที่จะโพสต์</div>
+              <div class="flex flex-wrap items-start gap-3">
+                <img id="fbPrevImgEl" class="hidden w-48 max-w-full rounded-xl border border-slate-700 object-cover">
+                <div id="fbNoImg" class="w-48 h-32 rounded-xl border border-dashed border-slate-700 text-[11px] text-slate-500 flex items-center justify-center text-center p-2">ไม่มีรูป<br>(โพสต์เป็นลิงก์)</div>
+                <div class="flex flex-col gap-1.5">
+                  <button type="button" onclick="fbPickOpen()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🗂️ เลือกรูปเก่า</button>
+                  <button type="button" onclick="document.getElementById('fbUpload').click()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">📁 อัปโหลดรูปเอง</button>
+                  <button type="button" onclick="fbDraw()" id="fbDrawBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🎨 ให้ AI วาดใหม่</button>
+                  <button type="button" onclick="fbSetImg(null)" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 text-xs font-bold cursor-pointer text-left">🗑️ ลบรูป</button>
+                  <input type="file" id="fbUpload" accept="image/*" class="hidden" onchange="fbUploadPick(this)">
+                </div>
+              </div>
+              <div id="fbPicker" class="hidden space-y-2">
+                <div class="flex items-center gap-2 text-xs">
+                  <button type="button" data-fbsrc="promo" onclick="fbPickTab('promo')" class="fbsrc px-2.5 py-1 rounded-lg font-bold cursor-pointer">รูปโปรโมทที่ทำไว้</button>
+                  <button type="button" data-fbsrc="page" onclick="fbPickTab('page')" class="fbsrc px-2.5 py-1 rounded-lg font-bold cursor-pointer">รูปที่เคยโพสต์บนเพจ</button>
+                  <button type="button" onclick="document.getElementById('fbPicker').classList.add('hidden')" class="ml-auto px-2 py-1 text-slate-400 hover:text-white cursor-pointer">ปิด ✕</button>
+                </div>
+                <div id="fbPickGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-80 overflow-y-auto"></div>
+              </div>
+            </div>
           </div>
           <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
             <div class="text-sm font-extrabold text-white mb-2">🗂 โพสต์ล่าสุด</div>
@@ -2277,23 +2298,91 @@
         fbLoad();
       } catch (e) { showToast('บันทึกไม่ได้: ' + e.message, true); }
     }
+    // the picture that goes with "post now": null = no picture, { mode: 'url'|'data', src }
+    let fbImg = null, fbPics = null, fbPickSrc = 'promo';
+    function fbSetImg(v) {
+      fbImg = v;
+      const img = document.getElementById('fbPrevImgEl'), none = document.getElementById('fbNoImg');
+      if (v) { img.src = v.src; img.classList.remove('hidden'); none.classList.add('hidden'); }
+      else { img.removeAttribute('src'); img.classList.add('hidden'); none.classList.remove('hidden'); }
+    }
+    async function fbPickOpen() {
+      document.getElementById('fbPicker').classList.remove('hidden');
+      const grid = document.getElementById('fbPickGrid');
+      if (!fbPics) {
+        grid.innerHTML = '<div class="col-span-full text-xs text-slate-400">กำลังโหลดรูป...</div>';
+        try {
+          const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/pictures`)).json();
+          if (!d.ok) throw new Error(d.error || 'failed');
+          fbPics = d;
+        } catch (e) { grid.innerHTML = `<div class="col-span-full text-xs text-rose-300">โหลดรูปไม่ได้: ${escP(e.message)}</div>`; return; }
+      }
+      fbPickTab(fbPickSrc);
+    }
+    function fbPickTab(src) {
+      fbPickSrc = src;
+      document.querySelectorAll('.fbsrc').forEach((b) => { b.className = 'fbsrc px-2.5 py-1 rounded-lg font-bold cursor-pointer ' + (b.dataset.fbsrc === src ? 'bg-sky-700 text-white' : 'bg-slate-800 text-slate-300'); });
+      const list = (fbPics && fbPics[src]) || [];
+      const grid = document.getElementById('fbPickGrid');
+      grid.innerHTML = list.length ? '' : `<div class="col-span-full text-xs text-slate-400">${src === 'page' ? 'ยังไม่มีรูปบนเพจ' : 'ยังไม่มีรูปโปรโมท'}</div>`;
+      list.forEach((x) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.title = x.name || x.at || '';
+        b.className = 'aspect-square rounded-lg overflow-hidden border border-slate-700 hover:border-sky-400 cursor-pointer bg-slate-900';
+        b.innerHTML = `<img src="${escP(x.thumb || x.url)}" loading="lazy" class="w-full h-full object-cover">`;
+        b.onclick = () => { fbSetImg({ mode: 'url', src: x.url }); document.getElementById('fbPicker').classList.add('hidden'); };
+        grid.appendChild(b);
+      });
+    }
+    function fbUploadPick(inp) {
+      const f = inp.files && inp.files[0];
+      inp.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)) return showToast('เลือกไฟล์รูปเท่านั้น', true);
+      const im = new Image();
+      im.onload = () => {
+        // shrink big photos: longest side 2048 px, JPEG
+        const k = Math.min(1, 2048 / Math.max(im.width, im.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(im.src);
+        fbSetImg({ mode: 'data', src: c.toDataURL('image/jpeg', 0.9) });
+      };
+      im.onerror = () => showToast('เปิดไฟล์รูปนี้ไม่ได้', true);
+      im.src = URL.createObjectURL(f);
+    }
+    async function fbDraw() {
+      const btn = document.getElementById('fbDrawBtn');
+      btn.disabled = true; btn.textContent = '🎨 กำลังวาด...';
+      try {
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/draw`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: document.getElementById('fbPrevText').dataset.format || document.getElementById('fbPrevFmt').value }) })).json();
+        if (!d.ok) throw new Error(d.error || 'failed');
+        fbSetImg({ mode: 'data', src: d.image });
+      } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); }
+      finally { btn.disabled = false; btn.textContent = '🎨 ให้ AI วาดใหม่'; }
+    }
     async function fbPreview() {
-      const ta = document.getElementById('fbPrevText'), img = document.getElementById('fbPrevImgEl');
-      ta.value = 'กำลังให้ AI เขียน...'; img.classList.add('hidden');
+      const ta = document.getElementById('fbPrevText');
+      ta.value = 'กำลังให้ AI เขียน...'; fbSetImg(null);
       try {
         const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: document.getElementById('fbPrevFmt').value, image: document.getElementById('fbPrevImg').checked }) })).json();
         if (!d.ok) throw new Error(d.error || 'failed');
         ta.value = d.message; ta.dataset.format = d.format;
-        if (d.image) { img.src = d.image; img.classList.remove('hidden'); }
+        if (d.image) fbSetImg({ mode: /^data:/.test(d.image) ? 'data' : 'url', src: d.image });
       } catch (e) { ta.value = ''; showToast('สร้างตัวอย่างไม่ได้: ' + e.message, true); }
     }
     async function fbPostNow() {
       const ta = document.getElementById('fbPrevText');
-      if (!confirm(ta.value.trim() ? 'โพสต์ข้อความนี้ลงเพจตอนนี้เลย?' : 'ให้ระบบสร้างโพสต์ใหม่แล้วโพสต์ลงเพจตอนนี้เลย?')) return;
+      const typed = ta.value.trim() && ta.value !== 'กำลังให้ AI เขียน...';
+      if (!confirm(typed ? (fbImg ? 'โพสต์ข้อความนี้พร้อมรูปที่เลือกลงเพจตอนนี้เลย?' : 'โพสต์ข้อความนี้ (ไม่มีรูป) ลงเพจตอนนี้เลย?') : 'ให้ระบบสร้างโพสต์ใหม่แล้วโพสต์ลงเพจตอนนี้เลย?')) return;
       // the text box holds the whole post (link + hashtags): send only the part above them
       const text = ta.value.split('\n\n👉')[0].trim();
       try {
-        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/now`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: ta.dataset.format || document.getElementById('fbPrevFmt').value, text }) })).json();
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/now`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ format: ta.dataset.format || document.getElementById('fbPrevFmt').value, text }, typed ? (fbImg ? { imageMode: fbImg.mode, imageUrl: fbImg.mode === 'url' ? fbImg.src : '', image: fbImg.mode === 'data' ? fbImg.src : '' } : { imageMode: 'none' }) : {})) })).json();
         if (!d.ok) throw new Error(d.error || 'failed');
         showToast('โพสต์ลงเพจแล้ว ✅');
         fbLoad();
