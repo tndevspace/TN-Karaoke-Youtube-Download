@@ -1564,13 +1564,14 @@
               <button type="button" onclick="fqNew()" class="ml-auto px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มโพสต์</button>
               <button type="button" onclick="fqAct('clearDone')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">🧹 ล้างที่โพสต์แล้ว</button>
             </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">ตั้งเวลาไว้ = โพสต์ตามวันเวลานั้น (ระบบเช็คทุก 15 นาที) · ไม่ตั้งเวลา = โพสต์ตามลำดับในรายการ ทีละโพสต์ ในเวลาโพสต์อัตโนมัติด้านบน (มาก่อนโพสต์ที่ AI สร้าง) · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">ตั้งเวลาไว้ = โพสต์ตามวันเวลานั้น (ระบบเช็คทุก 15 นาที) · ตั้ง 🔁 ทำซ้ำ = โพสต์ทุกวัน/ทุกสัปดาห์ เวลาเดิม · ไม่ตั้งเวลา = โพสต์ตามลำดับในรายการ ทีละโพสต์ ในเวลาโพสต์อัตโนมัติด้านบน (มาก่อนโพสต์ที่ AI สร้าง) · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
             <div id="fqForm" class="hidden p-3 rounded-xl bg-slate-950 border border-sky-700/60 space-y-2">
               <div class="text-xs font-extrabold text-sky-200" id="fqFormTitle">➕ เพิ่มโพสต์</div>
               <textarea id="fqText" rows="6" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" placeholder="ข้อความโพสต์"></textarea>
               <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
                 <label class="flex items-center gap-1.5">🕒 เวลาโพสต์ <input type="datetime-local" step="900" id="fqAt" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white"></label>
                 <button type="button" onclick="document.getElementById('fqAt').value=''" class="px-2 py-1 rounded bg-slate-800 text-slate-300 cursor-pointer">ไม่ตั้งเวลา (ตามคิว)</button>
+                <label class="flex items-center gap-1.5">🔁 ทำซ้ำ <select id="fqRepeat" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white"><option value="none">ไม่ซ้ำ (ครั้งเดียว)</option><option value="daily">ทุกวัน เวลาเดิม</option><option value="weekly">ทุกสัปดาห์ วันและเวลาเดิม</option></select></label>
                 <label class="flex items-center gap-1.5"><input type="checkbox" id="fqLink" checked> เติมลิงก์ + แฮชแท็กท้ายโพสต์</label>
                 <label class="flex items-center gap-1.5"><input type="checkbox" id="fqOn" checked> เปิดใช้</label>
               </div>
@@ -2441,6 +2442,7 @@
         if (x.status === 'done') badge = `<span class="px-1.5 py-0.5 rounded bg-emerald-900/60 text-emerald-200">✅ โพสต์แล้ว ${x.postedAt ? fqWhen(x.postedAt) : ''}</span>${x.postId ? ` <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.postId)}">ดูโพสต์</a>` : ''}`;
         else if (x.status === 'error') badge = `<span class="px-1.5 py-0.5 rounded bg-rose-900/60 text-rose-200">❌ โพสต์ไม่ได้: ${escP(x.err || '')}</span>`;
         else if (!x.on) badge = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⏸ ปิดอยู่</span>';
+        else if (x.at && x.repeat && x.repeat !== 'none') badge = `<span class="px-1.5 py-0.5 rounded bg-teal-900/60 text-teal-200">🔁 ${x.repeat === 'daily' ? 'ทุกวัน' : 'ทุกสัปดาห์'} · ครั้งถัดไป ${fqWhen(x.at)}</span>${x.count ? ` <span class="text-slate-400">โพสต์แล้ว ${x.count} ครั้ง</span>` : ''}${x.postId ? ` <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.postId)}">ล่าสุด</a>` : ''}`;
         else if (x.at) badge = `<span class="px-1.5 py-0.5 rounded ${x.at < Date.now() ? 'bg-amber-900/60 text-amber-200' : 'bg-sky-900/60 text-sky-200'}">🕒 ${fqWhen(x.at)}${x.at < Date.now() ? ' (ถึงเวลาแล้ว รอระบบโพสต์)' : ''}</span>`;
         else badge = `<span class="px-1.5 py-0.5 rounded bg-violet-900/60 text-violet-200">📋 ตามคิว ลำดับที่ ${++line}</span>`;
         const btn = (act, label, cls = 'bg-slate-800 hover:bg-slate-700 text-slate-200') => `<button type="button" onclick="fqAct('${act}','${x.id}')" class="px-2 py-1 rounded ${cls} font-bold cursor-pointer">${label}</button>`;
@@ -2474,6 +2476,7 @@
       document.getElementById('fqAt').value = '';
       document.getElementById('fqLink').checked = true;
       document.getElementById('fqOn').checked = true;
+      document.getElementById('fqRepeat').value = 'none';
       fqSetImg(null);
       fqOpen('➕ เพิ่มโพสต์');
     }
@@ -2494,11 +2497,13 @@
     async function fqSave() {
       const atV = document.getElementById('fqAt').value;
       const at = atV ? new Date(atV).getTime() : null;
+      const repeat = document.getElementById('fqRepeat').value;
+      if (repeat !== 'none' && !at) return showToast('โพสต์ซ้ำต้องตั้งวันเวลาครั้งแรกด้วย', true);
       if (at && at < Date.now() - 60000 && !confirm('เวลาที่ตั้งผ่านไปแล้ว ระบบจะโพสต์ในรอบถัดไป (ภายใน 15 นาที) ใช่ไหม?')) return;
       const body = {
         action: 'save', id: fqEditId || undefined,
         text: document.getElementById('fqText').value,
-        at, addLink: document.getElementById('fqLink').checked, on: document.getElementById('fqOn').checked,
+        at, repeat, addLink: document.getElementById('fqLink').checked, on: document.getElementById('fqOn').checked,
         imageMode: !fqImg ? 'none' : fqImg.mode,
         imageUrl: fqImg && fqImg.mode === 'url' ? fqImg.src : '',
         image: fqImg && fqImg.mode === 'data' ? fqImg.src : '',
@@ -2521,6 +2526,7 @@
         document.getElementById('fqAt').value = x.at ? fqLocal(x.at) : '';
         document.getElementById('fqLink').checked = x.addLink !== false;
         document.getElementById('fqOn').checked = x.on !== false;
+        document.getElementById('fqRepeat').value = x.repeat || 'none';
         fqSetImg(x.thumb ? { mode: 'keep', src: x.thumb } : null);
         fqOpen('✏️ แก้ไขโพสต์');
         return;
