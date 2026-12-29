@@ -1571,13 +1571,38 @@
               <span id="fqCount" class="text-[11px] text-slate-400"></span>
               <button type="button" onclick="fqNew()" class="ml-auto px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มโพสต์</button>
             </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">ถึงเวลาโพสต์แต่ละรอบ ระบบหยิบโพสต์ถัดไปตามลำดับ (▶ ถัดไป) ครบทุกโพสต์แล้ววนกลับไปโพสต์แรกเรื่อย ๆ · เลื่อน ▲▼ เพื่อเปลี่ยนลำดับ · ⏸ ปิด = ข้ามโพสต์นั้น · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">🔁 โพสต์แบบวน: ถึงเวลาประจำวันแต่ละรอบ ระบบหยิบโพสต์ถัดไปตามลำดับ (▶ ถัดไป) ครบแล้ววนกลับโพสต์แรกเรื่อย ๆ · ⏰ โพสต์ที่ตั้งวัน-เวลาเอง: ลงตามวันและเวลาของมันเอง (ทุกสัปดาห์ หรือครั้งเดียวตามวันที่) · ▲▼ เปลี่ยนลำดับ · ⏸ ปิด = ข้าม · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
             <div id="fqForm" class="hidden p-3 rounded-xl bg-slate-950 border border-sky-700/60 space-y-2">
               <div class="text-xs font-extrabold text-sky-200" id="fqFormTitle">➕ เพิ่มโพสต์</div>
               <textarea id="fqText" rows="6" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" placeholder="ข้อความโพสต์"></textarea>
               <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
                 <label class="flex items-center gap-1.5"><input type="checkbox" id="fqLink" checked> เติมลิงก์ + แฮชแท็กท้ายโพสต์</label>
                 <label class="flex items-center gap-1.5"><input type="checkbox" id="fqOn" checked> เปิดใช้</label>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700 space-y-2 text-xs text-slate-300">
+                <div class="font-bold text-slate-100">เวลาโพสต์ของโพสต์นี้</div>
+                <div class="flex flex-wrap gap-3">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="fqMode" value="loop" checked onchange="fqModeUi()"> 🔁 วนตามเวลาประจำวัน (ตามลำดับ)</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="fqMode" value="own" onchange="fqModeUi()"> ⏰ ตั้งวัน-เวลาเอง</label>
+                </div>
+                <div id="fqOwn" class="hidden space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span>เวลา</span>
+                    <input type="time" step="900" id="fqTime" value="19:00" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+                    <span class="text-slate-500">(ลงที่ :00 :15 :30 :45)</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5" id="fqDaysRow">
+                    <span>วัน</span>
+                    <span id="fqDays" class="flex flex-wrap gap-1"></span>
+                    <span class="text-slate-500">ไม่เลือก = ทุกวัน</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span>หรือเฉพาะวันที่</span>
+                    <input type="date" id="fqDate" onchange="fqModeUi()" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+                    <button type="button" onclick="document.getElementById('fqDate').value='';fqModeUi()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">ล้างวันที่</button>
+                    <span class="text-slate-500">(ใส่วันที่ = โพสต์ครั้งเดียววันนั้น)</span>
+                  </div>
+                </div>
               </div>
               <div class="flex flex-wrap items-start gap-3">
                 <img id="fqImgEl" class="hidden w-40 max-w-full rounded-xl border border-slate-700 object-cover">
@@ -2447,10 +2472,43 @@
       fbCfg.times = (fbCfg.times || []).filter((x) => x !== t);
       fbTimesRender(); fqPlan(); await fbSave();
     }
+    const FQ_DAYS = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    let fqDaySel = [];
+    function fqDaysRender() {
+      document.getElementById('fqDays').innerHTML = FQ_DAYS.map((n, i) => `<button type="button" onclick="fqDayTog(${i})" class="w-8 h-7 rounded-md font-bold cursor-pointer ${fqDaySel.includes(i) ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}">${n}</button>`).join('');
+    }
+    function fqDayTog(i) { fqDaySel = fqDaySel.includes(i) ? fqDaySel.filter((x) => x !== i) : [...fqDaySel, i].sort(); fqDaysRender(); }
+    function fqModeUi() {
+      const own = document.querySelector('input[name="fqMode"]:checked')?.value === 'own';
+      document.getElementById('fqOwn').classList.toggle('hidden', !own);
+      document.getElementById('fqDaysRow').classList.toggle('opacity-40', Boolean(document.getElementById('fqDate').value));
+      fqDaysRender();
+    }
+    function fqSchedSet(sc) {
+      document.querySelector(`input[name="fqMode"][value="${sc ? 'own' : 'loop'}"]`).checked = true;
+      document.getElementById('fqTime').value = sc ? sc.time : '19:00';
+      document.getElementById('fqDate').value = sc ? sc.date || '' : '';
+      fqDaySel = sc && sc.days && sc.days.length < 7 ? [...sc.days] : [];
+      fqModeUi();
+    }
+    function fqSchedGet() {
+      if (document.querySelector('input[name="fqMode"]:checked')?.value !== 'own') return null;
+      const m = /^(\d{2}):(\d{2})$/.exec(document.getElementById('fqTime').value || '');
+      if (!m) throw new Error('เลือกเวลาของโพสต์นี้ก่อน');
+      const time = `${m[1]}:${String(Math.floor(+m[2] / 15) * 15).padStart(2, '0')}`;
+      return { time, days: fqDaySel.length ? fqDaySel : [0, 1, 2, 3, 4, 5, 6], date: document.getElementById('fqDate').value || '' };
+    }
+    function fqSchedText(sc) {
+      if (!sc) return '';
+      if (sc.date) { const d = new Date(sc.date + 'T00:00:00Z'); return `📅 ${d.toLocaleDateString('th-TH', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })} ${sc.time} (ครั้งเดียว)`; }
+      return `⏰ ${sc.days.length === 7 ? 'ทุกวัน' : sc.days.map((d) => FQ_DAYS[d]).join(' ')} ${sc.time}`;
+    }
+    const fqThaiToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
     function fqNextFrom(cursor) {
-      if (!fqItems.some((x) => x.on)) return null;
+      const ok = (x) => x.on && !x.sched;
+      if (!fqItems.some(ok)) return null;
       const start = fqItems.findIndex((x) => x.id === cursor);
-      for (let k = 1; k <= fqItems.length; k++) { const it = fqItems[(start + k + fqItems.length) % fqItems.length]; if (it.on) return it; }
+      for (let k = 1; k <= fqItems.length; k++) { const it = fqItems[(start + k + fqItems.length) % fqItems.length]; if (ok(it)) return it; }
       return null;
     }
     // the next posts: each daily time from now on, paired with the library post it will use
@@ -2458,23 +2516,34 @@
       const box = document.getElementById('fqPlanList');
       if (!box || !fbCfg) return;
       const times = fbCfg.times || [];
+      const own = fqItems.filter((x) => x.on && x.sched);
       if (!fbCfg.enabled) { box.innerHTML = '<div class="p-2 rounded-lg bg-amber-950/50 border border-amber-700/50 text-amber-200">⚠️ ยังไม่ได้ติ๊ก "เปิดโพสต์อัตโนมัติ" ด้านบน ระบบจะยังไม่โพสต์ (ติ๊กแล้วกด 💾 บันทึก)</div>'; return; }
-      if (!times.length) { box.innerHTML = '<div class="text-slate-500">ยังไม่มีเวลาโพสต์ เพิ่มเวลาที่ ⏰ ด้านบน</div>'; return; }
-      const slots = [];
+      if (!times.length && !own.length) { box.innerHTML = '<div class="text-slate-500">ยังไม่มีเวลาโพสต์ เพิ่มเวลาที่ ⏰ ด้านบน หรือตั้งวัน-เวลาให้โพสต์ในคลัง</div>'; return; }
       const now = Date.now();
       const nowTh = new Date(now + 7 * 3600e3);
       const base = Date.UTC(nowTh.getUTCFullYear(), nowTh.getUTCMonth(), nowTh.getUTCDate()) - 7 * 3600e3; // Thai midnight today
-      for (let d = 0; d < 8 && slots.length < 10; d++) for (const t of times) {
-        const ms = base + d * 864e5 + (+t.slice(0, 2)) * 3600e3 + (+t.slice(3)) * 60e3;
-        if (ms + 14 * 60e3 > now && slots.length < 10) slots.push({ ms, t });
+      const evs = [];
+      for (let d = 0; d < 15 && evs.length < 40; d++) {
+        const dayTh = new Date(base + d * 864e5 + 7 * 3600e3);
+        const iso = dayTh.toISOString().slice(0, 10), wd = dayTh.getUTCDay();
+        const hms = [...new Set([...times, ...own.map((x) => x.sched.time)])].sort();
+        for (const t of hms) {
+          const ms = base + d * 864e5 + (+t.slice(0, 2)) * 3600e3 + (+t.slice(3)) * 60e3;
+          if (ms + 14 * 60e3 <= now) continue;
+          for (const it of own) if (it.sched.time === t && (it.sched.date ? it.sched.date === iso : it.sched.days.includes(wd))) evs.push({ ms, t, it, own: true });
+          if (times.includes(t)) evs.push({ ms, t, loop: true });
+        }
       }
-      let cur = fqCursor, any = fqItems.some((x) => x.on);
-      box.innerHTML = slots.map((sl) => {
+      let cur = fqCursor;
+      const anyLoop = fqItems.some((x) => x.on && !x.sched);
+      box.innerHTML = evs.slice(0, 12).map((ev) => {
         let what;
-        if (any) { const it = fqNextFrom(cur); cur = it.id; const n = fqItems.indexOf(it) + 1; what = `<span class="px-1.5 rounded bg-sky-900/60 text-sky-200 font-bold">#${n}</span> ${it.thumb ? '🖼️ ' : ''}${escP((it.text || '(ไม่มีข้อความ)').split('\n')[0].slice(0, 70))}`; }
-        else what = fbCfg.queueOnly ? '<span class="text-slate-500">— คลังว่าง ไม่โพสต์ —</span>' : '<span class="text-fuchsia-300">🤖 AI แต่งโพสต์ให้ (คลังว่าง)</span>';
-        return `<div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-950 border border-slate-800"><span class="min-w-[9.5rem] shrink-0 whitespace-nowrap font-bold text-emerald-200">${fqDay(sl.ms)} ${sl.t}</span><span class="min-w-0 truncate">${what}</span></div>`;
-      }).join('');
+        const item = (it, tag) => `<span class="px-1.5 rounded bg-sky-900/60 text-sky-200 font-bold">#${fqItems.indexOf(it) + 1}</span> ${tag}${it.thumb ? '🖼️ ' : ''}${escP((it.text || '(ไม่มีข้อความ)').split('\n')[0].slice(0, 70))}`;
+        if (ev.own) what = item(ev.it, '<span class="text-amber-300">⏰</span> ');
+        else if (anyLoop) { const it = fqNextFrom(cur); cur = it.id; what = item(it, '<span class="text-emerald-300">🔁</span> '); }
+        else what = fbCfg.queueOnly ? '<span class="text-slate-500">— ไม่มีโพสต์แบบวน ไม่โพสต์ —</span>' : '<span class="text-fuchsia-300">🤖 AI แต่งโพสต์ให้ (ไม่มีโพสต์แบบวน)</span>';
+        return `<div class="flex items-center gap-2 p-1.5 rounded-lg bg-slate-950 border border-slate-800"><span class="min-w-[9.5rem] shrink-0 whitespace-nowrap font-bold text-emerald-200">${fqDay(ev.ms)} ${ev.t}</span><span class="min-w-0 truncate">${what}</span></div>`;
+      }).join('') || '<div class="text-slate-500">ไม่มีโพสต์ใน 2 สัปดาห์ข้างหน้า</div>';
     }
     function fqSetImg(v) {
       fqImg = v;
@@ -2499,6 +2568,9 @@
       if (!fqItems.length) box.innerHTML = '<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 text-slate-500">คลังยังว่าง กด ➕ เพิ่มโพสต์</div>';
       else box.innerHTML = fqItems.map((x, i) => {
         const tags = [];
+        if (x.sched) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-200 font-bold">${fqSchedText(x.sched)}</span>`);
+        else tags.push('<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">🔁 วน</span>');
+        if (x.sched && x.sched.date && x.sched.date < fqThaiToday()) tags.push('<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">วันที่ผ่านไปแล้ว</span>');
         if (next && next.id === x.id) tags.push('<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-extrabold">▶ ถัดไป</span>');
         if (!x.on) tags.push('<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">⏸ ปิด (ข้าม)</span>');
         if (x.status === 'error') tags.push(`<span class="px-1.5 py-0.5 rounded bg-rose-900/60 text-rose-200">❌ ครั้งล่าสุดโพสต์ไม่ได้: ${escP(x.err || '')}</span>`);
@@ -2536,6 +2608,7 @@
       document.getElementById('fqLink').checked = true;
       document.getElementById('fqOn').checked = true;
       fqSetImg(null);
+      fqSchedSet(null);
       fqOpen('➕ เพิ่มโพสต์');
     }
     function fqClose() {
@@ -2553,7 +2626,10 @@
       fqOpen('➕ เพิ่มโพสต์ (จากตัวอย่าง)');
     }
     async function fqSave() {
+      let sched;
+      try { sched = fqSchedGet(); } catch (e) { return showToast(e.message, true); }
       const body = {
+        sched,
         action: 'save', id: fqEditId || undefined,
         text: document.getElementById('fqText').value,
         addLink: document.getElementById('fqLink').checked, on: document.getElementById('fqOn').checked,
@@ -2579,6 +2655,7 @@
         document.getElementById('fqLink').checked = x.addLink !== false;
         document.getElementById('fqOn').checked = x.on !== false;
         fqSetImg(x.thumb ? { mode: 'keep', src: x.thumb } : null);
+        fqSchedSet(x.sched || null);
         fqOpen('✏️ แก้ไขโพสต์ #' + (fqItems.indexOf(x) + 1));
         return;
       }
