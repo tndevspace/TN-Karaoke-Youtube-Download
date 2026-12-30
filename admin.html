@@ -1937,6 +1937,21 @@
             <button type="button" onclick="qrDownload()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer">⬇️ ดาวน์โหลดรูป QR</button>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> ใช้เฉพาะโพสต์ในคลัง (คลังว่าง = ไม่โพสต์ ไม่ให้ AI แต่งเอง)</label>
           </div>
+          <div id="fbbgCard" class="p-4 rounded-2xl bg-slate-900 border border-fuchsia-800/60 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-extrabold text-white">🖼️ คลังภาพฉาก (พื้นหลังโปสเตอร์)</span>
+              <span id="fbbgCount" class="text-xs text-slate-400"></span>
+              <button type="button" id="fbbgReload" class="ml-auto px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white cursor-pointer">🔄 โหลดใหม่</button>
+            </div>
+            <p class="text-[11px] text-slate-400">ระบบสุ่มภาพจากหมวดที่ตรงกับโพสต์ (หมวดไหนไม่มีภาพ ใช้หมวด "ห้องฟังเพลง" แทน) · ใช้ภาพที่<b class="text-slate-200">ไม่มีตัวหนังสือ / QR</b> และด้านบนโล่ง ๆ (ระบบวางหัวข้อทับด้านบน) · ภาพใหม่เริ่มใช้ภายในประมาณ 10 นาที</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="fbbgKind" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"></select>
+              <button type="button" id="fbbgUpBtn" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold cursor-pointer">📁 อัปโหลดฉากเข้าคลัง (เลือกได้หลายรูป)</button>
+              <input type="file" id="fbbgFile" accept="image/*" multiple class="hidden">
+              <span id="fbbgStatus" class="text-xs text-slate-400"></span>
+            </div>
+            <div id="fbbgGrid" class="space-y-3 text-xs text-slate-400">-</div>
+          </div>
           <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-extrabold text-white">👀 ลองดูตัวอย่าง</span>
@@ -2397,6 +2412,7 @@
         b.classList.toggle('bg-slate-800', !on); b.classList.toggle('text-slate-300', !on);
       });
       if (name === 'make') window.dispatchEvent(new Event('resize'));
+      if (name === 'auto' && window.fbbgLoad) window.fbbgLoad();
     }
     // the app's download QR as a PNG file (img = a picture already loaded, e.g. the promo maker's own QR)
     async function qrDownload(img) {
@@ -8989,6 +9005,95 @@
       ]).then(render);
       document.fonts?.ready.then(render);
       document.querySelector('[data-tab="promo"]')?.addEventListener('click', () => { setTimeout(render, 0); if (!listLoaded) loadList(); loadTvDefault(); });
+
+      // ---- 🖼️ poster backgrounds (pub repo fbbg/: index.json = { kinds: { kind: [files] } }, the worker picks from it) ----
+      const FBBG_KINDS = [['hall', '🎧 ห้องฟังเพลง (สำรองทุกหมวด)'], ['luktung', '🌾 ลูกทุ่ง'], ['isan', '🪘 อีสาน / หมอลำ'], ['lukkrung', '🎙️ ลูกกรุง'], ['rock', '🎸 ร็อค / สตริง'], ['retro', '📼 ย้อนยุค 90'], ['intl', '🪩 สากล'], ['top', '🔥 ชาร์ตเพลงฮิต'], ['party', '🎉 ห้องปาร์ตี้'], ['question', '💬 คำถาม'], ['tip', '💡 เคล็ดลับ'], ['mood', '🌧️ เพลงตามอารมณ์']];
+      let fbbgIdx = null, fbbgSha = null, fbbgBusy = false;
+      const fbbgThumbs = {};
+      $('fbbgKind').innerHTML = FBBG_KINDS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('');
+      async function fbbgRead() {
+        const cur = await ghGet('fbbg/index.json');
+        fbbgSha = cur?.sha || null;
+        fbbgIdx = cur ? JSON.parse(base64ToUtf8(cur.content)) : { kinds: {} };
+        if (!fbbgIdx.kinds) fbbgIdx.kinds = {};
+      }
+      async function fbbgWrite(msg) {
+        fbbgIdx.note = fbbgIdx.note || 'Facebook auto post backgrounds. kind -> files';
+        fbbgSha = await ghPutFile('fbbg/index.json', utf8ToBase64(JSON.stringify(fbbgIdx, null, 1)), msg, fbbgSha);
+      }
+      function fbbgRender() {
+        const kinds = fbbgIdx?.kinds || {};
+        const total = Object.values(kinds).reduce((a, l) => a + l.length, 0);
+        $('fbbgCount').textContent = `(${total} ภาพ)`;
+        $('fbbgGrid').innerHTML = FBBG_KINDS.map(([k, t]) => {
+          const l = kinds[k] || [];
+          return `<div><div class="font-bold text-slate-200 mb-1">${t} <span class="font-normal text-slate-500">${l.length ? l.length + ' ภาพ' : 'ยังไม่มี (ใช้ภาพห้องฟังเพลงแทน)'}</span></div>` +
+            (l.length ? `<div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5">${l.map((f) => `<div class="relative aspect-square rounded-lg overflow-hidden border border-slate-700 bg-slate-950"><img src="${escH(fbbgThumbs[f] || './fbbg/' + f)}" loading="lazy" class="w-full h-full object-cover" alt=""><button type="button" data-fbbg-del="${escH(f)}" title="ลบภาพนี้ออกจากคลัง" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 hover:bg-rose-700 text-[11px] text-white cursor-pointer">🗑️</button></div>`).join('')}</div>` : '') + '</div>';
+        }).join('');
+      }
+      window.fbbgLoad = async (force) => {
+        if (fbbgIdx && !force) return fbbgRender();
+        $('fbbgGrid').textContent = 'กำลังโหลด...';
+        try { await fbbgRead(); fbbgRender(); } catch (e) { $('fbbgGrid').textContent = '❌ ' + e.message; }
+      };
+      $('fbbgReload').addEventListener('click', () => window.fbbgLoad(true));
+      $('fbbgUpBtn').addEventListener('click', () => $('fbbgFile').click());
+      // a picture as a JPEG (longest side 1400 px)
+      const fbbgJpeg = (file) => new Promise((ok, no) => {
+        const im = new Image();
+        im.onload = () => {
+          const k = Math.min(1, 1400 / Math.max(im.width, im.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(im.src);
+          ok(c.toDataURL('image/jpeg', 0.86));
+        };
+        im.onerror = () => no(new Error('เปิดไฟล์ ' + file.name + ' ไม่ได้'));
+        im.src = URL.createObjectURL(file);
+      });
+      $('fbbgFile').addEventListener('change', async (e) => {
+        const files = [...e.target.files].filter((f) => /^image\//.test(f.type));
+        e.target.value = '';
+        if (!files.length || fbbgBusy) return;
+        const kind = $('fbbgKind').value;
+        fbbgBusy = true; $('fbbgUpBtn').disabled = true;
+        let done = 0;
+        try {
+          await fbbgRead();
+          for (const f of files) {
+            $('fbbgStatus').textContent = `⏳ กำลังอัปโหลด ${done + 1}/${files.length}...`;
+            const url = await fbbgJpeg(f);
+            const name = `${kind}-u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}.jpg`;
+            await ghPutFile('fbbg/' + name, url.split(',')[1], 'admin: poster background ' + name, null);
+            fbbgThumbs[name] = url;
+            (fbbgIdx.kinds[kind] = fbbgIdx.kinds[kind] || []).push(name);
+            done++;
+          }
+        } catch (err) { showToast('❌ อัปโหลดไม่ได้: ' + err.message, true); }
+        try {
+          if (done) { await fbbgWrite(`admin: +${done} poster background(s)`); showToast(`✅ เพิ่ม ${done} ภาพเข้าคลังแล้ว (เริ่มใช้ภายในประมาณ 10 นาที)`); }
+        } catch (err) { showToast('❌ บันทึกรายการภาพไม่ได้: ' + err.message, true); }
+        $('fbbgStatus').textContent = '';
+        fbbgBusy = false; $('fbbgUpBtn').disabled = false;
+        fbbgRender();
+      });
+      $('fbbgGrid').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-fbbg-del]');
+        if (!b || fbbgBusy) return;
+        const f = b.dataset.fbbgDel;
+        if (!confirm('ลบภาพนี้ออกจากคลังฉาก?')) return;
+        fbbgBusy = true;
+        try {
+          await fbbgRead();
+          for (const k of Object.keys(fbbgIdx.kinds)) fbbgIdx.kinds[k] = fbbgIdx.kinds[k].filter((x) => x !== f);
+          await fbbgWrite('admin: remove poster background ' + f);
+          ghDeleteFile('fbbg/' + f).catch(() => {});
+          showToast('🗑️ ลบภาพออกจากคลังแล้ว');
+        } catch (err) { showToast('❌ ลบไม่ได้: ' + err.message, true); }
+        fbbgBusy = false;
+        fbbgRender();
+      });
       showEditing();
     })();
   </script>
