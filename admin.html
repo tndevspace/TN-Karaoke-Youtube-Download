@@ -1594,7 +1594,8 @@
           </div>
           <div class="flex flex-wrap gap-4 text-xs text-slate-300">
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiText"> ให้ AI เขียนแคปชัน (ปิด = ใช้ข้อความสำเร็จรูป)</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ให้ AI วาดรูปประกอบ (ปิด = โพสต์ลิงก์)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ใส่รูปประกอบ (ปิด = โพสต์ลิงก์)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbPoster"> 🖼️ ทำรูปเป็นโปสเตอร์ (หัวข้อ / ชื่อเพลง / อันดับ บนภาพพื้นหลัง · ปิด = ภาพพื้นหลังเปล่า)</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> ใช้เฉพาะโพสต์ในคลัง (คลังว่าง = ไม่โพสต์ ไม่ให้ AI แต่งเอง)</label>
           </div>
           <div id="fqPlan" class="p-4 rounded-2xl bg-slate-900 border border-emerald-800/60 space-y-2">
@@ -1662,7 +1663,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-sm font-extrabold text-white">👀 ลองดูตัวอย่าง</span>
               <select id="fbPrevFmt" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="">สุ่มรูปแบบ</option></select>
-              <label class="text-xs text-slate-300 flex items-center gap-1"><input type="checkbox" id="fbPrevImg"> วาดรูปด้วย</label>
+              <label class="text-xs text-slate-300 flex items-center gap-1"><input type="checkbox" id="fbPrevImg"> ทำรูปด้วย</label>
               <button onclick="fbPreview()" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">สร้างตัวอย่าง</button>
               <button onclick="fbPostNow()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📤 โพสต์ข้อความนี้เลย</button>
               <button onclick="fqFromPreview()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ ใส่คลังโพสต์</button>
@@ -1676,7 +1677,7 @@
                 <div class="flex flex-col gap-1.5">
                   <button type="button" onclick="fbPickOpen('prev')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🗂️ เลือกรูปเก่า</button>
                   <button type="button" onclick="document.getElementById('fbUpload').click()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">📁 อัปโหลดรูปเอง</button>
-                  <button type="button" onclick="fbDraw()" id="fbDrawBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🎨 ให้ AI วาดใหม่</button>
+                  <button type="button" onclick="fbDraw()" id="fbDrawBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🎨 เปลี่ยนพื้นหลัง</button>
                   <button type="button" onclick="fbSetImg(null)" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 text-xs font-bold cursor-pointer text-left">🗑️ ลบรูป</button>
                   <input type="file" id="fbUpload" accept="image/*" class="hidden" onchange="fbUploadPick(this)">
                 </div>
@@ -2370,6 +2371,7 @@
         document.getElementById('fbTags').value = fbCfg.hashtags || '';
         document.getElementById('fbAiText').checked = fbCfg.aiText;
         document.getElementById('fbAiImage').checked = fbCfg.aiImage;
+        document.getElementById('fbPoster').checked = fbCfg.poster !== false;
         document.getElementById('fbQueueOnly').checked = Boolean(fbCfg.queueOnly);
         fbTimesRender(); fqPlan();
         document.getElementById('fbFormats').innerHTML = fbFormats.map((f) => `<label class="flex items-center gap-1"><input type="checkbox" class="fbFmt" value="${f.id}" ${fbCfg.formats[f.id] !== false ? 'checked' : ''}> ${escP(f.name)}</label>`).join('');
@@ -2393,6 +2395,7 @@
         hashtags: document.getElementById('fbTags').value.trim(),
         aiText: document.getElementById('fbAiText').checked,
         aiImage: document.getElementById('fbAiImage').checked,
+        poster: document.getElementById('fbPoster').checked,
         queueOnly: document.getElementById('fbQueueOnly').checked,
         times: (fbCfg && fbCfg.times) || [],
         formats: Object.fromEntries([...document.querySelectorAll('.fbFmt')].map((x) => [x.value, x.checked])),
@@ -2467,15 +2470,17 @@
       im.onerror = () => showToast('เปิดไฟล์รูปนี้ไม่ได้', true);
       im.src = URL.createObjectURL(f);
     }
+    let fbPoster = null, fbBg = ''; // the preview's poster words + background file (🎨 puts the same words on another background)
     async function fbDraw() {
       const btn = document.getElementById('fbDrawBtn');
-      btn.disabled = true; btn.textContent = '🎨 กำลังวาด...';
+      btn.disabled = true; btn.textContent = '🎨 กำลังทำรูป...';
       try {
-        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/draw`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: document.getElementById('fbPrevText').dataset.format || document.getElementById('fbPrevFmt').value }) })).json();
+        const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/draw`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: document.getElementById('fbPrevText').dataset.format || document.getElementById('fbPrevFmt').value, poster: fbPoster, bg: fbBg }) })).json();
         if (!d.ok) throw new Error(d.error || 'failed');
-        fbSetImg({ mode: 'data', src: d.image });
-      } catch (e) { showToast('วาดรูปไม่ได้: ' + e.message, true); }
-      finally { btn.disabled = false; btn.textContent = '🎨 ให้ AI วาดใหม่'; }
+        if (d.bg) fbBg = d.bg;
+        fbSetImg({ mode: /^data:/.test(d.image) ? 'data' : 'url', src: d.image });
+      } catch (e) { showToast('ทำรูปไม่ได้: ' + e.message, true); }
+      finally { btn.disabled = false; btn.textContent = '🎨 เปลี่ยนพื้นหลัง'; }
     }
     // ---- daily times + post library (loops in order) ----
     let fqItems = [], fqCursor = '', fqEditId = '', fqImg = null; // fqImg: null | { mode: 'url'|'data'|'keep', src }
@@ -2717,6 +2722,7 @@
         const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: document.getElementById('fbPrevFmt').value, image: document.getElementById('fbPrevImg').checked }) })).json();
         if (!d.ok) throw new Error(d.error || 'failed');
         ta.value = d.message; ta.dataset.format = d.format;
+        fbPoster = d.poster || null; fbBg = d.bg || '';
         if (d.image) fbSetImg({ mode: /^data:/.test(d.image) ? 'data' : 'url', src: d.image });
       } catch (e) { ta.value = ''; showToast('สร้างตัวอย่างไม่ได้: ' + e.message, true); }
     }
