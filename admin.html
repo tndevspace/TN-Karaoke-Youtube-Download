@@ -258,6 +258,9 @@
         <button data-tab="downloads" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           ⬇️ ลิงก์ดาวน์โหลด
         </button>
+        <button data-tab="hometheme" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          🎨 หน้าหลัก &amp; ธีม
+        </button>
         <button data-tab="support" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           ☕ QR & โซเชียล
         </button>
@@ -963,6 +966,16 @@
             </select>
             <div class="text-[10px] text-slate-400">กดบันทึกแล้ว แอปที่เปิดอยู่จะใช้ระดับใหม่ภายในไม่กี่นาที (มีผลกับเพลงที่ร้องหลังจากนั้น)</div>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB: in-app Home page + themes + festival scenes -->
+      <section id="panel-hometheme" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">🎨 หน้าหลัก &amp; ธีม</h2>
+            <p class="text-xs text-slate-400 mt-1">หน้าหลักในแอป ธีมเริ่มต้น และฉากเทศกาล · ตั้งเสร็จกด 💾 บันทึก (ปุ่มเขียวด้านบน)</p>
+          </div>
           <!-- in-app Home page (monetization.json home) -->
           <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 space-y-2.5">
             <div class="text-xs font-extrabold text-amber-300">🏠 หน้าหลักในแอป (Android / iPhone เว็บแอป / Windows / Mac)</div>
@@ -995,7 +1008,7 @@
             <div class="text-xs font-extrabold text-fuchsia-300">🎆 ฉากเทศกาล (ผู้ใช้เลือกเอง ไม่เปลี่ยนให้อัตโนมัติ)</div>
             <div class="text-[10px] text-slate-400">ช่วงเทศกาล แอปจะเด้งถามผู้ใช้ 1 ครั้งว่าอยากใช้ฉากไหม และแสดงฉากไว้บนสุดในปุ่ม 🎨 หน้าแรก · หมดเทศกาลแล้วผู้ใช้กลับไปธีมเดิมเอง · ช่องที่เว้นว่างใช้ค่าเดิมของแอป</div>
             <div id="festList" class="space-y-3"></div>
-            <div class="text-[10px] text-slate-400">กด 💾 บันทึกด้านล่างแล้ว แอปที่เปิดอยู่เห็นภายในไม่กี่นาที (แอป v3.7.7 ขึ้นไป)</div>
+            <div class="text-[10px] text-slate-400">กด 💾 บันทึก (ปุ่มเขียวด้านบน) แล้ว แอปที่เปิดอยู่เห็นภายในไม่กี่นาที (แอป v3.7.7 ขึ้นไป)</div>
           </div>
         </div>
       </section>
