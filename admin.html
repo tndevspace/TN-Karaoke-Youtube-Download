@@ -6945,45 +6945,73 @@
       whoBusy = true;
       const sub = document.getElementById('whoSub');
       if (force && sub) sub.textContent = 'กำลังโหลด…';
+      const get = (u) => adminFetch(u).then((r) => r.json()).catch((e) => ({ ok: false, error: e.message }));
       try {
-        const [pr, lr] = await Promise.all([
-          adminFetch(`${ADMIN_API}/api/admin/party?who=1`).then((r) => r.json()).catch((e) => ({ ok: false, error: e.message })),
-          adminFetch(`${ADMIN_API}/api/admin/listen/who`).then((r) => r.json()).catch((e) => ({ ok: false, error: e.message })),
+        const [pr, lr, orr] = await Promise.all([
+          get(`${ADMIN_API}/api/admin/party?who=1`),
+          get(`${ADMIN_API}/api/admin/listen/who`),
+          get(`${ADMIN_API}/api/admin/online-who`),
         ]);
-        if (!pr.ok && !lr.ok) throw new Error(pr.error || lr.error || 'failed');
-        whoData = { at: Date.now(), party: pr.ok ? pr.rooms || [] : [], halls: lr.ok ? lr.halls || [] : [], err: [!pr.ok && 'ห้องปาร์ตี้', !lr.ok && 'ห้องฟังเพลง'].filter(Boolean) };
+        if (!pr.ok && !lr.ok && !orr.ok) throw new Error(pr.error || lr.error || orr.error || 'failed');
+        whoData = {
+          at: Date.now(),
+          party: pr.ok ? pr.rooms || [] : [],
+          halls: lr.ok ? lr.halls || [] : [],
+          online: orr.ok ? orr.people || [] : [],
+          onlineGuests: orr.ok ? Number(orr.guests || 0) : 0,
+          err: [!pr.ok && 'ห้องปาร์ตี้', !lr.ok && 'ห้องฟังเพลง', !orr.ok && 'คนเปิดแอป'].filter(Boolean),
+        };
         whoRender();
       } catch (e) {
         if (sub) sub.textContent = 'โหลดไม่สำเร็จ: ' + e.message;
       } finally { whoBusy = false; }
     }
+    let whoKind = ''; // '' = all, 'solo', 'party', 'hall'
+    const WHO_KIND = { solo: { icon: '🎤', name: 'ร้องเพลงเอง' }, party: { icon: '🎉', name: 'ห้องปาร์ตี้' }, hall: { icon: '🎧', name: 'ห้องฟังเพลงรวม' } };
+    function whoPickKind(k) { whoKind = whoKind === k ? '' : k; document.getElementById('whoQ').value = ''; whoRender(); }
     function whoRender() {
       if (!whoData) return;
       const q = (document.getElementById('whoQ')?.value || '').trim().toLowerCase();
+      const onl = new Map(whoData.online.map((o) => [o.userId, o]));
+      const inRoom = new Set();
+      const appTxt = (o) => (o ? (LIVE_APPS[o.app] || LIVE_APPS.other).icon + ' ' + (LIVE_APPS[o.app] || LIVE_APPS.other).name : '');
       const rows = [];
-      for (const r of whoData.party) for (const p of r.people) rows.push({ ...p, kind: 'party', room: r.name || r.code, roomKey: 'p:' + r.code, sub: 'ห้องปาร์ตี้ · ' + r.code });
-      for (const hl of whoData.halls) for (const p of hl.people) rows.push({ ...p, kind: 'hall', room: hl.name, roomKey: 'h:' + hl.id, sub: 'ห้องฟังเพลง' + (hl.now?.title ? ' · 🎵 ' + hl.now.title : '') });
-      const guests = whoData.halls.reduce((n, h) => n + (h.guests || 0), 0);
-      const sub = document.getElementById('whoSub');
-      sub.textContent = 'อัปเดต ' + new Date(whoData.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น. • สมาชิกในห้อง ' + rows.length + ' คน' + (guests ? ' • ผู้เยี่ยมชม (ไม่ได้ล็อกอิน) ' + guests + ' คน' : '') + ' • รีเฟรชเองทุก 1 นาที' + (whoData.err.length ? ' • โหลด' + whoData.err.join('/') + 'ไม่ได้' : '');
-      const chip = (icon, name, n, g) => `<button data-q="${escP(name)}" onclick="document.getElementById('whoQ').value=this.dataset.q;whoRender()" class="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${n || g ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-500/30' : 'bg-slate-800 text-slate-500 border border-slate-700'}">${icon} ${escP(name)} · ${n}${g ? ' +' + g + ' ผู้เยี่ยมชม' : ''}</button>`;
+      for (const r of whoData.party) for (const p of r.people) { inRoom.add(p.userId); rows.push({ ...p, kind: 'party', room: r.name || r.code, sub: 'รหัส ' + r.code, app: appTxt(onl.get(p.userId)) }); }
+      for (const hl of whoData.halls) for (const p of hl.people) { inRoom.add(p.userId); rows.push({ ...p, kind: 'hall', room: hl.name, sub: hl.now?.title ? '🎵 ' + hl.now.title : '', app: appTxt(onl.get(p.userId)) }); }
+      for (const o of whoData.online) {
+        if (inRoom.has(o.userId)) continue;
+        rows.push({ userId: o.userId, name: o.name, avatar: '', kind: 'solo', room: o.song ? 'กำลังร้อง/เล่นเพลง' : 'เปิดแอปอยู่ ยังไม่ได้เล่นเพลง', sub: o.song ? '🎵 ' + o.song : '', app: appTxt(o), at: 0, idle: !o.song });
+      }
+      const cnt = { solo: 0, party: 0, hall: 0 };
+      rows.forEach((x) => cnt[x.kind]++);
+      const hallGuests = whoData.halls.reduce((n, h) => n + (h.guests || 0), 0);
+      document.getElementById('whoSub').textContent = 'อัปเดต ' + new Date(whoData.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น. • สมาชิกที่ใช้งานอยู่ ' + rows.length + ' คน' + (whoData.onlineGuests ? ' • ผู้เยี่ยมชมที่ไม่ได้ล็อกอิน ' + whoData.onlineGuests + ' เครื่อง (ไม่มีชื่อ)' : '') + ' • รีเฟรชเองทุก 1 นาที' + (whoData.err.length ? ' • โหลด' + whoData.err.join('/') + 'ไม่ได้' : '');
+      const kindBtn = (k) => `<button onclick="whoPickKind('${k}')" class="flex-1 min-w-[96px] px-3 py-2 rounded-xl text-left cursor-pointer border ${whoKind === k ? 'bg-emerald-600/30 border-emerald-400' : 'bg-slate-900 border-slate-700 hover:border-slate-500'}"><div class="text-[11px] text-slate-300">${WHO_KIND[k].icon} ${WHO_KIND[k].name}</div><div class="text-lg font-extrabold text-white tabular-nums">${cnt[k]} <span class="text-xs font-bold text-slate-400">คน</span>${k === 'hall' && hallGuests ? `<span class="text-[10px] font-bold text-slate-400"> +${hallGuests} ไม่ล็อกอิน</span>` : ''}</div></button>`;
+      const chip = (icon, name, n, g) => `<button data-q="${escP(name)}" onclick="whoKind='';document.getElementById('whoQ').value=this.dataset.q;whoRender()" class="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${n || g ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-500/30' : 'bg-slate-800 text-slate-500 border border-slate-700'}">${icon} ${escP(name)} · ${n}${g ? ' +' + g + ' ไม่ล็อกอิน' : ''}</button>`;
       document.getElementById('whoRooms').innerHTML =
+        `<div class="w-full flex flex-wrap gap-2 mb-1">${kindBtn('solo')}${kindBtn('party')}${kindBtn('hall')}</div>` +
         whoData.party.map((r) => chip('🎉', r.name || r.code, r.people.length, 0)).join('') +
-        whoData.halls.map((h) => chip('🎧', h.name, h.people.length, h.guests || 0)).join('') ||
-        '<span class="text-xs text-slate-500">ไม่มีห้องเปิดอยู่</span>';
+        whoData.halls.map((h) => chip('🎧', h.name, h.people.length, h.guests || 0)).join('');
+      const order = { party: 0, hall: 1, solo: 2 };
       const list = rows
-        .filter((x) => !q || `${x.name} ${x.room} ${x.sub}`.toLowerCase().includes(q))
-        .sort((a, b) => a.name.localeCompare(b.name, 'th'));
+        .filter((x) => (!whoKind || x.kind === whoKind) && (!q || `${x.name} ${x.room} ${x.sub} ${x.app}`.toLowerCase().includes(q)))
+        .sort((a, b) => order[a.kind] - order[b.kind] || String(a.room).localeCompare(String(b.room), 'th') || (a.idle ? 1 : 0) - (b.idle ? 1 : 0) || String(a.name).localeCompare(String(b.name), 'th'));
+      let last = '';
       document.getElementById('whoList').innerHTML = list.length
-        ? list.map((x) => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-900 border border-slate-800">
+        ? list.map((x) => {
+            const head = x.kind !== last ? `<div class="pt-2 text-xs font-extrabold text-slate-300">${WHO_KIND[x.kind].icon} ${WHO_KIND[x.kind].name} (${list.filter((y) => y.kind === x.kind).length})</div>` : '';
+            last = x.kind;
+            return head + `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-900 border border-slate-800 ${x.idle ? 'opacity-60' : ''}">
             ${picCircle(x.avatar, x.name, 32, x.name)}
             <div class="flex-1 min-w-0">
-              <div class="text-sm font-bold text-white truncate">${escP(x.name || 'สมาชิก')}${x.host ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">🎤 เจ้าของห้อง/โฮสต์</span>' : ''}${x.admin ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">แอดมิน</span>' : ''}</div>
-              <div class="text-[11px] text-slate-400 truncate">${x.kind === 'party' ? '🎉' : '🎧'} <b class="text-slate-200">${escP(x.room)}</b> · ${escP(x.sub)}</div>
+              <div class="text-sm font-bold text-white truncate">${escP(x.name || 'สมาชิก')}${x.host ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">🎤 โฮสต์</span>' : ''}${x.admin ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">แอดมิน</span>' : ''}</div>
+              <div class="text-[11px] text-slate-400 truncate">${WHO_KIND[x.kind].icon} <b class="text-slate-200">${escP(x.room)}</b>${x.sub ? ' · ' + escP(x.sub) : ''}</div>
+              ${x.app ? `<div class="text-[10px] text-slate-500 truncate">${escP(x.app)}</div>` : ''}
             </div>
             <span class="shrink-0 text-[11px] text-slate-400 tabular-nums">${whoAgo(x.at)}</span>
-          </div>`).join('')
-        : `<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400">${q ? 'ไม่พบชื่อที่ค้นหา' : 'ตอนนี้ไม่มีสมาชิกอยู่ในห้องไหน'}</div>`;
+          </div>`;
+          }).join('')
+        : `<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400">${q || whoKind ? 'ไม่พบ' : 'ตอนนี้ไม่มีสมาชิกใช้งานอยู่'}</div>`;
     }
     setInterval(() => {
       const panel = document.getElementById('panel-stats');
