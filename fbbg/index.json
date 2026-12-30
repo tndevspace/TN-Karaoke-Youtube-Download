@@ -25,6 +25,11 @@
    "luktung-2.jpg",
    "luktung-3.jpg"
   ],
+  "mood": [
+   "mood-1.jpg",
+   "mood-2.jpg",
+   "mood-3.jpg"
+  ],
   "party": [
    "party-1.jpg",
    "party-2.jpg",
@@ -42,7 +47,8 @@
   ],
   "tip": [
    "tip-1.jpg",
-   "tip-2.jpg"
+   "tip-2.jpg",
+   "tip-3.jpg"
   ],
   "top": [
    "top-1.jpg",
