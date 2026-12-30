@@ -15,6 +15,10 @@ html,body{width:540px;height:540px;overflow:hidden;background:#0b0620}
 .brand{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22)}
 .brand img{width:28px;height:28px;border-radius:50%}
 .brand b{font-weight:800;font-size:14px}
+.qr{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 5px;border-radius:14px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.qr img{width:78px;height:78px;display:block}
+.qr span{font-size:10.5px;font-weight:800;color:#1e1b4b;line-height:1}
+.top{align-items:flex-start}
 .free{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,#34d399,#22d3ee);color:#022}
 .tag{display:inline-block;font-size:15px;font-weight:800;padding:5px 14px;border-radius:999px;margin-bottom:8px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .h{font-size:38px;line-height:1.12;font-weight:900;text-shadow:0 3px 18px rgba(0,0,0,.75)}
@@ -68,7 +72,7 @@ else if (c.k === 'rank') {
 } else if (c.k === 'feat') card = `<div class="feat">${(c.list || []).slice(0, 3).map((x) => `<div><b>${e(x.i)}</b>${nl(x.t)}</div>`).join('')}</div>`;
 document.getElementById('p').innerHTML =
   `<div class="bg" style="background-image:url('${e(d.bg || '')}')"></div><div class="sh"></div>` +
-  `<div class="top"><div class="brand"><img src="https://karaoke.melodae.com/logo.png" alt=""><b>TN Karaoke KTV</b></div><div class="free">ฟรี 100%</div></div>` +
+  `<div class="top"><div class="brand"><img src="https://karaoke.melodae.com/logo.png" alt=""><b>TN Karaoke KTV</b></div>${d.qr ? `<div class="qr"><img src="https://karaoke.melodae.com/qr/tn-karaoke-qr.png" alt=""><span>สแกน โหลดฟรี</span></div>` : '<div class="free">ฟรี 100%</div>'}</div>` +
   `<div class="body">${d.tag ? `<div class="tag" style="background:linear-gradient(90deg,${e(tc[0])},${e(tc[1])});${dark}">${e(d.tag)}</div>` : ''}` +
   `${d.h ? `<div class="${hcls}">${nl(d.h)}</div>` : ''}${card}${d.sub ? `<div class="sub">${nl(d.sub)}</div>` : ''}</div>` +
   `<div class="foot"><span>📱 Android · iPhone · 💻 Windows · Mac</span><b>karaoke.melodae.com</b></div>`;

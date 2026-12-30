@@ -1929,6 +1929,7 @@
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiText"> ให้ AI เขียนแคปชัน (ปิด = ใช้ข้อความสำเร็จรูป)</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ใส่รูปประกอบ (ปิด = โพสต์ลิงก์)</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbPoster"> 🖼️ ทำรูปเป็นโปสเตอร์ (หัวข้อ / ชื่อเพลง / อันดับ บนภาพพื้นหลัง · ปิด = ภาพพื้นหลังเปล่า)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQr"> 🔳 ใส่ QR โหลดแอปบนโปสเตอร์</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> ใช้เฉพาะโพสต์ในคลัง (คลังว่าง = ไม่โพสต์ ไม่ให้ AI แต่งเอง)</label>
           </div>
           <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
@@ -2404,6 +2405,7 @@
         document.getElementById('fbAiText').checked = fbCfg.aiText;
         document.getElementById('fbAiImage').checked = fbCfg.aiImage;
         document.getElementById('fbPoster').checked = fbCfg.poster !== false;
+        document.getElementById('fbQr').checked = fbCfg.qr !== false;
         document.getElementById('fbQueueOnly').checked = Boolean(fbCfg.queueOnly);
         fbTimesRender(); fqPlan();
         document.getElementById('fbFormats').innerHTML = fbFormats.map((f) => `<label class="flex items-center gap-1"><input type="checkbox" class="fbFmt" value="${f.id}" ${fbCfg.formats[f.id] !== false ? 'checked' : ''}> ${escP(f.name)}</label>`).join('');
@@ -2428,6 +2430,7 @@
         aiText: document.getElementById('fbAiText').checked,
         aiImage: document.getElementById('fbAiImage').checked,
         poster: document.getElementById('fbPoster').checked,
+        qr: document.getElementById('fbQr').checked,
         queueOnly: document.getElementById('fbQueueOnly').checked,
         times: (fbCfg && fbCfg.times) || [],
         formats: Object.fromEntries([...document.querySelectorAll('.fbFmt')].map((x) => [x.value, x.checked])),
