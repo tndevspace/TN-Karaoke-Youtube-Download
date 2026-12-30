@@ -1638,7 +1638,10 @@
               <h2 class="text-lg font-extrabold text-white">📣 โพสต์ Facebook</h2>
               <p class="text-xs text-slate-400 mt-1">สร้างรูปโพสต์ แล้วโพสต์เลย / ตั้งวันเวลา / ใส่คลังให้วนโพสต์ทุกวัน · หรือให้ระบบคิดโพสต์เองจากข้อมูลในแอป (เพลงแนะนำ ห้องฟังเพลง ชาร์ตเพลงฮิต ...)</p>
             </div>
-            <button type="button" onclick="fbSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึกการตั้งค่า</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="qrDownload()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">⬇️ ดาวน์โหลด QR</button>
+              <button type="button" onclick="fbSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึกการตั้งค่า</button>
+            </div>
           </div>
           <div id="fbStatus" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">กำลังโหลด...</div>
           <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="fbEnabled"> เปิดโพสต์อัตโนมัติ</label>
@@ -1788,6 +1791,7 @@
                 <label class="flex items-center gap-1.5 cursor-pointer"><input id="promoShowLogo" type="checkbox" checked class="w-4 h-4 accent-fuchsia-500" /> โลโก้หน้าชื่อแอป</label>
                 <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer">🔳 ใช้ QR ของตัวเอง<input id="promoQrFile" type="file" accept="image/*" class="hidden" /></label>
                 <button id="promoQrReset" type="button" class="hidden px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer">↩️ QR เดิม</button>
+                <button id="promoQrDl" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 cursor-pointer">⬇️ ดาวน์โหลด QR</button>
               </div>
               <p class="text-[10px] text-slate-500">QR เริ่มต้นพาไปที่ karaoke.melodae.com</p>
             </div>
@@ -1930,6 +1934,7 @@
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ใส่รูปประกอบ (ปิด = โพสต์ลิงก์)</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbPoster"> 🖼️ ทำรูปเป็นโปสเตอร์ (หัวข้อ / ชื่อเพลง / อันดับ บนภาพพื้นหลัง · ปิด = ภาพพื้นหลังเปล่า)</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQr"> 🔳 ใส่ QR โหลดแอปบนโปสเตอร์</label>
+            <button type="button" onclick="qrDownload()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer">⬇️ ดาวน์โหลดรูป QR</button>
             <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> ใช้เฉพาะโพสต์ในคลัง (คลังว่าง = ไม่โพสต์ ไม่ให้ AI แต่งเอง)</label>
           </div>
           <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
@@ -2392,6 +2397,21 @@
         b.classList.toggle('bg-slate-800', !on); b.classList.toggle('text-slate-300', !on);
       });
       if (name === 'make') window.dispatchEvent(new Event('resize'));
+    }
+    // the app's download QR as a PNG file (img = a picture already loaded, e.g. the promo maker's own QR)
+    async function qrDownload(img) {
+      try {
+        const im = img || await new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => no(new Error('โหลดรูป QR ไม่ได้')); m.src = './qr/tn-karaoke-qr.png?v=' + Date.now(); });
+        const c = document.createElement('canvas');
+        c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0);
+        const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'tn-karaoke-qr.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        showToast('✅ ดาวน์โหลดรูป QR แล้ว');
+      } catch (e) { showToast('❌ ' + e.message, true); }
     }
     async function fbLoad() {
       try {
@@ -8526,6 +8546,7 @@
         try { qrImg = await loadImg(URL.createObjectURL(f)); customQr = true; $('promoQrReset').classList.remove('hidden'); $('promoShowQr').checked = true; schedule(); }
         catch { showToast('❌ เปิดรูป QR ไม่ได้', true); }
       });
+      $('promoQrDl').addEventListener('click', () => qrDownload(qrImg || undefined));
       $('promoQrReset').addEventListener('click', async () => {
         qrImg = await loadImg(DEFAULT_QR).catch(() => null); customQr = false;
         $('promoQrReset').classList.add('hidden'); schedule();
