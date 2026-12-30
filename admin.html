@@ -1646,10 +1646,43 @@
           <div id="fbStatus" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">กำลังโหลด...</div>
           <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="fbEnabled"> เปิดโพสต์อัตโนมัติ</label>
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            <button type="button" data-fbsub="quick" onclick="fbSub('quick')" class="fbsub col-span-2 sm:col-span-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">📤 โพสต์รูปสำเร็จรูป</button>
             <button type="button" data-fbsub="make" onclick="fbSub('make')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">🎨 1. สร้างรูปโพสต์</button>
             <button type="button" data-fbsub="lib" onclick="fbSub('lib')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">📅 2. คลังโพสต์ & ตั้งเวลา</button>
             <button type="button" data-fbsub="auto" onclick="fbSub('auto')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">🤖 3. ให้ระบบคิดโพสต์เอง</button>
             <button type="button" data-fbsub="set" onclick="fbSub('set')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">⚙️ ตั้งค่าเพจ</button>
+          </div>
+        </div>
+        <div data-fbsubp="quick" class="hidden space-y-4">
+          <div class="card p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">📤 โพสต์รูปสำเร็จรูป</h2>
+              <p class="text-xs text-slate-400 mt-1">รูปที่ทำเสร็จแล้วจากที่อื่น (เช่น Gemini, Canva) เลือกรูป ใส่ข้อความ แล้วโพสต์ได้เลย ไม่ต้องแต่ง · รูป JPG/PNG ไม่เกิน 4 MB ส่งไฟล์เดิมไม่บีบอัด</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label id="fqkDrop" for="fqkFile" class="flex flex-col items-center justify-center gap-2 min-h-[260px] rounded-2xl border-2 border-dashed border-slate-700 hover:border-fuchsia-500 bg-slate-950 cursor-pointer overflow-hidden text-center p-3">
+                  <img id="fqkImg" alt="" class="hidden max-h-[420px] w-auto rounded-xl">
+                  <span id="fqkHint" class="text-sm text-slate-400">🖼️ แตะเพื่อเลือกรูป<br><span class="text-xs text-slate-500">หรือลากรูปมาวางตรงนี้ / วาง (Ctrl+V)</span></span>
+                </label>
+                <input type="file" id="fqkFile" accept="image/*" class="hidden">
+                <div class="flex items-center justify-between gap-2 mt-2 text-[11px] text-slate-500">
+                  <span id="fqkInfo"></span>
+                  <button type="button" id="fqkClear" class="hidden px-2.5 py-1 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 text-xs font-bold cursor-pointer">🗑️ เอารูปออก</button>
+                </div>
+              </div>
+              <div class="space-y-3">
+                <label class="block text-xs text-slate-300 space-y-1">ข้อความโพสต์ <span class="text-slate-500">(เว้นว่างได้)</span>
+                  <textarea id="fqkText" rows="8" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" placeholder="พิมพ์แคปชัน..."></textarea>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="fqkLink" checked> เติมลิงก์ + แฮชแท็กท้ายโพสต์ (ตามที่ตั้งไว้ใน ⚙️ ตั้งค่าเพจ)</label>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="fqkPost" class="px-4 py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-extrabold cursor-pointer disabled:opacity-50">📤 โพสต์เลยตอนนี้</button>
+                  <button type="button" id="fqkQueue" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-bold cursor-pointer disabled:opacity-50">📅 ตั้งเวลา / ใส่คลังโพสต์</button>
+                </div>
+                <div id="fqkStatus" class="text-xs text-slate-400"></div>
+              </div>
+            </div>
           </div>
         </div>
         <div data-fbsubp="make" class="space-y-4">
@@ -2397,6 +2430,79 @@
     }
 
 
+
+    // ---- 📤 post a finished picture as it is (made elsewhere): pick, caption, post now or schedule ----
+    (function () {
+      let pic = null; // data URL to send
+      const el = (id) => document.getElementById(id);
+      const readUrl = (f) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+      async function shrink(url) {
+        const im = new Image(); im.src = url; await im.decode();
+        const k = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', 0.92);
+      }
+      async function take(f) {
+        if (!f || !/^image\//.test(f.type)) return showToast('❌ เลือกไฟล์รูปภาพ', true);
+        try {
+          el('fqkStatus').textContent = 'กำลังเตรียมรูป...';
+          let url = await readUrl(f);
+          const asIs = /^image\/(jpeg|png)$/.test(f.type) && f.size <= 4 * 1024 * 1024;
+          if (!asIs) url = await shrink(url); // webp/heic/big files: a JPEG Facebook takes
+          pic = url;
+          el('fqkImg').src = url; el('fqkImg').classList.remove('hidden'); el('fqkHint').classList.add('hidden'); el('fqkClear').classList.remove('hidden');
+          const kb = Math.round(url.length * 0.75 / 1024);
+          el('fqkInfo').textContent = `${f.name} · ${kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'}${asIs ? ' · ไฟล์เดิม' : ' · ย่อให้แล้ว'}`;
+          el('fqkStatus').textContent = '';
+        } catch (e) { pic = null; el('fqkStatus').textContent = ''; showToast('❌ เปิดรูปไม่ได้', true); }
+      }
+      function clear() {
+        pic = null; el('fqkFile').value = ''; el('fqkImg').removeAttribute('src'); el('fqkImg').classList.add('hidden');
+        el('fqkHint').classList.remove('hidden'); el('fqkClear').classList.add('hidden'); el('fqkInfo').textContent = '';
+      }
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!el('fqkFile')) return;
+        el('fqkFile').addEventListener('change', (e) => take(e.target.files[0]));
+        el('fqkClear').addEventListener('click', (e) => { e.preventDefault(); clear(); });
+        const drop = el('fqkDrop');
+        drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('border-fuchsia-500'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('border-fuchsia-500'));
+        drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('border-fuchsia-500'); take(e.dataTransfer.files[0]); });
+        document.addEventListener('paste', (e) => {
+          const p = document.querySelector('[data-fbsubp="quick"]');
+          if (!p || p.offsetParent === null) return;
+          const it = [...(e.clipboardData?.items || [])].find((x) => x.type.startsWith('image/'));
+          if (it) { e.preventDefault(); take(it.getAsFile()); }
+        });
+        el('fqkPost').addEventListener('click', async () => {
+          const text = el('fqkText').value.trim();
+          if (!pic) return showToast('❌ ยังไม่ได้เลือกรูป', true);
+          if (!confirm('โพสต์รูปนี้ลงเพจ Facebook ตอนนี้เลย?')) return;
+          const b = el('fqkPost'); b.disabled = true; el('fqkQueue').disabled = true; el('fqkStatus').textContent = '⏳ กำลังโพสต์...';
+          try {
+            const res = await adminFetch(`${ADMIN_API}/api/admin/fbpost/photo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: pic, text, addLink: el('fqkLink').checked }) });
+            const j = await res.json().catch(() => ({}));
+            if (!res.ok || !j.ok) throw new Error(j.error || `HTTP ${res.status}`);
+            el('fqkStatus').textContent = '✅ โพสต์ลงเพจแล้ว' + (j.id ? ` (id ${j.id})` : '');
+            showToast('✅ โพสต์ลงเพจแล้ว');
+            clear(); el('fqkText').value = '';
+            if (typeof fqLoad === 'function') fqLoad();
+          } catch (err) {
+            el('fqkStatus').textContent = '❌ โพสต์ไม่ได้: ' + err.message;
+            showToast('❌ โพสต์ไม่ได้: ' + err.message, true);
+          } finally { b.disabled = false; el('fqkQueue').disabled = false; }
+        });
+        el('fqkQueue').addEventListener('click', () => {
+          if (!pic && !el('fqkText').value.trim()) return showToast('❌ ยังไม่ได้เลือกรูป', true);
+          fbSub('lib'); fqNew();
+          el('fqText').value = el('fqkText').value.trim();
+          el('fqLink').checked = el('fqkLink').checked;
+          if (pic) fqSetImg({ mode: 'data', src: pic });
+          fqOpen('➕ โพสต์รูปสำเร็จรูป (เลือกเวลาแล้วกดบันทึกโพสต์)');
+        });
+      });
+    })();
 
     // ---- Facebook Page auto post ----
     let fbCfg = null, fbFormats = [];
