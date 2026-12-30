@@ -1672,7 +1672,14 @@
                 </div>
               </div>
               <div class="space-y-3">
-                <label class="block text-xs text-slate-300 space-y-1">ข้อความโพสต์ <span class="text-slate-500">(เว้นว่างได้)</span>
+                <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                  <div class="text-xs text-slate-300">✍️ ให้ระบบเขียนข้อความโพสต์ให้ <span class="text-slate-500">(รูปของคุณไม่ถูกแต่ง ไม่มีอะไรทับ)</span></div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <select id="fqkFmt" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="">สุ่มหัวข้อ</option></select>
+                    <button type="button" id="fqkWrite" class="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold cursor-pointer disabled:opacity-50">✍️ เขียนข้อความให้</button>
+                  </div>
+                </div>
+                <label class="block text-xs text-slate-300 space-y-1">ข้อความโพสต์ <span class="text-slate-500">(พิมพ์เอง แก้ได้ หรือเว้นว่าง)</span>
                   <textarea id="fqkText" rows="8" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white" placeholder="พิมพ์แคปชัน..."></textarea>
                 </label>
                 <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="fqkLink" checked> เติมลิงก์ + แฮชแท็กท้ายโพสต์ (ตามที่ตั้งไว้ใน ⚙️ ตั้งค่าเพจ)</label>
@@ -2493,6 +2500,22 @@
             showToast('❌ โพสต์ไม่ได้: ' + err.message, true);
           } finally { b.disabled = false; el('fqkQueue').disabled = false; }
         });
+        // the system writes only the caption (same words as the auto posts); the picture stays exactly as picked
+        el('fqkWrite').addEventListener('click', async () => {
+          const ta = el('fqkText');
+          if (ta.value.trim() && !confirm('แทนข้อความที่พิมพ์ไว้ด้วยข้อความใหม่?')) return;
+          const b = el('fqkWrite'); b.disabled = true; el('fqkStatus').textContent = '✍️ กำลังเขียนข้อความ...';
+          try {
+            const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ format: el('fqkFmt').value, image: false }) })).json();
+            if (!d.ok || !d.message) throw new Error(d.error || 'ไม่มีข้อความ');
+            let msg = String(d.message);
+            const cut = msg.lastIndexOf('\n\n👉 '); // link + hashtags: the tick box below adds them
+            if (cut > 0) msg = msg.slice(0, cut);
+            ta.value = msg.trim();
+            el('fqkStatus').textContent = '✅ เขียนข้อความแล้ว แก้ได้ก่อนโพสต์ (กดอีกครั้งได้ข้อความใหม่)';
+          } catch (err) { el('fqkStatus').textContent = '❌ เขียนไม่ได้: ' + err.message; }
+          finally { b.disabled = false; }
+        });
         el('fqkQueue').addEventListener('click', () => {
           if (!pic && !el('fqkText').value.trim()) return showToast('❌ ยังไม่ได้เลือกรูป', true);
           fbSub('lib'); fqNew();
@@ -2553,6 +2576,8 @@
         document.getElementById('fbFormats').innerHTML = fbFormats.map((f) => `<label class="flex items-center gap-1"><input type="checkbox" class="fbFmt" value="${f.id}" ${fbCfg.formats[f.id] !== false ? 'checked' : ''}> ${escP(f.name)}</label>`).join('');
         const sel = document.getElementById('fbPrevFmt');
         sel.innerHTML = '<option value="">สุ่มรูปแบบ</option>' + fbFormats.map((f) => `<option value="${f.id}">${escP(f.name)}</option>`).join('');
+        const qf = document.getElementById('fqkFmt');
+        if (qf) qf.innerHTML = '<option value="">สุ่มหัวข้อ</option>' + fbFormats.map((f) => `<option value="${f.id}">${escP(f.name)}</option>`).join('');
         const st = document.getElementById('fbStatus');
         if (!d.tokenSet) st.innerHTML = '⚠️ ยังไม่ได้ตั้ง <b>FB_PAGE_TOKEN</b> บนเซิร์ฟเวอร์ ระบบจะยังไม่โพสต์ (ลองดูตัวอย่างได้)';
         else {
