@@ -291,14 +291,11 @@
         <button data-tab="listen" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🎧 ห้องฟังเพลงรวม
         </button>
-        <button data-tab="fbpost" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
-          📘 Facebook Auto Post
-        </button>
         <button data-tab="phonefeat" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           📱 ใช้งานผ่านมือถือ
         </button>
         <button data-tab="promo" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
-          🖼️ รูปโปรโมท
+          📣 โพสต์ Facebook
         </button>
       </div>
 
@@ -1564,142 +1561,6 @@
       </section>
 
       <!-- TAB: Facebook Page auto post (worker /api/admin/fbpost) -->
-      <section id="panel-fbpost" class="admin-panel hidden space-y-4">
-        <div class="card p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 class="text-base font-extrabold text-white">📘 Facebook Auto Post</h2>
-              <p class="text-xs text-slate-400 mt-1">ระบบโพสต์ลงเพจเองตามเวลาที่เลือก (เวลาไทย) สลับรูปแบบโพสต์ไม่ให้ซ้ำ แคปชันเขียนโดย AI รูปวาดโดย AI (ไม่ใช้ภาพปก MV ของคนอื่น)</p>
-            </div>
-            <button type="button" onclick="fbSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึก</button>
-          </div>
-          <div id="fbStatus" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">กำลังโหลด...</div>
-          <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="fbEnabled"> เปิดโพสต์อัตโนมัติ</label>
-          <div class="grid sm:grid-cols-2 gap-3 text-xs text-slate-300">
-            <label class="space-y-1 block">Page ID (ตัวเลข) <input id="fbPageId" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="เช่น 1234567890"></label>
-            <label class="space-y-1 block">ลิงก์ท้ายโพสต์ <input id="fbLink" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></label>
-            <label class="space-y-1 block sm:col-span-2">แฮชแท็ก <input id="fbTags" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></label>
-          </div>
-          <div class="text-xs text-slate-300 space-y-1">
-            <div class="font-bold text-slate-200">⏰ เวลาโพสต์ทุกวัน (เวลาไทย) <span class="font-normal text-slate-500">ถึงเวลาไหน ระบบโพสต์โพสต์ถัดไปจากคลังด้านล่าง · สูงสุด 12 เวลา/วัน</span></div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <div id="fbTimes" class="flex flex-wrap gap-1.5"></div>
-              <input type="time" step="900" id="fbTimeNew" value="12:00" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
-              <button type="button" onclick="fbTimeAdd()" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มเวลา</button>
-            </div>
-          </div>
-          <div class="text-xs text-slate-300 space-y-1">
-            <div class="font-bold text-slate-200">รูปแบบโพสต์ที่ให้สุ่ม</div>
-            <div id="fbFormats" class="flex flex-wrap gap-x-4 gap-y-1"></div>
-          </div>
-          <div class="flex flex-wrap gap-4 text-xs text-slate-300">
-            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiText"> ให้ AI เขียนแคปชัน (ปิด = ใช้ข้อความสำเร็จรูป)</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ใส่รูปประกอบ (ปิด = โพสต์ลิงก์)</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbPoster"> 🖼️ ทำรูปเป็นโปสเตอร์ (หัวข้อ / ชื่อเพลง / อันดับ บนภาพพื้นหลัง · ปิด = ภาพพื้นหลังเปล่า)</label>
-            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> ใช้เฉพาะโพสต์ในคลัง (คลังว่าง = ไม่โพสต์ ไม่ให้ AI แต่งเอง)</label>
-          </div>
-          <div id="fqPlan" class="p-4 rounded-2xl bg-slate-900 border border-emerald-800/60 space-y-2">
-            <div class="text-sm font-extrabold text-white">📅 ตารางโพสต์ที่จะเกิดขึ้น</div>
-            <div id="fqPlanList" class="space-y-1 text-xs text-slate-300">-</div>
-          </div>
-          <div id="fqCard" class="p-4 rounded-2xl bg-slate-900 border border-sky-800/60 space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-extrabold text-white">📚 คลังโพสต์</span>
-              <span id="fqCount" class="text-[11px] text-slate-400"></span>
-              <button type="button" onclick="fqNew()" class="ml-auto px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มโพสต์</button>
-            </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">🔁 โพสต์แบบวน: ถึงเวลาประจำวันแต่ละรอบ ระบบหยิบโพสต์ถัดไปตามลำดับ (▶ ถัดไป) ครบแล้ววนกลับโพสต์แรกเรื่อย ๆ · ⏰ โพสต์ที่ตั้งวัน-เวลาเอง: ลงตามวันและเวลาของมันเอง (ทุกสัปดาห์ หรือครั้งเดียวตามวันที่) · ▲▼ เปลี่ยนลำดับ · ⏸ ปิด = ข้าม · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
-            <div id="fqForm" class="hidden p-3 rounded-xl bg-slate-950 border border-sky-700/60 space-y-2">
-              <div class="text-xs font-extrabold text-sky-200" id="fqFormTitle">➕ เพิ่มโพสต์</div>
-              <textarea id="fqText" rows="6" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" placeholder="ข้อความโพสต์"></textarea>
-              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                <label class="flex items-center gap-1.5"><input type="checkbox" id="fqLink" checked> เติมลิงก์ + แฮชแท็กท้ายโพสต์</label>
-                <label class="flex items-center gap-1.5"><input type="checkbox" id="fqOn" checked> เปิดใช้</label>
-              </div>
-              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700 space-y-2 text-xs text-slate-300">
-                <div class="font-bold text-slate-100">เวลาโพสต์ของโพสต์นี้</div>
-                <div class="flex flex-wrap gap-3">
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="fqMode" value="loop" checked onchange="fqModeUi()"> 🔁 วนตามเวลาประจำวัน (ตามลำดับ)</label>
-                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="fqMode" value="own" onchange="fqModeUi()"> ⏰ ตั้งวัน-เวลาเอง</label>
-                </div>
-                <div id="fqOwn" class="hidden space-y-2">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span>เวลา</span>
-                    <input type="time" step="900" id="fqTime" value="19:00" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
-                    <span class="text-slate-500">(ลงที่ :00 :15 :30 :45)</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-1.5" id="fqDaysRow">
-                    <span>วัน</span>
-                    <span id="fqDays" class="flex flex-wrap gap-1"></span>
-                    <span class="text-slate-500">ไม่เลือก = ทุกวัน</span>
-                  </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span>หรือเฉพาะวันที่</span>
-                    <input type="date" id="fqDate" onchange="fqModeUi()" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
-                    <button type="button" onclick="document.getElementById('fqDate').value='';fqModeUi()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">ล้างวันที่</button>
-                    <span class="text-slate-500">(ใส่วันที่ = โพสต์ครั้งเดียววันนั้น)</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-start gap-3">
-                <img id="fqImgEl" class="hidden w-40 max-w-full rounded-xl border border-slate-700 object-cover">
-                <div id="fqNoImg" class="w-40 h-28 rounded-xl border border-dashed border-slate-700 text-[11px] text-slate-500 flex items-center justify-center text-center p-2">ไม่มีรูป<br>(โพสต์เป็นลิงก์)</div>
-                <div class="flex flex-col gap-1.5">
-                  <button type="button" onclick="fbPickOpen('q')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🗂️ เลือกรูปเก่า</button>
-                  <button type="button" onclick="document.getElementById('fqUpload').click()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">📁 อัปโหลดรูปเอง</button>
-                  <button type="button" onclick="fqSetImg(null)" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 text-xs font-bold cursor-pointer text-left">🗑️ ลบรูป</button>
-                  <input type="file" id="fqUpload" accept="image/*" class="hidden" onchange="fqUploadPick(this)">
-                </div>
-              </div>
-              <div id="fqPickHost"></div>
-              <div class="flex gap-2">
-                <button type="button" id="fqSaveBtn" onclick="fqSave()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึกโพสต์</button>
-                <button type="button" onclick="fqClose()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">ยกเลิก</button>
-              </div>
-            </div>
-            <div id="fqList" class="space-y-2 text-xs text-slate-300">กำลังโหลด...</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-extrabold text-white">👀 ลองดูตัวอย่าง</span>
-              <select id="fbPrevFmt" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="">สุ่มรูปแบบ</option></select>
-              <label class="text-xs text-slate-300 flex items-center gap-1"><input type="checkbox" id="fbPrevImg"> ทำรูปด้วย</label>
-              <button onclick="fbPreview()" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">สร้างตัวอย่าง</button>
-              <button onclick="fbPostNow()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📤 โพสต์ข้อความนี้เลย</button>
-              <button onclick="fqFromPreview()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ ใส่คลังโพสต์</button>
-            </div>
-            <textarea id="fbPrevText" rows="8" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="กด สร้างตัวอย่าง (แก้ข้อความได้ก่อนกดโพสต์)"></textarea>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <div class="text-xs font-bold text-slate-300">🖼️ รูปที่จะโพสต์</div>
-              <div class="flex flex-wrap items-start gap-3">
-                <img id="fbPrevImgEl" class="hidden w-48 max-w-full rounded-xl border border-slate-700 object-cover">
-                <div id="fbNoImg" class="w-48 h-32 rounded-xl border border-dashed border-slate-700 text-[11px] text-slate-500 flex items-center justify-center text-center p-2">ไม่มีรูป<br>(โพสต์เป็นลิงก์)</div>
-                <div class="flex flex-col gap-1.5">
-                  <button type="button" onclick="fbPickOpen('prev')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🗂️ เลือกรูปเก่า</button>
-                  <button type="button" onclick="document.getElementById('fbUpload').click()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">📁 อัปโหลดรูปเอง</button>
-                  <button type="button" onclick="fbDraw()" id="fbDrawBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🎨 เปลี่ยนพื้นหลัง</button>
-                  <button type="button" onclick="fbSetImg(null)" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 text-xs font-bold cursor-pointer text-left">🗑️ ลบรูป</button>
-                  <input type="file" id="fbUpload" accept="image/*" class="hidden" onchange="fbUploadPick(this)">
-                </div>
-              </div>
-              <div id="fbPickHost"></div>
-              <div id="fbPicker" class="hidden space-y-2">
-                <div class="flex items-center gap-2 text-xs">
-                  <button type="button" data-fbsrc="promo" onclick="fbPickTab('promo')" class="fbsrc px-2.5 py-1 rounded-lg font-bold cursor-pointer">รูปโปรโมทที่ทำไว้</button>
-                  <button type="button" data-fbsrc="page" onclick="fbPickTab('page')" class="fbsrc px-2.5 py-1 rounded-lg font-bold cursor-pointer">รูปที่เคยโพสต์บนเพจ</button>
-                  <button type="button" onclick="document.getElementById('fbPicker').classList.add('hidden')" class="ml-auto px-2 py-1 text-slate-400 hover:text-white cursor-pointer">ปิด ✕</button>
-                </div>
-                <div id="fbPickGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-80 overflow-y-auto"></div>
-              </div>
-            </div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
-            <div class="text-sm font-extrabold text-white mb-2">🗂 โพสต์ล่าสุด</div>
-            <div id="fbLog" class="space-y-2 text-xs text-slate-300">-</div>
-          </div>
-        </div>
-      </section>
-
       <!-- TAB: public listening halls (worker /api/admin/listen) -->
       <section id="panel-listen" class="admin-panel hidden space-y-4">
         <div class="card p-5 sm:p-6 space-y-4">
@@ -1770,8 +1631,27 @@
       </section>
 
       <section id="panel-promo" class="admin-panel hidden space-y-4">
+        <!-- one place for Facebook: make a picture, post it now / at a time / in the loop, or let the system think up posts -->
+        <div class="card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">📣 โพสต์ Facebook</h2>
+              <p class="text-xs text-slate-400 mt-1">สร้างรูปโพสต์ แล้วโพสต์เลย / ตั้งวันเวลา / ใส่คลังให้วนโพสต์ทุกวัน · หรือให้ระบบคิดโพสต์เองจากข้อมูลในแอป (เพลงแนะนำ ห้องฟังเพลง ชาร์ตเพลงฮิต ...)</p>
+            </div>
+            <button type="button" onclick="fbSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึกการตั้งค่า</button>
+          </div>
+          <div id="fbStatus" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300">กำลังโหลด...</div>
+          <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="fbEnabled"> เปิดโพสต์อัตโนมัติ</label>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            <button type="button" data-fbsub="make" onclick="fbSub('make')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">🎨 1. สร้างรูปโพสต์</button>
+            <button type="button" data-fbsub="lib" onclick="fbSub('lib')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">📅 2. คลังโพสต์ & ตั้งเวลา</button>
+            <button type="button" data-fbsub="auto" onclick="fbSub('auto')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">🤖 3. ให้ระบบคิดโพสต์เอง</button>
+            <button type="button" data-fbsub="set" onclick="fbSub('set')" class="fbsub px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-slate-800 text-slate-300 hover:bg-slate-700">⚙️ ตั้งค่าเพจ</button>
+          </div>
+        </div>
+        <div data-fbsubp="make" class="space-y-4">
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-          <h2 class="text-lg font-extrabold text-white">🖼️ สร้างรูปโปรโมทแอป</h2>
+          <h2 class="text-lg font-extrabold text-white">🎨 สร้างรูปโพสต์</h2>
           <p class="text-xs text-slate-400">ใส่รูปพื้นหลัง (รูปจาก Gemini, ให้ AI วาด หรือฉากที่มีอยู่) แล้วระบบจะวางหัวข้อ ป้าย QR และลิงก์ให้เอง · ลากรูปมาวาง หรือกด Ctrl+V วางรูปได้ · กด 💾 บันทึก เพื่อเก็บรูปไว้ในรายการด้านล่าง (เปิดจากเครื่องไหนก็เห็น และมีลิงก์ไว้แชร์)</p>
         </div>
         <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
@@ -1923,7 +1803,8 @@
               <textarea id="promoCaption" rows="9" class="input !text-xs leading-relaxed"></textarea>
               <button id="promoCaptionCopy" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-white cursor-pointer">📋 คัดลอกข้อความโพสต์</button>
               <button id="promoFbPost" type="button" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-sm font-extrabold text-white cursor-pointer">📘 โพสต์รูปนี้ + ข้อความนี้ลง Facebook เลย</button>
-              <p class="text-[10px] text-slate-500">ตั้งเวลาโพสต์อัตโนมัติได้ที่แท็บ 📘 Facebook Auto Post · กด 📘 ที่รูปในรายการด้านบน ให้ระบบหยิบรูปนั้นไปโพสต์เองตามเวลา</p>
+              <button id="promoFbQueue" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-extrabold text-white cursor-pointer">📅 ตั้งเวลา / ใส่คลังโพสต์ (รูปนี้ + ข้อความนี้)</button>
+              <p class="text-[10px] text-slate-500">ตั้งเวลา = เลือกวันเวลาเอง หรือให้วนตามเวลาประจำวัน (ข้อ 2) · กด 📘 ที่รูปในรายการด้านบน = ให้ระบบสุ่มหยิบรูปนั้นไปใช้ตอนคิดโพสต์เอง (ข้อ 3)</p>
             </div>
           </div>
 
@@ -1956,6 +1837,144 @@
               </div>
               <img id="promoLightboxImg" alt="" class="max-w-full max-h-[calc(100vh-90px)] object-contain rounded-lg shadow-2xl" />
             </div>
+          </div>
+        </div>
+        </div>
+        <div data-fbsubp="lib" class="hidden space-y-4">
+          <div class="card p-4 sm:p-5 space-y-4">
+            <p class="text-xs text-slate-400">โพสต์ในคลังจะออกตามเวลาประจำวันด้านล่าง (วนตามลำดับไปเรื่อย ๆ) หรือตามวันเวลาที่ตั้งให้แต่ละโพสต์ · รูปที่สร้างในข้อ 1 กด "📅 ตั้งเวลา / ใส่คลังโพสต์" ก็มาอยู่ที่นี่</p>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-slate-200">⏰ เวลาโพสต์ทุกวัน (เวลาไทย) <span class="font-normal text-slate-500">ถึงเวลาไหน ระบบโพสต์โพสต์ถัดไปจากคลังด้านล่าง · สูงสุด 12 เวลา/วัน</span></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div id="fbTimes" class="flex flex-wrap gap-1.5"></div>
+              <input type="time" step="900" id="fbTimeNew" value="12:00" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+              <button type="button" onclick="fbTimeAdd()" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มเวลา</button>
+            </div>
+          </div>
+          <div id="fqPlan" class="p-4 rounded-2xl bg-slate-900 border border-emerald-800/60 space-y-2">
+            <div class="text-sm font-extrabold text-white">📅 ตารางโพสต์ที่จะเกิดขึ้น</div>
+            <div id="fqPlanList" class="space-y-1 text-xs text-slate-300">-</div>
+          </div>
+          <div id="fqCard" class="p-4 rounded-2xl bg-slate-900 border border-sky-800/60 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-extrabold text-white">📚 คลังโพสต์</span>
+              <span id="fqCount" class="text-[11px] text-slate-400"></span>
+              <button type="button" onclick="fqNew()" class="ml-auto px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">➕ เพิ่มโพสต์</button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">🔁 โพสต์แบบวน: ถึงเวลาประจำวันแต่ละรอบ ระบบหยิบโพสต์ถัดไปตามลำดับ (▶ ถัดไป) ครบแล้ววนกลับโพสต์แรกเรื่อย ๆ · ⏰ โพสต์ที่ตั้งวัน-เวลาเอง: ลงตามวันและเวลาของมันเอง (ทุกสัปดาห์ หรือครั้งเดียวตามวันที่) · ▲▼ เปลี่ยนลำดับ · ⏸ ปิด = ข้าม · ต้องติ๊ก "เปิดโพสต์อัตโนมัติ" ไว้</p>
+            <div id="fqForm" class="hidden p-3 rounded-xl bg-slate-950 border border-sky-700/60 space-y-2">
+              <div class="text-xs font-extrabold text-sky-200" id="fqFormTitle">➕ เพิ่มโพสต์</div>
+              <textarea id="fqText" rows="6" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" placeholder="ข้อความโพสต์"></textarea>
+              <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="fqLink" checked> เติมลิงก์ + แฮชแท็กท้ายโพสต์</label>
+                <label class="flex items-center gap-1.5"><input type="checkbox" id="fqOn" checked> เปิดใช้</label>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700 space-y-2 text-xs text-slate-300">
+                <div class="font-bold text-slate-100">เวลาโพสต์ของโพสต์นี้</div>
+                <div class="flex flex-wrap gap-3">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="fqMode" value="loop" checked onchange="fqModeUi()"> 🔁 วนตามเวลาประจำวัน (ตามลำดับ)</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="fqMode" value="own" onchange="fqModeUi()"> ⏰ ตั้งวัน-เวลาเอง</label>
+                </div>
+                <div id="fqOwn" class="hidden space-y-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span>เวลา</span>
+                    <input type="time" step="900" id="fqTime" value="19:00" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+                    <span class="text-slate-500">(ลงที่ :00 :15 :30 :45)</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5" id="fqDaysRow">
+                    <span>วัน</span>
+                    <span id="fqDays" class="flex flex-wrap gap-1"></span>
+                    <span class="text-slate-500">ไม่เลือก = ทุกวัน</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span>หรือเฉพาะวันที่</span>
+                    <input type="date" id="fqDate" onchange="fqModeUi()" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+                    <button type="button" onclick="document.getElementById('fqDate').value='';fqModeUi()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">ล้างวันที่</button>
+                    <span class="text-slate-500">(ใส่วันที่ = โพสต์ครั้งเดียววันนั้น)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-start gap-3">
+                <img id="fqImgEl" class="hidden w-40 max-w-full rounded-xl border border-slate-700 object-cover">
+                <div id="fqNoImg" class="w-40 h-28 rounded-xl border border-dashed border-slate-700 text-[11px] text-slate-500 flex items-center justify-center text-center p-2">ไม่มีรูป<br>(โพสต์เป็นลิงก์)</div>
+                <div class="flex flex-col gap-1.5">
+                  <button type="button" onclick="fbPickOpen('q')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🗂️ เลือกรูปเก่า</button>
+                  <button type="button" onclick="document.getElementById('fqUpload').click()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">📁 อัปโหลดรูปเอง</button>
+                  <button type="button" onclick="fqSetImg(null)" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 text-xs font-bold cursor-pointer text-left">🗑️ ลบรูป</button>
+                  <input type="file" id="fqUpload" accept="image/*" class="hidden" onchange="fqUploadPick(this)">
+                </div>
+              </div>
+              <div id="fqPickHost"></div>
+              <div class="flex gap-2">
+                <button type="button" id="fqSaveBtn" onclick="fqSave()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึกโพสต์</button>
+                <button type="button" onclick="fqClose()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">ยกเลิก</button>
+              </div>
+            </div>
+            <div id="fqList" class="space-y-2 text-xs text-slate-300">กำลังโหลด...</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="text-sm font-extrabold text-white mb-2">🗂 โพสต์ล่าสุด</div>
+            <div id="fbLog" class="space-y-2 text-xs text-slate-300">-</div>
+          </div>
+          </div>
+        </div>
+        <div data-fbsubp="auto" class="hidden space-y-4">
+          <div class="card p-4 sm:p-5 space-y-4">
+            <p class="text-xs text-slate-400">ถึงเวลาประจำวันแล้วคลังว่าง (หรือไม่ได้ติ๊ก "ใช้เฉพาะโพสต์ในคลัง") ระบบจะคิดโพสต์เอง: เลือกรูปแบบด้านล่าง ดึงข้อมูลจริงในแอป ให้ AI เขียนแคปชัน และทำรูปโปสเตอร์ให้</p>
+          <div class="text-xs text-slate-300 space-y-1">
+            <div class="font-bold text-slate-200">รูปแบบโพสต์ที่ให้สุ่ม</div>
+            <div id="fbFormats" class="flex flex-wrap gap-x-4 gap-y-1"></div>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs text-slate-300">
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiText"> ให้ AI เขียนแคปชัน (ปิด = ใช้ข้อความสำเร็จรูป)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbAiImage"> ใส่รูปประกอบ (ปิด = โพสต์ลิงก์)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbPoster"> 🖼️ ทำรูปเป็นโปสเตอร์ (หัวข้อ / ชื่อเพลง / อันดับ บนภาพพื้นหลัง · ปิด = ภาพพื้นหลังเปล่า)</label>
+            <label class="flex items-center gap-1.5"><input type="checkbox" id="fbQueueOnly"> ใช้เฉพาะโพสต์ในคลัง (คลังว่าง = ไม่โพสต์ ไม่ให้ AI แต่งเอง)</label>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-extrabold text-white">👀 ลองดูตัวอย่าง</span>
+              <select id="fbPrevFmt" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="">สุ่มรูปแบบ</option></select>
+              <label class="text-xs text-slate-300 flex items-center gap-1"><input type="checkbox" id="fbPrevImg"> ทำรูปด้วย</label>
+              <button onclick="fbPreview()" class="px-3 py-1.5 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-xs font-bold cursor-pointer">สร้างตัวอย่าง</button>
+              <button onclick="fbPostNow()" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold cursor-pointer">📤 โพสต์ข้อความนี้เลย</button>
+              <button onclick="fqFromPreview()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">➕ ใส่คลังโพสต์</button>
+            </div>
+            <textarea id="fbPrevText" rows="8" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="กด สร้างตัวอย่าง (แก้ข้อความได้ก่อนกดโพสต์)"></textarea>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <div class="text-xs font-bold text-slate-300">🖼️ รูปที่จะโพสต์</div>
+              <div class="flex flex-wrap items-start gap-3">
+                <img id="fbPrevImgEl" class="hidden w-48 max-w-full rounded-xl border border-slate-700 object-cover">
+                <div id="fbNoImg" class="w-48 h-32 rounded-xl border border-dashed border-slate-700 text-[11px] text-slate-500 flex items-center justify-center text-center p-2">ไม่มีรูป<br>(โพสต์เป็นลิงก์)</div>
+                <div class="flex flex-col gap-1.5">
+                  <button type="button" onclick="fbPickOpen('prev')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🗂️ เลือกรูปเก่า</button>
+                  <button type="button" onclick="document.getElementById('fbUpload').click()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">📁 อัปโหลดรูปเอง</button>
+                  <button type="button" onclick="fbDraw()" id="fbDrawBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer text-left">🎨 เปลี่ยนพื้นหลัง</button>
+                  <button type="button" onclick="fbSetImg(null)" class="px-3 py-1.5 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 text-xs font-bold cursor-pointer text-left">🗑️ ลบรูป</button>
+                  <input type="file" id="fbUpload" accept="image/*" class="hidden" onchange="fbUploadPick(this)">
+                </div>
+              </div>
+              <div id="fbPickHost"></div>
+              <div id="fbPicker" class="hidden space-y-2">
+                <div class="flex items-center gap-2 text-xs">
+                  <button type="button" data-fbsrc="promo" onclick="fbPickTab('promo')" class="fbsrc px-2.5 py-1 rounded-lg font-bold cursor-pointer">รูปโปรโมทที่ทำไว้</button>
+                  <button type="button" data-fbsrc="page" onclick="fbPickTab('page')" class="fbsrc px-2.5 py-1 rounded-lg font-bold cursor-pointer">รูปที่เคยโพสต์บนเพจ</button>
+                  <button type="button" onclick="document.getElementById('fbPicker').classList.add('hidden')" class="ml-auto px-2 py-1 text-slate-400 hover:text-white cursor-pointer">ปิด ✕</button>
+                </div>
+                <div id="fbPickGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-80 overflow-y-auto"></div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div data-fbsubp="set" class="hidden space-y-4">
+          <div class="card p-4 sm:p-5 space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3 text-xs text-slate-300">
+            <label class="space-y-1 block">Page ID (ตัวเลข) <input id="fbPageId" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" placeholder="เช่น 1234567890"></label>
+            <label class="space-y-1 block">ลิงก์ท้ายโพสต์ <input id="fbLink" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></label>
+            <label class="space-y-1 block sm:col-span-2">แฮชแท็ก <input id="fbTags" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></label>
+          </div>
+            <p class="text-[11px] text-slate-500">แก้แล้วกด 💾 บันทึกการตั้งค่า ด้านบน</p>
           </div>
         </div>
       </section>
@@ -2119,7 +2138,7 @@
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
         if (target === 'listen') lhLoad();
-        if (target === 'fbpost') { fbLoad(); fqLoad(); }
+        if (target === 'promo') { fbLoad(); fqLoad(); fbSub(); }
         if (target === 'playlists') loadAdminPlaylists();
         if (target === 'phonefeat') loadPhoneFeat();
       });
@@ -2360,6 +2379,19 @@
 
     // ---- Facebook Page auto post ----
     let fbCfg = null, fbFormats = [];
+    // 📣 Facebook tab: 1 make a picture / 2 post library + times / 3 posts the system thinks up / page settings
+    function fbSub(name) {
+      if (!name) { try { name = localStorage.getItem('tn_admin_fbsub') || 'make'; } catch { name = 'make'; } }
+      if (!document.querySelector(`[data-fbsubp="${name}"]`)) name = 'make';
+      try { localStorage.setItem('tn_admin_fbsub', name); } catch {}
+      document.querySelectorAll('[data-fbsubp]').forEach((el) => el.classList.toggle('hidden', el.dataset.fbsubp !== name));
+      document.querySelectorAll('.fbsub').forEach((b) => {
+        const on = b.dataset.fbsub === name;
+        b.classList.toggle('bg-fuchsia-600', on); b.classList.toggle('text-white', on);
+        b.classList.toggle('bg-slate-800', !on); b.classList.toggle('text-slate-300', !on);
+      });
+      if (name === 'make') window.dispatchEvent(new Event('resize'));
+    }
     async function fbLoad() {
       try {
         const d = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost`)).json();
@@ -8518,6 +8550,18 @@
         } finally {
           btn.disabled = false;
         }
+      });
+      // the picture + caption go to the post library form (step 2): pick a day/time there, or let it take turns
+      $('promoFbQueue').addEventListener('click', () => {
+        showHandles = false; render();
+        const image = cv.toDataURL('image/jpeg', 0.9);
+        showHandles = true; render();
+        fbSub('lib');
+        fqNew();
+        document.getElementById('fqText').value = $('promoCaption').value.trim();
+        document.getElementById('fqLink').checked = !/karaoke\.melodae\.com/.test($('promoCaption').value);
+        fqSetImg({ mode: 'data', src: image });
+        fqOpen('➕ โพสต์จากรูปที่สร้าง (เลือกเวลาแล้วกดบันทึกโพสต์)');
       });
       $('promoDownload').addEventListener('click', async () => {
         const blob = await canvasBlob();
