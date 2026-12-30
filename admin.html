@@ -342,6 +342,22 @@
           <ul id="liveAppsList" class="space-y-2.5"></ul>
         </div>
 
+        <!-- Who is in which room right now (party rooms + listening halls) -->
+        <div class="card p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">👥 ใครอยู่ห้องไหนตอนนี้</h3>
+              <p id="whoSub" class="text-xs text-slate-400 mt-0.5">กำลังโหลด…</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="whoQ" oninput="whoRender()" placeholder="ค้นหาชื่อ / ห้อง" class="w-36 sm:w-48 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <button onclick="whoLoad(true)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">🔄 รีเฟรช</button>
+            </div>
+          </div>
+          <div id="whoRooms" class="flex flex-wrap gap-1.5 mb-3"></div>
+          <div id="whoList" class="space-y-1.5"></div>
+        </div>
+
         <div class="card p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
@@ -2053,7 +2069,7 @@
         const active = [...document.querySelectorAll('.admin-tab')].find((b) => b.classList.contains('bg-fuchsia-600'));
         const tab = active?.getAttribute('data-tab') || 'stats';
         statsLoadedAt = 0;
-        if (tab === 'stats') { loadStatsDashboard(); loadLiveApps(); }
+        if (tab === 'stats') { loadStatsDashboard(); loadLiveApps(); whoLoad(); }
         else if (active) active.click();
         loadInbox(false);
         showToast('🔄 โหลดข้อมูลใหม่แล้ว');
@@ -2077,7 +2093,7 @@
           p.classList.toggle('hidden', p.id !== 'panel-' + target);
         });
         if (target === 'stats' && Date.now() - statsLoadedAt > 30000) loadStatsDashboard();
-        if (target === 'stats') loadLiveApps();
+        if (target === 'stats') { loadLiveApps(); whoLoad(); }
         if (target === 'inbox') { loadInbox(true); loadWelcome(); }
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
@@ -3909,6 +3925,7 @@
       loadCampaignStats();
       loadStatsDashboard();
       loadLiveApps();
+      whoLoad();
       loadInbox(false);
       checkGithubToken();
       document.getElementById('loginView').classList.add('hidden');
@@ -6915,6 +6932,64 @@
       const panel = document.getElementById('panel-stats');
       if (!document.hidden && adminToken && panel && !panel.classList.contains('hidden')) loadLiveApps();
     });
+
+    // ---- Who is in which room (party rooms + listening halls); loads on demand + every 60 s while the stats tab shows ----
+    let whoData = null, whoBusy = false;
+    function whoAgo(t) {
+      if (!t) return '';
+      const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+      return m < 1 ? 'เพิ่งเข้า' : m < 60 ? m + ' นาที' : Math.floor(m / 60) + ' ชม. ' + (m % 60) + ' นาที';
+    }
+    async function whoLoad(force) {
+      if (whoBusy || !adminToken) return;
+      whoBusy = true;
+      const sub = document.getElementById('whoSub');
+      if (force && sub) sub.textContent = 'กำลังโหลด…';
+      try {
+        const [pr, lr] = await Promise.all([
+          adminFetch(`${ADMIN_API}/api/admin/party?who=1`).then((r) => r.json()).catch((e) => ({ ok: false, error: e.message })),
+          adminFetch(`${ADMIN_API}/api/admin/listen/who`).then((r) => r.json()).catch((e) => ({ ok: false, error: e.message })),
+        ]);
+        if (!pr.ok && !lr.ok) throw new Error(pr.error || lr.error || 'failed');
+        whoData = { at: Date.now(), party: pr.ok ? pr.rooms || [] : [], halls: lr.ok ? lr.halls || [] : [], err: [!pr.ok && 'ห้องปาร์ตี้', !lr.ok && 'ห้องฟังเพลง'].filter(Boolean) };
+        whoRender();
+      } catch (e) {
+        if (sub) sub.textContent = 'โหลดไม่สำเร็จ: ' + e.message;
+      } finally { whoBusy = false; }
+    }
+    function whoRender() {
+      if (!whoData) return;
+      const q = (document.getElementById('whoQ')?.value || '').trim().toLowerCase();
+      const rows = [];
+      for (const r of whoData.party) for (const p of r.people) rows.push({ ...p, kind: 'party', room: r.name || r.code, roomKey: 'p:' + r.code, sub: 'ห้องปาร์ตี้ · ' + r.code });
+      for (const hl of whoData.halls) for (const p of hl.people) rows.push({ ...p, kind: 'hall', room: hl.name, roomKey: 'h:' + hl.id, sub: 'ห้องฟังเพลง' + (hl.now?.title ? ' · 🎵 ' + hl.now.title : '') });
+      const guests = whoData.halls.reduce((n, h) => n + (h.guests || 0), 0);
+      const sub = document.getElementById('whoSub');
+      sub.textContent = 'อัปเดต ' + new Date(whoData.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น. • สมาชิกในห้อง ' + rows.length + ' คน' + (guests ? ' • ผู้เยี่ยมชม (ไม่ได้ล็อกอิน) ' + guests + ' คน' : '') + ' • รีเฟรชเองทุก 1 นาที' + (whoData.err.length ? ' • โหลด' + whoData.err.join('/') + 'ไม่ได้' : '');
+      const chip = (icon, name, n, g) => `<button data-q="${escP(name)}" onclick="document.getElementById('whoQ').value=this.dataset.q;whoRender()" class="px-2.5 py-1 rounded-full text-[11px] font-bold cursor-pointer ${n || g ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-500/30' : 'bg-slate-800 text-slate-500 border border-slate-700'}">${icon} ${escP(name)} · ${n}${g ? ' +' + g + ' ผู้เยี่ยมชม' : ''}</button>`;
+      document.getElementById('whoRooms').innerHTML =
+        whoData.party.map((r) => chip('🎉', r.name || r.code, r.people.length, 0)).join('') +
+        whoData.halls.map((h) => chip('🎧', h.name, h.people.length, h.guests || 0)).join('') ||
+        '<span class="text-xs text-slate-500">ไม่มีห้องเปิดอยู่</span>';
+      const list = rows
+        .filter((x) => !q || `${x.name} ${x.room} ${x.sub}`.toLowerCase().includes(q))
+        .sort((a, b) => a.name.localeCompare(b.name, 'th'));
+      document.getElementById('whoList').innerHTML = list.length
+        ? list.map((x) => `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-900 border border-slate-800">
+            ${picCircle(x.avatar, x.name, 32, x.name)}
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-bold text-white truncate">${escP(x.name || 'สมาชิก')}${x.host ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">🎤 เจ้าของห้อง/โฮสต์</span>' : ''}${x.admin ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">แอดมิน</span>' : ''}</div>
+              <div class="text-[11px] text-slate-400 truncate">${x.kind === 'party' ? '🎉' : '🎧'} <b class="text-slate-200">${escP(x.room)}</b> · ${escP(x.sub)}</div>
+            </div>
+            <span class="shrink-0 text-[11px] text-slate-400 tabular-nums">${whoAgo(x.at)}</span>
+          </div>`).join('')
+        : `<div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 text-center text-xs text-slate-400">${q ? 'ไม่พบชื่อที่ค้นหา' : 'ตอนนี้ไม่มีสมาชิกอยู่ในห้องไหน'}</div>`;
+    }
+    setInterval(() => {
+      const panel = document.getElementById('panel-stats');
+      if (!adminToken || document.hidden || !panel || panel.classList.contains('hidden')) return;
+      whoLoad();
+    }, 60000);
 
     // Auto-refresh every 60s while the stats tab is open
     setInterval(() => {
