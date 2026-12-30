@@ -1,0 +1,17 @@
+{
+ "note": "Facebook auto post backgrounds (drawn on our own GPU). kind -> files",
+ "kinds": {
+  "isan": [
+   "isan-1.jpg",
+   "isan-2.jpg",
+   "isan-3.jpg"
+  ],
+  "lukkrung": [
+   "lukkrung-1.jpg"
+  ],
+  "luktung": [
+   "luktung-2.jpg",
+   "luktung-3.jpg"
+  ]
+ }
+}

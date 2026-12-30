@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>TN Karaoke poster</title>
+<!-- Facebook auto post poster (workers/telemetry-worker/src/fbpost.js renders this page in Cloudflare's browser
+     and posts the screenshot). Data comes in the #hash as base64url JSON:
+     { bg, tag, tc: [c1, c2], h, sub, card: { k: 'song'|'live'|'rank'|'feat'|'none', ... } } -->
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:540px;overflow:hidden;background:#0b0620}
+.p{position:relative;width:540px;height:540px;overflow:hidden;font-family:Kanit,sans-serif;color:#fff}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#1e1240}
+.sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,3,20,.55) 0%,rgba(5,3,20,.05) 30%,rgba(5,3,20,.2) 50%,rgba(5,3,20,.9) 100%)}
+.top{position:absolute;top:18px;left:18px;right:18px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22)}
+.brand img{width:28px;height:28px;border-radius:50%}
+.brand b{font-weight:800;font-size:14px}
+.free{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,#34d399,#22d3ee);color:#022}
+.tag{display:inline-block;font-size:15px;font-weight:800;padding:5px 14px;border-radius:999px;margin-bottom:8px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.h{font-size:38px;line-height:1.12;font-weight:900;text-shadow:0 3px 18px rgba(0,0,0,.75)}
+.h.s{font-size:31px}.h.xs{font-size:26px}
+.sub{font-size:15px;font-weight:600;opacity:.95;margin-top:8px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.body{position:absolute;left:24px;right:24px;bottom:54px}
+.foot{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(0,0,0,.62);font-size:12.5px;font-weight:600;border-top:1px solid rgba(255,255,255,.12)}
+.foot span{opacity:.85}
+.card{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(10,6,30,.6);border:1px solid rgba(255,255,255,.18)}
+.song{font-size:30px;font-weight:900;line-height:1.12;overflow-wrap:anywhere}
+.song.s{font-size:24px}
+.artist{font-size:17px;font-weight:600;opacity:.85;margin-top:2px}
+.chip{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.rank{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:16px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap;overflow:hidden}
+.rank:last-child{border-bottom:0}
+.rank i{font-style:normal;width:28px;flex:none;text-align:center;font-size:19px;font-weight:900}
+.rank .t{overflow:hidden;text-overflow:ellipsis}
+.rank .n{font-weight:800;font-size:18px}
+.rank .a{opacity:.75}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:18px}
+.eq s{display:block;width:4px;border-radius:2px;background:#f0abfc}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#fecdd3}
+.live:before{content:'';width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 10px #f43f5e}
+.feat{display:flex;gap:8px;margin-top:12px}
+.feat div{flex:1;padding:10px 6px;border-radius:14px;background:rgba(10,6,30,.6);border:1px solid rgba(255,255,255,.18);text-align:center;font-size:13px;font-weight:700;line-height:1.25}
+.feat div b{display:block;font-size:24px;margin-bottom:3px}
+</style></head><body>
+<div class="p" id="p"></div>
+<script>
+function data() {
+  try {
+    const s = location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(s + '==='.slice((s.length + 3) % 4));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+  } catch { return {}; }
+}
+const e = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl = (v) => e(v).replace(/\n/g, '<br>');
+const d = data();
+const tc = Array.isArray(d.tc) && d.tc.length === 2 ? d.tc : ['#fbbf24', '#f97316'];
+const dark = d.tcDark ? 'color:#1a0b00;' : '';
+const hlen = String(d.h || '').replace(/\n/g, '').length;
+const hcls = hlen > 44 ? 'h xs' : hlen > 28 ? 'h s' : 'h';
+const c = d.card || {};
+let card = '';
+if (c.k === 'song') card = `<div class="card"><div class="song ${String(c.song || '').length > 22 ? 's' : ''}">${e(c.song)}</div>${c.artist ? `<div class="artist">${e(c.artist)}</div>` : ''}${c.chip ? `<div class="chip">${e(c.chip)}</div>` : ''}</div>`;
+else if (c.k === 'live') card = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="live">${e(c.label || 'กำลังเปิดอยู่ตอนนี้')}</span><span class="eq"><s style="height:8px"></s><s style="height:16px"></s><s style="height:11px"></s><s style="height:18px"></s><s style="height:9px"></s></span></div><div class="song s" style="margin-top:6px">${e(c.song)}</div>${c.artist ? `<div class="artist" style="font-size:15px">${e(c.artist)}</div>` : ''}</div>`;
+else if (c.k === 'rank') {
+  const medal = ['🥇', '🥈', '🥉', '4', '5', '6'];
+  card = `<div class="card" style="padding:6px 14px">${(c.list || []).slice(0, 5).map((x, i) => `<div class="rank"><i>${x.i ? e(x.i) : medal[i]}</i><span class="t"><span class="n">${e(x.n)}</span>${x.a ? ` <span class="a">· ${e(x.a)}</span>` : ''}</span></div>`).join('')}</div>`;
+} else if (c.k === 'feat') card = `<div class="feat">${(c.list || []).slice(0, 3).map((x) => `<div><b>${e(x.i)}</b>${nl(x.t)}</div>`).join('')}</div>`;
+document.getElementById('p').innerHTML =
+  `<div class="bg" style="background-image:url('${e(d.bg || '')}')"></div><div class="sh"></div>` +
+  `<div class="top"><div class="brand"><img src="https://karaoke.melodae.com/logo.png" alt=""><b>TN Karaoke KTV</b></div><div class="free">ฟรี 100%</div></div>` +
+  `<div class="body">${d.tag ? `<div class="tag" style="background:linear-gradient(90deg,${e(tc[0])},${e(tc[1])});${dark}">${e(d.tag)}</div>` : ''}` +
+  `${d.h ? `<div class="${hcls}">${nl(d.h)}</div>` : ''}${card}${d.sub ? `<div class="sub">${nl(d.sub)}</div>` : ''}</div>` +
+  `<div class="foot"><span>📱 Android · iPhone · 💻 Windows · Mac</span><b>karaoke.melodae.com</b></div>`;
+// the worker waits for this before the screenshot
+Promise.all([document.fonts.ready, ...[...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))),
+  new Promise((r) => { if (!d.bg) return r(); const im = new Image(); im.onload = im.onerror = r; im.src = d.bg; })]).then(() => { window.__ready = true; });
+</script></body></html>
