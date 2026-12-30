@@ -1,17 +1,53 @@
 {
  "note": "Facebook auto post backgrounds (drawn on our own GPU). kind -> files",
  "kinds": {
+  "hall": [
+   "hall-1.jpg",
+   "hall-2.jpg",
+   "hall-3.jpg"
+  ],
+  "intl": [
+   "intl-1.jpg",
+   "intl-2.jpg",
+   "intl-3.jpg"
+  ],
   "isan": [
    "isan-1.jpg",
    "isan-2.jpg",
    "isan-3.jpg"
   ],
   "lukkrung": [
-   "lukkrung-1.jpg"
+   "lukkrung-1.jpg",
+   "lukkrung-2.jpg",
+   "lukkrung-3.jpg"
   ],
   "luktung": [
    "luktung-2.jpg",
    "luktung-3.jpg"
+  ],
+  "party": [
+   "party-1.jpg",
+   "party-2.jpg",
+   "party-3.jpg"
+  ],
+  "question": [
+   "question-1.jpg",
+   "question-2.jpg",
+   "question-3.jpg"
+  ],
+  "rock": [
+   "rock-1.jpg",
+   "rock-2.jpg",
+   "rock-3.jpg"
+  ],
+  "tip": [
+   "tip-1.jpg",
+   "tip-2.jpg"
+  ],
+  "top": [
+   "top-1.jpg",
+   "top-2.jpg",
+   "top-3.jpg"
   ]
  }
 }
