@@ -45,6 +45,28 @@ html,body{width:540px;height:540px;overflow:hidden;background:#0b0620}
 .feat{display:flex;gap:8px;margin-top:12px}
 .feat div{flex:1;padding:10px 6px;border-radius:14px;background:rgba(10,6,30,.6);border:1px solid rgba(255,255,255,.18);text-align:center;font-size:13px;font-weight:700;line-height:1.25}
 .feat div b{display:block;font-size:24px;margin-bottom:3px}
+
+/* "banner" layout (2026-12-30, from the admin's Gemini design): dark band with a glowing headline on top, the scene
+   below, magenta glowing pills, link pill at the bottom, the real QR in a glowing box bottom-right */
+.bn .bg{top:118px}
+.bn .band{position:absolute;left:0;right:0;top:0;height:250px;background:linear-gradient(180deg,#0b0820 0%,#0b0820 46%,rgba(11,8,32,.85) 62%,rgba(11,8,32,0) 100%)}
+.bn .fade{position:absolute;left:0;right:0;bottom:0;height:170px;background:linear-gradient(0deg,rgba(11,8,32,.85),rgba(11,8,32,0))}
+.bn .brand2{position:absolute;top:30px;left:0;right:0;text-align:center;font-size:19px;font-weight:600;letter-spacing:.3px}
+.bn .gold{position:absolute;top:22px;right:18px;padding:6px 16px;border-radius:999px;font-size:17px;font-weight:900;color:#2a1a00;background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 0 18px rgba(251,191,36,.75)}
+.bn .hh{position:absolute;top:62px;left:22px;right:22px;text-align:center;text-wrap:balance}
+.bn .h1{font-size:44px;line-height:1.08;font-weight:900;text-shadow:0 0 14px rgba(217,70,239,.95),0 0 32px rgba(168,85,247,.7),0 3px 6px rgba(0,0,0,.6)}
+.bn .h1.s{font-size:36px}.bn .h1.xs{font-size:29px}
+.bn .h2{font-size:31px;line-height:1.15;font-weight:800;margin-top:2px;text-shadow:0 0 12px rgba(217,70,239,.9),0 2px 6px rgba(0,0,0,.6)}
+.bn .h2.s{font-size:24px}
+.bn .pills{position:absolute;left:30px;right:30px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.bn .pill{max-width:100%;padding:7px 20px;border-radius:999px;border:2px solid #f0abfc;background:rgba(112,26,117,.62);box-shadow:0 0 14px rgba(217,70,239,.85),inset 0 0 12px rgba(217,70,239,.35);font-size:16px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bn .lst{position:absolute;left:18px;bottom:76px;width:330px;padding:6px 12px;border-radius:16px;background:rgba(11,8,32,.72);border:1.5px solid rgba(240,171,252,.55);box-shadow:0 0 14px rgba(217,70,239,.45)}
+.bn .lst .rank{font-size:15px;padding:4px 0}.bn .lst .rank .n{font-size:16px}
+.bn .url{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:6px 22px;border-radius:999px;border:2px solid #f0abfc;background:rgba(40,10,60,.75);box-shadow:0 0 16px rgba(217,70,239,.9);font-size:22px;font-weight:800;white-space:nowrap}
+.bn.hasqr .url{left:30%;transform:translateX(-30%)}
+.bn .qrb{position:absolute;right:14px;bottom:14px;width:124px;padding:9px 9px 6px;border-radius:18px;border:2px solid #f0abfc;background:rgba(40,10,60,.82);box-shadow:0 0 18px rgba(217,70,239,.9);text-align:center}
+.bn .qrb img{width:102px;height:102px;display:block;margin:0 auto;border-radius:8px;background:#fff;padding:4px}
+.bn .qrb span{display:block;margin-top:5px;font-size:11.5px;font-weight:700;color:#fff}
 </style></head><body>
 <div class="p" id="p"></div>
 <script>
@@ -70,6 +92,23 @@ else if (c.k === 'rank') {
   const medal = ['🥇', '🥈', '🥉', '4', '5', '6'];
   card = `<div class="card" style="padding:6px 14px">${(c.list || []).slice(0, 5).map((x, i) => `<div class="rank"><i>${x.i ? e(x.i) : medal[i]}</i><span class="t"><span class="n">${e(x.n)}</span>${x.a ? ` <span class="a">· ${e(x.a)}</span>` : ''}</span></div>`).join('')}</div>`;
 } else if (c.k === 'feat') card = `<div class="feat">${(c.list || []).slice(0, 3).map((x) => `<div><b>${e(x.i)}</b>${nl(x.t)}</div>`).join('')}</div>`;
+const b = d.b;
+if (b) {
+  const L = (v) => String(v || '').length;
+  const h1c = L(b.h) > 26 ? 'h1 xs' : L(b.h) > 15 ? 'h1 s' : 'h1';
+  const pills = (b.pills || []).filter(Boolean).slice(0, 2);
+  const top = (b.h2 ? 128 : 92) + (L(b.h) > 26 ? 40 : 52) + (b.h2 ? 6 : 0);
+  const list = (b.list || []).slice(0, 5);
+  document.getElementById('p').className = 'p bn' + (d.qr ? ' hasqr' : '');
+  document.getElementById('p').innerHTML =
+    `<div class="bg" style="background-image:url('${e(d.bg || '')}')"></div><div class="band"></div><div class="fade"></div>` +
+    `<div class="brand2">${e(b.brand || 'TN Karaoke KTV')}</div><div class="gold">${e(b.free || 'ฟรี 100%')}</div>` +
+    `<div class="hh"><div class="${h1c}">${nl(b.h)}</div>${b.h2 ? `<div class="h2 ${L(b.h2) > 24 ? 's' : ''}">${nl(b.h2)}</div>` : ''}</div>` +
+    (pills.length ? `<div class="pills" style="top:${top}px">${pills.map((x) => `<div class="pill">${e(x)}</div>`).join('')}</div>` : '') +
+    (list.length ? `<div class="lst">${list.map((x, i) => `<div class="rank"><i>${x.i ? e(x.i) : ['🥇', '🥈', '🥉', '4', '5'][i]}</i><span class="t"><span class="n">${e(x.n)}</span>${x.a ? ` <span class="a">· ${e(x.a)}</span>` : ''}</span></div>`).join('')}</div>` : '') +
+    `<div class="url">karaoke.melodae.com</div>` +
+    (d.qr ? `<div class="qrb"><img src="https://karaoke.melodae.com/qr/tn-karaoke-qr.png" alt=""><span>${e(b.scan || 'สแกนเพื่อดาวน์โหลด')}</span></div>` : '');
+} else
 document.getElementById('p').innerHTML =
   `<div class="bg" style="background-image:url('${e(d.bg || '')}')"></div><div class="sh"></div>` +
   `<div class="top"><div class="brand"><img src="https://karaoke.melodae.com/logo.png" alt=""><b>TN Karaoke KTV</b></div>${d.qr ? `<div class="qr"><img src="https://karaoke.melodae.com/qr/tn-karaoke-qr.png" alt=""><span>สแกน โหลดฟรี</span></div>` : '<div class="free">ฟรี 100%</div>'}</div>` +
@@ -78,5 +117,10 @@ document.getElementById('p').innerHTML =
   `<div class="foot"><span>📱 Android · iPhone · 💻 Windows · Mac</span><b>karaoke.melodae.com</b></div>`;
 // the worker waits for this before the screenshot
 Promise.all([document.fonts.ready, ...[...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))),
-  new Promise((r) => { if (!d.bg) return r(); const im = new Image(); im.onload = im.onerror = r; im.src = d.bg; })]).then(() => { window.__ready = true; });
+  new Promise((r) => { if (!d.bg) return r(); const im = new Image(); im.onload = im.onerror = r; im.src = d.bg; })]).then(() => {
+  // banner: the pills go right under the headline, however many lines it took
+  const hh = document.querySelector('.bn .hh'), pl = document.querySelector('.bn .pills');
+  if (hh && pl) pl.style.top = Math.round(hh.offsetTop + hh.offsetHeight + 16) + 'px';
+  window.__ready = true;
+});
 </script></body></html>
