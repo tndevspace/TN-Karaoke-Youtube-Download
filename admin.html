@@ -969,7 +969,7 @@
             <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"><input id="homeEnabled" type="checkbox" class="w-4 h-4 accent-amber-500" /> เปิดแอปแล้วเข้าหน้าหลักเมื่อไม่มีเพลงค้างในคิว (ปุ่ม 🏠 กดได้เสมอ)</label>
             <div class="grid sm:grid-cols-2 gap-2">
               <label class="block text-xs text-slate-300">ธีมเริ่มต้น
-                <select id="homeTheme" class="input mt-1"><option value="vip">VIP Lounge ทองคำ</option><option value="neon">Neon Cyber Club</option><option value="concert">เวทีคอนเสิร์ตใหญ่</option><option value="pool">ปาร์ตี้ริมสระ</option><option value="disco">ม่านแดงดิสโก้</option><option value="sakura">สวนซากุระยามค่ำ</option><option value="sky">Sky Lounge ชั้นบนสุด</option><option value="beach">ชายหาดใต้แสงเทียน</option><option value="aurora">ออโรร่ากาแล็กซี่</option><option value="acoustic">Acoustic Bar อบอุ่น</option></select></label>
+                <select id="homeTheme" class="input mt-1"><option value="vip">VIP Lounge ทองคำ</option><option value="neon">Neon Cyber Club</option><option value="concert">เวทีคอนเสิร์ตใหญ่</option><option value="pool">ปาร์ตี้ริมสระ</option><option value="disco">ม่านแดงดิสโก้</option><option value="sakura">สวนซากุระยามค่ำ</option><option value="sky">Sky Lounge ชั้นบนสุด</option><option value="beach">ชายหาดใต้แสงเทียน</option><option value="aurora">ออโรร่ากาแล็กซี่</option><option value="acoustic">Acoustic Bar อบอุ่น</option><optgroup label="🎆 ฉากปีใหม่ (ใช้ได้เฉพาะช่วงเทศกาล)"><option value="nyfire">ดอกไม้ไฟริมน้ำ</option><option value="nygold">ปาร์ตี้ทองคำนับถอยหลัง</option><option value="nysnow">คืนหิมะปีใหม่</option><option value="nystage">คอนเสิร์ตเคาท์ดาวน์</option><option value="nylantern">โคมลอยขอพรปีใหม่</option></optgroup></select></label>
               <label class="block text-xs text-slate-300">ดนตรีคลอเริ่มต้น
                 <select id="homeMusic" class="input mt-1"><option value="">🔇 ไม่มีดนตรี</option><option value="lobby">🏨 ล็อบบี้โรงแรมหรู</option><option value="velvet">🍷 เวลเวทเลานจ์</option><option value="champagne">🥂 แชมเปญบาร์</option><option value="fireplace">🔥 ข้างเตาผิงอุ่นๆ</option><option value="midnight">🌙 แจ๊สเที่ยงคืน</option><option value="ocean">🌊 สายลมริมทะเล</option><option value="royal">👑 ห้องโถงหลวง</option><option value="starlight">✨ แสงดาว</option><option value="sunset">🌅 ระเบียงยามเย็น</option><option value="silk">🪶 ฝันละมุน</option></select></label>
             </div>
@@ -989,6 +989,13 @@
               <label class="flex items-center gap-1.5 cursor-pointer"><input id="homeShowSocial" type="checkbox" class="accent-amber-500" /> 💛 กาแฟ/โซเชียล</label>
             </div>
             <div class="text-[10px] text-slate-400">ข่าวในหน้าหลักดึงจากแคมเปญ (ป๊อปอัป) ที่เปิดอยู่ · กดบันทึกแล้วแอปที่เปิดอยู่เห็นภายในไม่กี่นาที</div>
+          </div>
+          <!-- festival scenes (monetization.json festival, app v3.7.7+) -->
+          <div class="mt-4 p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-400/35 space-y-2.5">
+            <div class="text-xs font-extrabold text-fuchsia-300">🎆 ฉากเทศกาล (ผู้ใช้เลือกเอง ไม่เปลี่ยนให้อัตโนมัติ)</div>
+            <div class="text-[10px] text-slate-400">ช่วงเทศกาล แอปจะเด้งถามผู้ใช้ 1 ครั้งว่าอยากใช้ฉากไหม และแสดงฉากไว้บนสุดในปุ่ม 🎨 หน้าแรก · หมดเทศกาลแล้วผู้ใช้กลับไปธีมเดิมเอง · ช่องที่เว้นว่างใช้ค่าเดิมของแอป</div>
+            <div id="festList" class="space-y-3"></div>
+            <div class="text-[10px] text-slate-400">กด 💾 บันทึกด้านล่างแล้ว แอปที่เปิดอยู่เห็นภายในไม่กี่นาที (แอป v3.7.7 ขึ้นไป)</div>
           </div>
         </div>
       </section>
@@ -4398,6 +4405,7 @@
         document.getElementById('homeHeadlineEn').value = hm.headlineEn || '';
         for (const k of ['News', 'Party', 'Hot', 'Shop', 'Social']) document.getElementById('homeShow' + k).checked = hm['show' + k] !== false;
       }
+      festRender();
       const upd = configData.appUpdate || {};
       document.getElementById('updLatestVersion').value = upd.latestVersion || '';
       document.getElementById('updForce').checked = Boolean(upd.forceUpdate);
@@ -7218,6 +7226,81 @@
       }
     }
 
+    // ---- festival scenes (same ids/defaults as the app's party/festivals.js) ----
+    const FEST_DEFS = [
+      { id: 'newyear', icon: '🎆', name: 'ปีใหม่', from: '12-15', to: '01-15',
+        title: 'สวัสดีปีใหม่! 🎆', titleEn: 'Happy New Year! 🎆',
+        sub: 'เราทำฉากปีใหม่ไว้ให้ 5 แบบ เลือกฉากที่ชอบให้ห้องคาราโอเกะของคุณได้เลย', subEn: 'We made 5 New Year scenes. Pick the one you like for your karaoke room.',
+        scenes: [['fest-newyear-1.jpg', 'ดอกไม้ไฟริมน้ำ'], ['fest-newyear-2.jpg', 'ปาร์ตี้ทองคำ'], ['fest-newyear-3.jpg', 'คืนหิมะ'], ['fest-newyear-4.jpg', 'คอนเสิร์ตเคาท์ดาวน์'], ['fest-newyear-5.jpg', 'โคมลอย']] },
+    ];
+    const festEsc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function festNow(f, a) {
+      const from = /^\d{1,2}-\d{1,2}$/.test(a.from || '') ? a.from : f.from;
+      const to = /^\d{1,2}-\d{1,2}$/.test(a.to || '') ? a.to : f.to;
+      const n = (x) => { const [m, d] = x.split('-').map(Number); return m * 100 + d; };
+      const t = new Date(), now = (t.getMonth() + 1) * 100 + t.getDate(), A = n(from), B = n(to);
+      const inDays = A <= B ? now >= A && now <= B : now >= A || now <= B;
+      return { from, to, inDays };
+    }
+    function festRender() {
+      const box = document.getElementById('festList');
+      if (!box) return;
+      const cfg = configData.festival || {};
+      box.innerHTML = FEST_DEFS.map((f) => {
+        const a = cfg[f.id] || {};
+        const st = festNow(f, a);
+        const on = a.off !== true;
+        const status = !on ? '<span class="text-slate-400">⚪ ปิดอยู่</span>' : st.inDays ? '<span class="text-emerald-300">🟢 ตอนนี้อยู่ในช่วงเทศกาล</span>' : '<span class="text-amber-300">🕒 ยังไม่ถึง / หมดช่วงแล้ว</span>';
+        const pics = f.scenes.map(([img, nm]) => `<div class="shrink-0 w-14 text-center"><img src="web-test/scenes/${img}" onerror="this.onerror=null;this.src='web/scenes/${img}'" class="w-14 h-24 object-cover rounded-lg border border-white/15" alt=""><div class="text-[9px] text-slate-300 leading-tight mt-0.5">${festEsc(nm)}</div></div>`).join('');
+        return `<div class="p-2.5 rounded-lg bg-slate-900/50 border border-white/10 space-y-2" data-fest="${f.id}">
+          <div class="flex flex-wrap items-center gap-2 text-xs"><b class="text-white text-sm">${f.icon} ${festEsc(f.name)}</b> ${status} <span class="text-slate-400">รอบเด้งถาม: ${Number(a.round) || 0}</span></div>
+          <div class="flex gap-1.5 overflow-x-auto pb-1">${pics}</div>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"><input type="checkbox" data-k="on" class="w-4 h-4 accent-fuchsia-500" ${on ? 'checked' : ''}/> เปิดฉาก${festEsc(f.name)} (ปิด = ฉากหายจากตัวเลือก คนที่ใช้อยู่กลับไปธีมเดิม)</label>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer"><input type="checkbox" data-k="popup" class="w-4 h-4 accent-fuchsia-500" ${a.popup !== false ? 'checked' : ''}/> เด้งถามผู้ใช้ตอนเปิดแอป (1 ครั้งต่อคน)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-xs text-slate-300">เริ่มวันที่ (เดือน-วัน)<input data-k="from" class="input mt-1" maxlength="5" placeholder="${f.from}" value="${festEsc(a.from || '')}"></label>
+            <label class="block text-xs text-slate-300">ถึงวันที่ (เดือน-วัน)<input data-k="to" class="input mt-1" maxlength="5" placeholder="${f.to}" value="${festEsc(a.to || '')}"></label>
+          </div>
+          <div class="text-[10px] text-slate-400">ใช้อยู่ตอนนี้: ${st.from} ถึง ${st.to} (เช่น 12-15 = 15 ธ.ค., ข้ามปีได้)</div>
+          <div class="grid sm:grid-cols-2 gap-2">
+            <input data-k="title" class="input" maxlength="60" placeholder="หัวข้อป๊อปอัป: ${festEsc(f.title)}" value="${festEsc(a.title || '')}">
+            <input data-k="titleEn" class="input" maxlength="60" placeholder="Title: ${festEsc(f.titleEn)}" value="${festEsc(a.titleEn || '')}">
+            <textarea data-k="sub" class="input" rows="2" maxlength="160" placeholder="ข้อความ: ${festEsc(f.sub)}">${festEsc(a.sub || '')}</textarea>
+            <textarea data-k="subEn" class="input" rows="2" maxlength="160" placeholder="Text: ${festEsc(f.subEn)}">${festEsc(a.subEn || '')}</textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="text-xs px-3 py-1.5 rounded-lg bg-fuchsia-600/30 border border-fuchsia-400/40 text-fuchsia-100" onclick="festAskAgain('${f.id}')">🔁 ให้เด้งถามทุกคนอีกรอบ</button>
+            <span class="text-[10px] text-slate-400">คนที่กดไว้ทีหลังไปแล้วจะเห็นป๊อปอัปอีกครั้ง (คนที่ใช้ฉากอยู่แล้วไม่เด้ง) · ต้องกดบันทึกด้วย</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function festRead() {
+      const out = { ...(configData.festival || {}) };
+      document.querySelectorAll('#festList [data-fest]').forEach((el) => {
+        const id = el.dataset.fest;
+        const v = (k) => el.querySelector(`[data-k="${k}"]`);
+        const mmdd = (x) => { const m = /^\s*(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*$/.exec(x || ''); return m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31 ? `${String(+m[1]).padStart(2, '0')}-${String(+m[2]).padStart(2, '0')}` : ''; };
+        let from = mmdd(v('from').value), to = mmdd(v('to').value);
+        if (!from || !to) from = to = '';
+        out[id] = {
+          off: !v('on').checked,
+          popup: v('popup').checked,
+          from, to,
+          title: v('title').value.trim(), titleEn: v('titleEn').value.trim(),
+          sub: v('sub').value.trim(), subEn: v('subEn').value.trim(),
+          round: Math.max(0, Number((configData.festival || {})[id]?.round) || 0),
+        };
+      });
+      return out;
+    }
+    function festAskAgain(id) {
+      configData.festival = festRead();
+      configData.festival[id].round = (configData.festival[id].round || 0) + 1;
+      festRender();
+      showToast('🔁 ตั้งให้เด้งถามอีกรอบแล้ว — กด 💾 บันทึก เพื่อให้มีผล');
+    }
+
     async function saveConfigToGitHub() {
       // Validate all URL fields strictly before saving (prevent javascript: / malicious URLs)
       const urlChecks = [
@@ -7328,6 +7411,7 @@
         showShop: document.getElementById('homeShowShop').checked,
         showSocial: document.getElementById('homeShowSocial').checked,
       };
+      configData.festival = festRead();
       configData.appUpdate = {
         latestVersion: document.getElementById('updLatestVersion').value.trim().replace(/^v/i, ''),
         releaseNotes: document.getElementById('updNotes').value.trim(),
