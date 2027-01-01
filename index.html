@@ -111,6 +111,28 @@
       box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45), 0 0 50px rgba(212, 175, 55, 0.2), 0 0 90px rgba(192, 38, 211, 0.22);
     }
     section[id] { scroll-margin-top: 64px; }
+    /* phones: the hero buttons as a tidy grid - download on top full width, the rest two a row, all the same size;
+       flex-grow lets a lone last button fill its row when the admin hides one */
+    @media (max-width: 639px) {
+      .hero-cta { gap: 10px !important; max-width: 440px; margin-left: auto; margin-right: auto; margin-top: 2rem; }
+      .hero-cta > a { flex: 1 1 calc(50% - 5px); min-width: 0; min-height: 58px; padding: 10px 8px !important;
+        display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+        font-size: 13.5px !important; line-height: 1.25; border-radius: 16px !important; box-shadow: 0 8px 22px -12px rgba(0,0,0,.7) !important; }
+      .hero-cta > a.hidden { display: none; }
+      .hero-cta > a svg { flex-shrink: 0; width: 16px; height: 16px; }
+      @media (max-width: 400px) { .hero-cta > #heroBtnIos svg { display: none; } }
+      .hero-cta > #heroBtnDl { flex-basis: 100%; order: -1; min-height: 62px; font-size: 16px !important; box-shadow: 0 14px 30px -12px rgba(192,38,211,.65) !important; }
+      .hero-cta > #heroBtnParty { order: 1; }
+      .hero-cta > #heroBtnHalls { order: 2; }
+      .hero-cta > #heroBtnWeb { order: 3; }
+      .hero-cta > #heroBtnIos { order: 4; }
+      .hero-cta > #heroBtnManual { order: 5; }
+      .hero-cta > #heroBtnCoffee { order: 6; }
+      .m-stack > a { flex: 1 1 100%; text-align: center; }
+      /* the top bar keeps the logo: its download button is meant for wider screens (the hero has a big one);
+         the admin's button switch removes "hidden", so it is hidden here by size */
+      #navDownloadBtn { display: none !important; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400/30 selection:text-amber-200">
@@ -356,7 +378,7 @@
       </div>
 
       <!-- Primary Luxury CTA Buttons -->
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-3.5">
+      <div class="hero-cta mt-10 flex flex-wrap items-center justify-center gap-3.5">
         <a
           id="heroBtnDl"
           href="#download"
@@ -444,7 +466,7 @@
           <span class="px-3 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-200">💻 Windows</span>
           <span class="px-3 py-1.5 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/40 text-fuchsia-200">🍎 Mac</span>
         </div>
-        <div class="mt-6 flex flex-wrap gap-3">
+        <div class="m-stack mt-6 flex flex-wrap gap-3">
           <a href="#download" data-i18n="ptyCta" class="px-6 py-3.5 rounded-2xl ktv-gold-btn font-extrabold text-sm sm:text-base">⬇️ ดาวน์โหลดฟรี แล้วเปิดห้องเลย</a>
           <a href="#manual" onclick="var t=document.querySelector('.manual-tab[data-tab=&quot;party&quot;]'); if(t) t.click();" data-i18n="ptyHow" class="px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-amber-100 border border-amber-400/30 font-bold text-sm sm:text-base transition">📖 วิธีเปิดห้อง 3 ขั้น</a>
         </div>
