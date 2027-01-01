@@ -2585,8 +2585,24 @@
           const c = await (await adminFetch(`${ADMIN_API}/api/admin/fbpost/check`)).json();
           st.innerHTML = c.ok ? `✅ เชื่อมกับเพจ <b>${escP(c.name)}</b> แล้ว${fbCfg.enabled ? ' · เปิดโพสต์อัตโนมัติอยู่' : ' · ยังปิดโพสต์อัตโนมัติ'}` : `❌ ${escP(c.error)}`;
         }
-        document.getElementById('fbLog').innerHTML = (d.log || []).map((x) => `<div class="p-2 rounded-lg bg-slate-950 border ${x.format === 'error' ? 'border-rose-800' : 'border-slate-800'}"><div class="text-slate-500">${new Date(x.at).toLocaleString('th-TH')} · ${escP((fbFormats.find((f) => f.id === x.format) || {}).name || x.format)}${x.image ? ' · 🖼️' : ''}${x.id ? ` · <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.id)}">ดูโพสต์</a>` : ''}</div><div class="whitespace-pre-line mt-1">${escP(x.text)}</div></div>`).join('') || 'ยังไม่มีโพสต์';
+        fbLogData = d.log || []; fbLogPage = 1; fbLogRender();
       } catch (e) { document.getElementById('fbStatus').textContent = 'โหลดไม่ได้: ' + e.message; }
+    }
+    // 🗂 latest posts: newest first, 10 a page
+    let fbLogData = [], fbLogPage = 1;
+    const FB_LOG_PER = 10;
+    function fbLogRender() {
+      const box = document.getElementById('fbLog');
+      if (!fbLogData.length) { box.innerHTML = 'ยังไม่มีโพสต์'; return; }
+      const pages = Math.max(1, Math.ceil(fbLogData.length / FB_LOG_PER));
+      fbLogPage = Math.min(Math.max(1, fbLogPage), pages);
+      const from = (fbLogPage - 1) * FB_LOG_PER;
+      const items = fbLogData.slice(from, from + FB_LOG_PER).map((x) => `<div class="p-2 rounded-lg bg-slate-950 border ${x.format === 'error' ? 'border-rose-800' : 'border-slate-800'}"><div class="text-slate-500">${new Date(x.at).toLocaleString('th-TH')} · ${escP((fbFormats.find((f) => f.id === x.format) || {}).name || x.format)}${x.image ? ' · 🖼️' : ''}${x.id ? ` · <a class="text-sky-300 underline" target="_blank" href="https://www.facebook.com/${escP(x.id)}">ดูโพสต์</a>` : ''}</div><div class="whitespace-pre-line mt-1">${escP(x.text)}</div></div>`).join('');
+      const b = (n, label, off, on) => `<button type="button" ${off ? 'disabled' : `onclick="fbLogPage=${n};fbLogRender()"`} class="min-w-[32px] h-8 px-2 rounded-lg text-xs font-bold border ${on ? 'bg-fuchsia-600 border-fuchsia-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-300 hover:bg-slate-800'} ${off ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}">${label}</button>`;
+      const nums = [];
+      for (let n = 1; n <= pages; n++) nums.push(b(n, n, false, n === fbLogPage));
+      const pager = pages > 1 ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${b(fbLogPage - 1, '‹ ก่อนหน้า', fbLogPage <= 1)}${nums.join('')}${b(fbLogPage + 1, 'ถัดไป ›', fbLogPage >= pages)}<span class="ml-auto text-[11px] text-slate-400">โพสต์ที่ ${from + 1}–${Math.min(from + FB_LOG_PER, fbLogData.length)} จาก ${fbLogData.length} · หน้า ${fbLogPage}/${pages}</span></div>` : '';
+      box.innerHTML = items + pager;
     }
     async function fbSave() {
       const body = {
@@ -4845,7 +4861,7 @@
                 (m) => `<div class="px-3 py-2.5 border-b border-slate-800 flex items-center gap-2 ${m.isNew ? 'bg-emerald-500/10' : ''}">
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5"><span class="font-bold text-white truncate">${esc(m.name)}</span>${m.isNew ? '<span class="px-1.5 rounded bg-emerald-500 text-[9px] font-extrabold text-slate-950">ใหม่</span>' : ''}</div>
-                    <div class="text-[10px] text-slate-400 truncate">${esc(m.email)} · ${m.provider === 'google' ? 'Google' : 'อีเมล'}${m.platform ? ' · ' + esc(m.platform) : ''}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${esc(m.email)} · ${provLabel(m.provider)}${m.platform ? ' · ' + esc(m.platform) : ''}</div>
                   </div>
                   <div class="text-right shrink-0"><div class="text-[10px] text-slate-400">${inboxTime(Date.parse(m.createdAt))}</div>
                   <button type="button" data-user="${esc(m.id)}" class="inbox-open text-[10px] font-bold text-amber-300 cursor-pointer">💬 ทักทาย</button></div>
@@ -5116,7 +5132,7 @@
                 (m) => `<div class="px-3 py-2.5 border-b border-slate-800/80 flex items-center gap-2 ${m.isNew ? 'bg-emerald-500/10' : ''}">
                   <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5"><span class="font-bold text-white truncate">${esc(m.name)}</span>${m.isNew ? '<span class="px-1.5 rounded bg-emerald-500 text-[9px] font-extrabold text-slate-950 shrink-0">ใหม่</span>' : ''}</div>
-                    <div class="text-[10px] text-slate-400 truncate">${esc(m.email)} · ${m.provider === 'google' ? 'Google' : 'อีเมล'}${m.platform ? ' · ' + esc(m.platform) : ''}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${esc(m.email)} · ${provLabel(m.provider)}${m.platform ? ' · ' + esc(m.platform) : ''}</div>
                   </div>
                   <div class="text-right shrink-0"><div class="text-[10px] text-slate-400">${inboxTime(Date.parse(m.createdAt))}</div>
                   <button type="button" data-user="${esc(m.id)}" class="chatw-open text-[10px] font-bold text-amber-300 hover:text-amber-200 cursor-pointer">💬 ทักทาย</button></div>
@@ -6162,6 +6178,22 @@
       renderMembersTable();
       document.getElementById('membersTable')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
+    // how a member signs in: the first way (u.provider) + LINE / Facebook linked later (u.logins, from the worker)
+    const PROV = {
+      google: { name: 'Google', icon: '🟢', cls: 'bg-sky-500/15 border-sky-400/40 text-sky-200' },
+      line: { name: 'LINE', icon: '💬', cls: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' },
+      facebook: { name: 'Facebook', icon: '📘', cls: 'bg-blue-500/15 border-blue-400/40 text-blue-200' },
+      email: { name: 'อีเมล', icon: '✉️', cls: 'bg-slate-700/40 border-slate-600 text-slate-200' },
+    };
+    function provLabel(p) { return (PROV[p] || PROV.email).name; }
+    function memberLogins(u) {
+      const l = Array.isArray(u.logins) && u.logins.length ? u.logins : [{ provider: u.provider || 'email', at: u.created_at }];
+      return l.map((x) => ({ ...x, provider: PROV[x.provider] ? x.provider : 'email' }));
+    }
+    function provBadges(u) {
+      return `<div class="flex flex-wrap gap-1">${memberLogins(u).map((x) => { const d = PROV[x.provider]; return `<span title="${esc(d.name)}${x.at ? ' · เชื่อมเมื่อ ' + esc(relTime(x.at)) : ''}" class="px-1.5 py-0.5 rounded-full border text-[10px] font-bold whitespace-nowrap ${d.cls}">${d.icon} ${esc(d.name)}</span>`; }).join('')}</div>`;
+    }
+    const hasLogin = (u, p) => memberLogins(u).some((x) => x.provider === p);
     const MEMBER_FILTERS = [
       ['all', 'ทั้งหมด', () => true],
       ['online', '🟢 ออนไลน์', (u) => Boolean(u.online)],
@@ -6171,13 +6203,17 @@
       ['synced', '☁️ มีเพลย์ลิสต์', (u) => Number(u.pl_bytes) > 4],
       ['week', '🆕 สมัคร 7 วัน', (u) => Date.now() - (Date.parse(u.created_at || '') || 0) < 7 * 86400000],
       ['idle', '💤 ไม่ได้ใช้ 30 วัน', (u) => !u.online && Date.now() - memberLastActive(u) > 30 * 86400000],
+      ['p_google', '🟢 Google', (u) => hasLogin(u, 'google')],
+      ['p_line', '💬 LINE', (u) => hasLogin(u, 'line')],
+      ['p_facebook', '📘 Facebook', (u) => hasLogin(u, 'facebook')],
+      ['p_email', '✉️ อีเมล', (u) => hasLogin(u, 'email')],
     ];
     function memberLastActive(u) {
       return Math.max(Number(u.last_seen_ms) || 0, Date.parse(u.last_login_at || '') || 0);
     }
     const MEMBER_SORT_VAL = {
       name: (u) => String(u.name || u.email || '').toLowerCase(),
-      provider: (u) => (u.provider === 'google' ? 'google' : 'email'),
+      provider: (u) => memberLogins(u).map((x) => x.provider).join(','),
       tier: (u) => (u.tier === 'vip' ? 1 : 0),
       level: (u) => (Number(u.level?.id) || 0) * 1e6 + (Number(u.songs_sung) || 0),
       songs: (u) => Number(u.songs_sung) || 0,
@@ -6207,7 +6243,7 @@
     function memberSearchText(u) {
       return [
         u.name, u.email, u.device, u.current_song, u.level?.name, u.level?.nameEn,
-        u.tier === 'vip' ? 'vip' : 'free', u.provider === 'google' ? 'google' : 'อีเมล email',
+        u.tier === 'vip' ? 'vip' : 'free', memberLogins(u).map((x) => x.provider + ' ' + provLabel(x.provider)).join(' '), u.nick,
         u.online ? 'ออนไลน์ online' : '', u.tester ? 'ผู้ทดสอบ tester' : '', u.id,
       ].filter(Boolean).join(' ').toLowerCase();
     }
@@ -6950,14 +6986,14 @@
             .map((u) => {
               const isVip = u.tier === 'vip';
               return `<tr class="border-t border-slate-800/70">
-                <td class="py-2 px-2"><div class="flex items-center gap-2">${memberPics(u)}<div class="min-w-0"><div class="font-bold text-slate-100">${esc(u.name)}${!inboxData.marked && (inboxData.members || []).some((m) => m.isNew && m.id === u.id) ? ' <span class="px-1.5 rounded bg-emerald-500 text-[9px] font-extrabold text-slate-950">🆕 ใหม่</span>' : ''}</div><div class="text-slate-400">${esc(u.email)}</div><div class="text-[10px] text-slate-500">${PIC_KIND[u.picture_kind] || ''}</div></div></div></td>
-                <td class="py-2 px-2 text-slate-300">${u.provider === 'google' ? 'Google' : 'อีเมล'}</td>
+                <td class="py-2 px-2"><div class="flex items-center gap-2">${memberPics(u)}<div class="min-w-0"><div class="font-bold text-slate-100">${esc(u.name)}${!inboxData.marked && (inboxData.members || []).some((m) => m.isNew && m.id === u.id) ? ' <span class="px-1.5 rounded bg-emerald-500 text-[9px] font-extrabold text-slate-950">🆕 ใหม่</span>' : ''}</div><div class="text-slate-400">${/@no-email\.invalid$/i.test(u.email || '') ? '<span class="text-slate-500">ไม่ได้ให้อีเมล</span>' : esc(u.email)}</div><div class="text-[10px] text-slate-500">${PIC_KIND[u.picture_kind] || ''}</div></div></div></td>
+                <td class="py-2 px-2 text-slate-300">${provBadges(u)}</td>
                 <td class="py-2 px-2">${isVip ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 font-bold whitespace-nowrap">💎 VIP</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Free</span>'}</td>
                 <td class="py-2 px-2 whitespace-nowrap">${u.level ? `<div class="font-bold text-slate-100">${esc(u.level.icon)} ${esc(u.level.name)}</div><div class="text-[10px] text-slate-400">🎵 ${fmtN(u.songs_sung || 0)} เพลง • 📅 ${fmtN(u.active_days || 0)} วัน${Number(u.best_streak) > 1 ? ` • 🔥 ${fmtN(u.best_streak)}` : ''}${Number(u.invites) > 0 ? ` • 🤝 ${fmtN(u.invites)}` : ''}</div>` : '—'}</td>
                 <td class="py-2 px-2 text-slate-300 whitespace-nowrap">${Number(u.pl_bytes) > 4 ? '✓ มีเพลย์ลิสต์' : '—'}</td>
                 <td class="py-2 px-2 text-slate-400 whitespace-nowrap">${esc(relTime(u.created_at))}</td>
                 <td class="py-2 px-2">${memberPresence(u)}</td>
-                <td class="py-2 px-2 text-right whitespace-nowrap">${banButton('user', u.id, u.email)} ${testerButton(u)} ${bgPlayButton(u)} <button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
+                <td class="py-2 px-2 text-right whitespace-nowrap"><button type="button" onclick="openMemberProfile('${esc(u.id)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer">👤 โปรไฟล์</button> ${banButton('user', u.id, u.email)} ${testerButton(u)} ${bgPlayButton(u)} <button type="button" onclick="toggleUserTier('${esc(u.id)}', '${isVip ? 'free' : 'vip'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap cursor-pointer ${isVip ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">${isVip ? 'ปรับเป็น Free' : 'อัปเกรด VIP'}</button></td>
               </tr>`;
             })
             .join('')}</tbody>
@@ -7290,6 +7326,66 @@
       if (/profile\.line-scdn\.net/.test(u) && !/\/(large|small)$/.test(u)) return u + '/large';
       if (/graph\.facebook\.com\/.+\/picture/.test(u)) return u.replace(/([?&])(type|width|height)=[^&]*/g, '$1').replace(/[?&]+$/, '') + (u.includes('?') ? '&' : '?') + 'width=1024&height=1024';
       return u;
+    }
+    // 👤 a member's profile (admin only): everything the members list already knows, in one card
+    function openMemberProfile(id) {
+      const u = membersCache.find((x) => x.id === id);
+      if (!u) return showToast('❌ ไม่พบสมาชิก', true);
+      document.getElementById('memberProfileBox')?.remove();
+      const noMail = /@no-email\.invalid$/i.test(u.email || '');
+      const row = (k, v) => `<div class="flex justify-between gap-3 py-1.5 border-t border-slate-800/70"><span class="text-slate-400 shrink-0">${k}</span><span class="text-slate-100 text-right min-w-0 break-words">${v}</span></div>`;
+      const dt = (iso) => (iso ? `${esc(relTime(iso))} <span class="text-slate-500">(${esc(new Date(iso).toLocaleString('th-TH'))})</span>` : '—');
+      const logins = memberLogins(u).map((x, i) => { const d = PROV[x.provider]; return `<div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${d.cls}"><span class="font-bold">${d.icon} ${esc(d.name)}${i === 0 ? ' <span class="text-[10px] font-normal opacity-80">(ใช้สมัครครั้งแรก)</span>' : ''}</span><span class="text-[10px] opacity-80">${x.at ? 'เชื่อม ' + esc(new Date(x.at).toLocaleDateString('th-TH')) : ''}</span></div>`; }).join('');
+      const big = u.picture && !/^emoji:/.test(u.picture) ? `<img src="${esc(u.picture)}" referrerpolicy="no-referrer" onclick="showMemberPic(this.src)" class="w-24 h-24 rounded-full object-cover bg-slate-800 cursor-zoom-in ring-4 ring-fuchsia-500/40" onerror="this.style.visibility='hidden'">` : picCircle(u.picture, u.name, 96, '');
+      const acc = u.account_picture && u.account_picture !== u.picture ? `<div class="text-[10px] text-slate-400 flex items-center gap-1.5 justify-center mt-1">รูปจากบัญชีที่ล็อกอิน ${picCircle(u.account_picture, u.name, 24, 'รูปจากบัญชีที่ล็อกอิน')}</div>` : '';
+      const box = document.createElement('div');
+      box.id = 'memberProfileBox';
+      box.className = 'fixed inset-0 z-[110] bg-black/70 flex items-center justify-center p-3';
+      box.innerHTML = `<div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl p-5 text-xs" onclick="event.stopPropagation()">
+        <div class="flex justify-end"><button type="button" data-close class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">✕</button></div>
+        <div class="flex flex-col items-center text-center gap-1 -mt-4">
+          ${big}${acc}
+          <div class="text-lg font-extrabold text-white mt-2">${esc(u.name || 'สมาชิก')}</div>
+          ${u.nick && u.nick !== u.name ? `<div class="text-slate-300">ชื่อในแอป: <b>${esc(u.nick)}</b></div>` : ''}
+          <div class="text-slate-400 break-all">${noMail ? '<span class="text-slate-500">ไม่ได้ให้อีเมล</span>' : esc(u.email || '')}</div>
+          <div class="flex flex-wrap justify-center gap-1.5 mt-1">
+            ${u.tier === 'vip' ? '<span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-200 font-bold">💎 VIP</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Free</span>'}
+            ${u.tester ? '<span class="px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-400/40 text-violet-200 font-bold">🧪 ผู้ทดสอบ</span>' : ''}
+            ${u.online ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 font-bold">🟢 ออนไลน์</span>' : ''}
+          </div>
+        </div>
+        <div class="mt-4">
+          <div class="font-extrabold text-slate-200 mb-1.5">🔑 เข้าสู่ระบบด้วย</div>
+          <div class="space-y-1.5">${logins}</div>
+        </div>
+        <div class="mt-4">
+          <div class="font-extrabold text-slate-200 mb-1">📊 การใช้งาน</div>
+          ${row('เลเวล', u.level ? `${esc(u.level.icon)} ${esc(u.level.name)}` : '—')}
+          ${row('เพลงที่ร้อง', fmtN(u.songs_sung || 0) + ' เพลง')}
+          ${row('วันที่เข้ามาใช้', fmtN(u.active_days || 0) + ' วัน')}
+          ${row('ติดต่อกันนานสุด', fmtN(u.best_streak || 0) + ' วัน')}
+          ${row('ชวนเพื่อนสำเร็จ', fmtN(u.invites || 0) + ' คน')}
+          ${row('เพลย์ลิสต์คลาวด์', Number(u.pl_bytes) > 4 ? '✓ มี' : '—')}
+        </div>
+        <div class="mt-4">
+          <div class="font-extrabold text-slate-200 mb-1">🕒 เวลา</div>
+          ${row('สมัครเมื่อ', dt(u.created_at))}
+          ${row('ล็อกอินล่าสุด', dt(u.last_login_at))}
+          ${row('ใช้งานล่าสุด', Number(u.last_seen_ms) ? dt(new Date(Number(u.last_seen_ms)).toISOString()) : '—')}
+          ${row('เครื่อง', esc(u.device || '—') + (Number(u.device_count) > 1 ? ` <span class="text-slate-500">(${fmtN(u.device_count)} เครื่อง)</span>` : ''))}
+          ${u.current_song ? row('กำลังเล่น', '🎵 ' + esc(u.current_song)) : ''}
+          ${row('รหัสสมาชิก', `<code class="text-[10px] text-slate-300">${esc(u.id)}</code>`)}
+        </div>
+        <div class="mt-4 flex flex-wrap gap-1.5 justify-center">${banButton('user', u.id, u.email)} ${testerButton(u)} ${bgPlayButton(u)}</div>
+      </div>`;
+      const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      box.addEventListener('click', close);
+      box.querySelector('[data-close]').addEventListener('click', close);
+      // the action buttons re-render the list; close so the card never shows old data
+      box.querySelectorAll('button:not([data-close])').forEach((b) => b.addEventListener('click', () => setTimeout(close, 0)));
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(box);
     }
     function showMemberPic(src) {
       const d = document.createElement('div');
