@@ -1012,6 +1012,36 @@
 
       <!-- TAB 3: Support & QR PromptPay -->
       <section id="panel-support" class="admin-panel hidden space-y-4">
+        <!-- Coffee window counters (anonymous) -->
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white">📊 มีคนสนใจเลี้ยงกาแฟแค่ไหน</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">นับแบบไม่ระบุตัวคน · เว็บเริ่มนับ 1 ม.ค. 2027 · ในแอปเริ่มตั้งแต่ v3.7.8 · การสแกนและจ่ายเงินเกิดในแอปธนาคาร ระบบจึงไม่รู้ว่าโอนสำเร็จหรือไม่</p>
+            </div>
+            <div class="flex gap-1.5" id="cofRange">
+              <button type="button" data-days="7" class="cof-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-slate-800 text-slate-300">7 วัน</button>
+              <button type="button" data-days="30" class="cof-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-amber-500 text-slate-950">30 วัน</button>
+              <button type="button" data-days="90" class="cof-range px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-slate-800 text-slate-300">90 วัน</button>
+            </div>
+          </div>
+          <div id="cofTiles" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm text-slate-400">กำลังโหลด…</div>
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+            <div class="text-xs font-extrabold text-white">📅 จำนวนคนที่เปิดดูหน้าเลี้ยงกาแฟ รายวัน <span class="font-normal text-slate-400">(ชี้ที่แท่งเพื่อดูตัวเลข)</span></div>
+            <div id="cofDaily" class="h-28 flex items-end gap-[2px]"></div>
+            <div id="cofDailyAxis" class="flex justify-between text-[10px] text-slate-500"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="text-xs font-extrabold text-white">📱 เปิดจากที่ไหน (คน)</div>
+              <div id="cofApps" class="space-y-1.5"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="text-xs font-extrabold text-white">👆 กดเข้ามาทางไหน (คน)</div>
+              <div id="cofSrc" class="space-y-1.5"></div>
+            </div>
+          </div>
+        </div>
         <div class="card p-5 sm:p-6 space-y-5">
           <h2 class="text-base font-extrabold text-white">☕ ข้อมูลเลี้ยงกาแฟ, QR Code PromptPay และรับงานติดแบรนด์</h2>
 
@@ -2527,6 +2557,66 @@
       });
     })();
 
+
+    // ---- Coffee window counters (Admin ☕ tab) ----
+    (function () {
+      let days = 30;
+      const N = (n) => Number(n || 0).toLocaleString('th-TH');
+      const APPS = { site: '🌐 หน้าเว็บ', windows: '🪟 แอป Windows', mac: '🍎 แอป Mac', android: '🤖 แอป Android / กล่องทีวี', webapp: '📱 เว็บแอป / iPhone' };
+      const SRCS = { hero: 'ปุ่มใหญ่หน้าเว็บ', nav: 'เมนูบนหน้าเว็บ', scroll: 'เลื่อนหน้าเว็บลงมาเจอเอง', app: 'ปุ่มกาแฟในแอป', party: 'ปุ่มในห้องปาร์ตี้', popup: 'ป๊อปอัปแคมเปญ', '': 'อื่น ๆ' };
+      function bars(el, rows, labels) {
+        const max = Math.max(1, ...rows.map((r) => r.people));
+        el.innerHTML = rows.length
+          ? rows.map((r) => `<div class="flex items-center gap-2 text-[11px]"><span class="w-40 shrink-0 truncate text-slate-300">${esc(labels[r.k] || r.k || 'อื่น ๆ')}</span>
+              <div class="flex-1 h-3 rounded bg-slate-800"><div class="h-3 rounded" style="width:${Math.max(3, (r.people / max) * 100)}%;background:#f59e0b"></div></div>
+              <b class="w-16 text-right text-white tabular-nums">${N(r.people)}</b></div>`).join('')
+          : '<div class="text-[11px] text-slate-500">ยังไม่มีข้อมูล</div>';
+      }
+      async function load() {
+        const ep = document.getElementById('telEndpointUrl').value.trim().replace(/\/+$/, '');
+        const tiles = document.getElementById('cofTiles');
+        tiles.textContent = 'กำลังโหลด…';
+        try {
+          const res = await adminFetch(ep + '/api/admin/coffee-stats?days=' + days);
+          const d = await res.json();
+          if (!res.ok || !d.ok) throw new Error(d.error || 'Failed');
+          const t = Object.fromEntries((d.totals || []).map((r) => [r.ev, r]));
+          const copyN = (t.copy?.n || 0) + (t.tp?.n || 0);
+          const copyP = (t.copy?.people || 0) + (t.tp?.people || 0);
+          const tile = (icon, name, n, p, note) => `<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800" style="border-top:3px solid #f59e0b">
+            <div class="text-[11px] text-slate-400">${icon} ${name}</div>
+            <div class="text-2xl font-extrabold text-white tabular-nums">${N(p)} <span class="text-xs font-bold text-slate-400">คน</span></div>
+            <div class="text-[10px] text-slate-500">${N(n)} ครั้ง${note ? ' · ' + note : ''}</div></div>`;
+          tiles.innerHTML =
+            tile('👀', 'เปิดดูหน้าเลี้ยงกาแฟ', t.open?.n, t.open?.people, '') +
+            tile('💾', 'กดบันทึก / แชร์รูป QR', t.save?.n, t.save?.people, 'ตั้งใจจะโอนจากมือถือ') +
+            tile('📋', 'กดคัดลอกเบอร์', copyN, copyP, 'พร้อมเพย์ / TruePoint');
+          // daily people who opened it
+          const byDay = {};
+          for (const r of d.perDay || []) if (r.ev === 'open') byDay[r.day] = r;
+          const start = Date.parse(d.since + 'T00:00:00Z');
+          const list = [];
+          for (let i = 0; i < d.days; i++) list.push(new Date(start + i * 86400000).toISOString().slice(0, 10));
+          const max = Math.max(1, ...list.map((k) => byDay[k]?.people || 0));
+          document.getElementById('cofDaily').innerHTML = list.map((k) => {
+            const p = byDay[k]?.people || 0;
+            const h = p ? Math.max(4, (p / max) * 100) : 0;
+            return `<div class="flex-1 h-full flex items-end" title="${k}: ${N(p)} คน (${N(byDay[k]?.n || 0)} ครั้ง)"><div class="w-full rounded-t" style="height:${h}%;background:#f59e0b"></div></div>`;
+          }).join('');
+          document.getElementById('cofDailyAxis').innerHTML = `<span>${list[0].slice(5)}</span><span>${list[list.length - 1].slice(5)}</span>`;
+          bars(document.getElementById('cofApps'), (d.perApp || []).filter((r) => r.ev === 'open').map((r) => ({ k: r.app, people: r.people })).sort((a, b) => b.people - a.people), APPS);
+          bars(document.getElementById('cofSrc'), (d.perSrc || []).map((r) => ({ k: r.src, people: r.people })).sort((a, b) => b.people - a.people), SRCS);
+        } catch (err) {
+          tiles.textContent = '❌ โหลดไม่สำเร็จ: ' + err.message;
+        }
+      }
+      document.querySelectorAll('.cof-range').forEach((b) => b.addEventListener('click', () => {
+        days = Number(b.dataset.days);
+        document.querySelectorAll('.cof-range').forEach((x) => { x.className = x.className.replace(/bg-amber-500 text-slate-950|bg-slate-800 text-slate-300/, x === b ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'); });
+        load();
+      }));
+      document.querySelector('[data-tab="support"]')?.addEventListener('click', () => load());
+    })();
     // ---- Facebook Page auto post ----
     let fbCfg = null, fbFormats = [];
     // 📣 Facebook tab: 1 make a picture / 2 post library + times / 3 posts the system thinks up / page settings

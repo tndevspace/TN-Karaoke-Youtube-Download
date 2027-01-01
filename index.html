@@ -1300,6 +1300,8 @@
 
         <div id="supportPromptPayBox" class="mt-6 inline-flex flex-col items-center gap-2.5 px-7 py-5 rounded-2xl bg-[#05050a]/90 border border-amber-400/35 shadow-xl">
           <img id="supportQrImg" class="hidden w-44 h-44 rounded-xl bg-white p-2 shadow-lg" alt="PromptPay QR" />
+          <button id="supportSaveQrBtn" type="button" data-i18n="supportSaveQr" class="hidden w-full px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold active:scale-95">💾 บันทึก / แชร์รูป QR</button>
+          <p id="supportSaveQrHint" data-i18n="supportSaveQrHint" class="hidden text-[10px] text-slate-400 max-w-[15rem] leading-snug">ใช้มือถือเครื่องนี้โอน? บันทึกรูป QR แล้วเปิดแอปธนาคาร เลือก "สแกนจากรูปภาพ"</p>
           <div class="text-xs font-bold text-amber-300 tracking-wide">พร้อมเพย์ (PromptPay)</div>
           <div id="supportPromptPayName" class="text-base font-extrabold text-white">TN Dev Space</div>
           <div id="supportPromptPayId" class="text-xs font-mono text-amber-200/85"></div>
@@ -1316,7 +1318,7 @@
             <span id="supportTruePointNum" class="text-xs font-mono font-extrabold text-white"></span>
             <button
               type="button"
-              onclick="navigator.clipboard.writeText(document.getElementById('supportTruePointNum').textContent); this.textContent='คัดลอกแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอกเบอร์',1800);"
+              onclick="window.tnCoffeeStat&&tnCoffeeStat('tp');navigator.clipboard.writeText(document.getElementById('supportTruePointNum').textContent); this.textContent='คัดลอกแล้ว ✓'; setTimeout(()=>this.textContent='คัดลอกเบอร์',1800);"
               class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold cursor-pointer"
             >
               คัดลอกเบอร์
@@ -2099,6 +2101,8 @@
         navChannels: 'ช่องเพลงแนะนำ',
         navCta: 'ดาวน์โหลดฟรี',
         navCoffeeBtn: '☕ เลี้ยงกาแฟ',
+        supportSaveQr: '💾 บันทึก / แชร์รูป QR',
+        supportSaveQrHint: 'ใช้มือถือเครื่องนี้โอน? บันทึกรูป QR แล้วเปิดแอปธนาคาร เลือก "สแกนจากรูปภาพ"',
         navSocialBtn: 'ติดตามโซเชียล',
         navSocialMenuTitle: '🌐 ติดตามข่าวสาร & ชุมชน',
         heroBadge: 'แจกฟรี 100% • รองรับ Windows, macOS, Android & iPhone • ไม่มีโฆษณากวนใจ',
@@ -2217,6 +2221,8 @@
         navChannels: 'Channels',
         navCta: 'Free Download',
         navCoffeeBtn: '☕ Buy Coffee',
+        supportSaveQr: '💾 Save / share QR picture',
+        supportSaveQrHint: 'On this phone? Save the QR, then in your bank app choose "scan from picture".',
         navSocialBtn: 'Follow Us',
         navSocialMenuTitle: '🌐 Follow & Community',
         heroBadge: '100% Free • Windows, macOS, Android & iPhone • Zero Pop-up Ads',
@@ -3490,6 +3496,82 @@
     } else {
       initWebCampaigns();
     }
+  </script>
+  <script>
+    // Coffee (support) counters for the Admin coffee card: anonymous, only the event and where it came from
+    (function () {
+      var EP = 'https://telemetry.melodae.com/api/coffee-event';
+      var last = {};
+      var from = 'scroll';
+      function send(ev, src) {
+        var k = ev + '|' + (src || '');
+        var now = Date.now();
+        if (last[k] && now - last[k] < 15000) return;
+        last[k] = now;
+        try {
+          fetch(EP, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ev: ev, app: 'site', from: src || '' }), keepalive: true }).catch(function () {});
+        } catch (e) {}
+      }
+      window.tnCoffeeStat = send;
+      document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href="#support"]') : null;
+        if (!a) return;
+        from = a.id === 'heroBtnCoffee' ? 'hero' : 'nav';
+      }, true);
+      var seen = false;
+      var box = document.getElementById('supportPromptPayBox');
+      if (box && 'IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (ents) {
+          if (seen || !ents.some(function (x) { return x.isIntersecting; })) return;
+          seen = true;
+          io.disconnect();
+          send('open', from);
+        }, { threshold: 0.5 });
+        io.observe(box);
+      }
+      // phones: save / share the QR so it can be opened from the gallery in the bank app
+      var btn = document.getElementById('supportSaveQrBtn');
+      var hint = document.getElementById('supportSaveQrHint');
+      var img = document.getElementById('supportQrImg');
+      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      function showBtn() {
+        if (!touch || !img || img.classList.contains('hidden') || !img.src) return;
+        btn.classList.remove('hidden');
+        hint.classList.remove('hidden');
+      }
+      if (btn && img) {
+        new MutationObserver(showBtn).observe(img, { attributes: true, attributeFilter: ['class', 'src'] });
+        showBtn();
+        btn.addEventListener('click', async function () {
+          send('save');
+          var label = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = '…';
+          try {
+            var blob = await fetch(img.src, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); });
+            var name = 'TN-Karaoke-PromptPay-QR.png';
+            var file = new File([blob], name, { type: blob.type || 'image/png' });
+            var done = false;
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              try { await navigator.share({ files: [file] }); done = true; } catch (err) { if (err && err.name === 'AbortError') done = true; }
+            }
+            if (!done) {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = name;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+            }
+          } catch (e) {
+            window.open(img.src, '_blank', 'noopener');
+          }
+          btn.disabled = false;
+          btn.textContent = label;
+        });
+      }
+    })();
   </script>
 </body>
 </html>
