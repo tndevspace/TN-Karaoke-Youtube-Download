@@ -193,15 +193,7 @@
         "author": "Karaoke ดนตรีต้นฉบับ",
         "category": "สตริง/ป๊อป/ร็อค",
         "duration": "4:57",
-        "playCount": 69
-      },
-      {
-        "videoId": "TwKNQ2PW8aE",
-        "title": "คาราโอเกะ รำคาญกะบอกกันเด้อ - ลำเพลิน วงศกร [ Original Karaoke ]",
-        "author": "GMM Karaoke",
-        "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "4:45",
-        "playCount": 47
+        "playCount": 88
       },
       {
         "videoId": "mcJMo62P9bI",
@@ -209,15 +201,15 @@
         "author": "GMM Karaoke",
         "category": "สตริง/ป๊อป/ร็อค",
         "duration": "4:25",
-        "playCount": 43
+        "playCount": 51
       },
       {
-        "videoId": "2MsgW7g32sk",
-        "title": "Karaoke น้ำตาลาไทร [Karaoke] ไท ธนาวุฒิ คาราโอเกะ",
-        "author": "Replay Now",
+        "videoId": "TwKNQ2PW8aE",
+        "title": "คาราโอเกะ รำคาญกะบอกกันเด้อ - ลำเพลิน วงศกร [ Original Karaoke ]",
+        "author": "GMM Karaoke",
         "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "3:46",
-        "playCount": 30
+        "duration": "4:45",
+        "playCount": 50
       },
       {
         "videoId": "E6QEy5tORNY",
@@ -225,15 +217,15 @@
         "author": "RS KARAOKE",
         "category": "สตริง/ป๊อป/ร็อค",
         "duration": "4:35",
-        "playCount": 29
+        "playCount": 34
       },
       {
-        "videoId": "xRFKO4o1CBw",
-        "title": "น้ำตาลาไทร   ไท ธนาวุฒิ（Tai Tanawut）",
-        "author": "konchangwoo",
+        "videoId": "2MsgW7g32sk",
+        "title": "Karaoke น้ำตาลาไทร [Karaoke] ไท ธนาวุฒิ คาราโอเกะ",
+        "author": "Replay Now",
         "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "3:50",
-        "playCount": 28
+        "duration": "3:46",
+        "playCount": 33
       },
       {
         "videoId": "AzAbmDw_1YU",
@@ -241,7 +233,23 @@
         "author": "RsiamMusic : อาร์สยาม",
         "category": "สตริง/ป๊อป/ร็อค",
         "duration": "4:19",
-        "playCount": 26
+        "playCount": 31
+      },
+      {
+        "videoId": "xRFKO4o1CBw",
+        "title": "น้ำตาลาไทร   ไท ธนาวุฒิ（Tai Tanawut）",
+        "author": "konchangwoo",
+        "category": "สตริง/ป๊อป/ร็อค",
+        "duration": "3:50",
+        "playCount": 30
+      },
+      {
+        "videoId": "niukZCvB67I",
+        "title": "คาราโอเกะ ใจสั่งมา (Jai-Sung-Mah) - LOSO [ Original Karaoke ]",
+        "author": "GMM Karaoke",
+        "category": "สตริง/ป๊อป/ร็อค",
+        "duration": "3:52",
+        "playCount": 28
       },
       {
         "videoId": "BYi-A-j6tik",
@@ -249,7 +257,7 @@
         "author": "GMM Karaoke",
         "category": "สตริง/ป๊อป/ร็อค",
         "duration": "4:51",
-        "playCount": 23
+        "playCount": 27
       },
       {
         "videoId": "3aAX9IH42cQ",
@@ -260,20 +268,12 @@
         "playCount": 23
       },
       {
-        "videoId": "lz0MuJk6nPI",
-        "title": "คาราโอเกะ แพ้คำว่ารัก (Pae-Kum-Wah-Ruk) - Calories Blah Blah [ Original Karaoke ]",
-        "author": "GMM Karaoke",
+        "videoId": "tPb5941dcyg",
+        "title": "รำคาญกะบอกกันเด้อ : ลำเพลิน วงศกร X ต่าย อรทัย (LIVE SESSION)",
+        "author": "ลำเพลิน วงศกร OFFICIAL",
         "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "5:10",
+        "duration": "4:45",
         "playCount": 22
-      },
-      {
-        "videoId": "niukZCvB67I",
-        "title": "คาราโอเกะ ใจสั่งมา (Jai-Sung-Mah) - LOSO [ Original Karaoke ]",
-        "author": "GMM Karaoke",
-        "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "3:52",
-        "playCount": 21
       },
       {
         "videoId": "WnSQMC1KbjA",
@@ -281,7 +281,15 @@
         "author": "GRAMMY GOLD OFFICIAL",
         "category": "สตริง/ป๊อป/ร็อค",
         "duration": "4:34",
-        "playCount": 21
+        "playCount": 22
+      },
+      {
+        "videoId": "lz0MuJk6nPI",
+        "title": "คาราโอเกะ แพ้คำว่ารัก (Pae-Kum-Wah-Ruk) - Calories Blah Blah [ Original Karaoke ]",
+        "author": "GMM Karaoke",
+        "category": "สตริง/ป๊อป/ร็อค",
+        "duration": "5:10",
+        "playCount": 22
       },
       {
         "videoId": "WFeir7uqxEY",
@@ -292,6 +300,14 @@
         "playCount": 20
       },
       {
+        "videoId": "JpB0UtlKG2Y",
+        "title": "เด๋อ - โจอี้ ภูวศิษฐ์ (JOEY PHUWASIT)「Official MV」",
+        "author": "Genierock",
+        "category": "สตริง/ป๊อป/ร็อค",
+        "duration": "5:08",
+        "playCount": 19
+      },
+      {
         "videoId": "TgbdwLQDV3s",
         "title": "ภาพจำ -  ป๊อบ ปองกูล (POP PONGKOOL) [Official MV]",
         "author": "OfficialWhiteMusic",
@@ -300,12 +316,20 @@
         "playCount": 18
       },
       {
-        "videoId": "tPb5941dcyg",
-        "title": "รำคาญกะบอกกันเด้อ : ลำเพลิน วงศกร X ต่าย อรทัย (LIVE SESSION)",
-        "author": "ลำเพลิน วงศกร OFFICIAL",
+        "videoId": "seF7D9q-b7w",
+        "title": "รวมเพลงรักเราไม่เก่าเลยฟังสบายๆ 2026 🎧 เปิดฟังตอนทำงาน ขับรถยาวๆ (Smooth R&B / Lo-Fi) | TN My Melody",
+        "author": "TN My Melody",
         "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "4:45",
+        "duration": "",
         "playCount": 17
+      },
+      {
+        "videoId": "m8CEEkqQiiY",
+        "title": "The Cranberries - Zombie (Karaoke Version)",
+        "author": "Sing King",
+        "category": "สตริง/ป๊อป/ร็อค",
+        "duration": "5:17",
+        "playCount": 16
       },
       {
         "videoId": "Z2SJ-6tq2LE",
@@ -316,35 +340,11 @@
         "playCount": 16
       },
       {
-        "videoId": "seF7D9q-b7w",
-        "title": "รวมเพลงรักเราไม่เก่าเลยฟังสบายๆ 2026 🎧 เปิดฟังตอนทำงาน ขับรถยาวๆ (Smooth R&B / Lo-Fi) | TN My Melody",
-        "author": "TN My Melody",
-        "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "",
-        "playCount": 16
-      },
-      {
-        "videoId": "JpB0UtlKG2Y",
-        "title": "เด๋อ - โจอี้ ภูวศิษฐ์ (JOEY PHUWASIT)「Official MV」",
-        "author": "Genierock",
-        "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "5:08",
-        "playCount": 16
-      },
-      {
         "videoId": "jvWhPDXhH-w",
         "title": "Live Concert Soft Rock 🎸 90s Best Classic Rock Hits | TN Music Station",
         "author": "TN Music Station",
         "category": "สตริง/ป๊อป/ร็อค",
         "duration": "",
-        "playCount": 16
-      },
-      {
-        "videoId": "wseMK6ni3DI",
-        "title": "MV   แสงสุดท้าย bodyslam for fanclub version",
-        "author": "วัชรินทร์ แนวถาวร",
-        "category": "สตริง/ป๊อป/ร็อค",
-        "duration": "5:12",
         "playCount": 16
       }
     ]
