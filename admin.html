@@ -1572,6 +1572,8 @@
               <label class="flex items-center justify-between gap-2">และอายุบัญชีอย่างน้อย (วัน) <input id="ptyPubDays" type="number" min="0" max="60" class="w-20 bg-slate-800 rounded px-2 py-1 text-white"></label>
               <label class="flex items-center justify-between gap-2">รายงานจากกี่คนใน 1 ชม. ถึงพักอัตโนมัติ <input id="ptyAutoReports" type="number" min="2" max="10" class="w-20 bg-slate-800 rounded px-2 py-1 text-white"></label>
               <label class="flex items-center justify-between gap-2">พักออกจากห้องสาธารณะ (ชั่วโมง, ครั้งต่อไปนานขึ้น) <input id="ptyBanHours" type="number" min="1" max="720" class="w-20 bg-slate-800 rounded px-2 py-1 text-white"></label>
+              <label class="flex items-center justify-between gap-2">🔔 แจ้งเตือนเมื่อมีห้องเริ่มร้องเพลง <select id="ptyLiveNotify" class="bg-slate-800 rounded px-2 py-1"><option value="all">ทุกคน (ห้องสาธารณะ + ห้องที่มีเพื่อน)</option><option value="friends">เฉพาะเพื่อน</option><option value="off">ปิด</option></select></label>
+              <div class="text-[11px] text-slate-500 -mt-1">ป๊อปอัปชวนเข้าห้องในแอป (ทุกแพลตฟอร์ม) แอปเช็คทุก 3 นาทีตอนเปิดใช้งาน · ผู้ใช้กดปิดเองได้รายวัน</div>
               <div class="flex items-center justify-between gap-2 text-xs text-slate-400">กติกาห้อง: เวอร์ชัน <b id="ptyRulesVer" class="text-white">1</b>
                 <button id="ptyRulesBump" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-600/30 text-amber-100 text-xs font-bold cursor-pointer">ให้ทุกคนกดยอมรับใหม่</button></div>
               <div class="text-[11px] text-slate-500">กดปุ่ม 💾 บันทึก ด้านบนเพื่อใช้ค่าที่แก้</div>
@@ -3988,6 +3990,7 @@
         document.getElementById('ptyPubDays').value = String(c.publicMinDays ?? 0);
         document.getElementById('ptyAutoReports').value = String(c.autoReports || 3);
         document.getElementById('ptyBanHours').value = String(c.autoBanHours || 24);
+        document.getElementById('ptyLiveNotify').value = c.liveNotify || 'all';
         document.getElementById('ptyRulesVer').textContent = String(c.rulesVersion || 1);
         ptyRulesVersion = c.rulesVersion || 1;
         const sbs = d.siteBans || [];
@@ -4116,6 +4119,7 @@
           publicMinDays: Number(document.getElementById('ptyPubDays').value),
           autoReports: Number(document.getElementById('ptyAutoReports').value),
           autoBanHours: Number(document.getElementById('ptyBanHours').value),
+          liveNotify: document.getElementById('ptyLiveNotify').value,
           rulesVersion: ptyRulesVersion,
         };
         const d = await partyAdminPost({ config });
