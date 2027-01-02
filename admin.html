@@ -288,6 +288,9 @@
         <button data-tab="party" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🎉 ห้องปาร์ตี้ (<span id="partyLiveCount">0</span>)
         </button>
+        <button data-tab="announce" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
+          📢 ประกาศ
+        </button>
         <button data-tab="listen" class="admin-tab px-3 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer text-left sm:text-center truncate">
           🎧 ห้องฟังเพลงรวม
         </button>
@@ -1612,6 +1615,95 @@
         </div>
       </section>
 
+      <!-- TAB: Admin announcements (running text / banner on every app) + room owners' shouts -->
+      <section id="panel-announce" class="admin-panel hidden space-y-4">
+        <div class="card p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-base font-extrabold text-white">📢 ประกาศจากแอดมิน</h2>
+            <p class="text-xs text-slate-400 mt-1">ข้อความวิ่ง (หรือแบนเนอร์) ขึ้นบนทุกเครื่องที่เปิดแอปอยู่ คอม มือถือ ทีวี เว็บ ทั้งในห้องและนอกห้อง · ขึ้นภายในประมาณ 1-2 นาที · ใส่ <b>#รหัสห้อง</b> ในข้อความ คนแตะแล้วเข้าห้องนั้นได้เลย · #คำอื่น ๆ เป็นแฮชแท็กสีสวย · คนดูกด ✕ ปิดประกาศนั้นได้</p>
+          </div>
+          <div id="annNow" class="text-xs text-slate-400">กำลังโหลด...</div>
+
+          <div class="space-y-2">
+            <div class="text-sm font-bold text-slate-200">1. เลือกข้อความสำเร็จรูป <span class="text-[11px] font-normal text-slate-400">(แก้รายการได้ด้านล่าง · #ROOM = แทนด้วยรหัสห้องที่เลือก)</span></div>
+            <div id="annPresetPick" class="flex flex-col gap-1.5"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-sm font-bold text-slate-200">2. หรือพิมพ์เอง</div>
+            <textarea id="annText" rows="2" maxlength="240" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" placeholder="เช่น 🎤 มาร้องเพลงด้วยกันที่ห้อง #ROOM นะ 💕 #ร้องด้วยกัน" oninput="annPreview()"></textarea>
+            <div id="annEmoji" class="flex flex-wrap gap-1"></div>
+            <div class="text-[11px] text-slate-500"><span id="annCount">0</span>/240</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs text-slate-300 space-y-1 block">🚪 ห้องที่ชวน (ไม่ใส่ก็ได้)
+              <input id="annRoom" maxlength="8" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white uppercase" placeholder="รหัสห้อง เช่น AB12CD" oninput="annPreview()">
+              <div id="annRooms" class="flex flex-wrap gap-1 pt-1"></div>
+            </label>
+            <div class="space-y-2">
+              <label class="text-xs text-slate-300 block">แบบ
+                <select id="annStyle" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" onchange="annPreview()">
+                  <option value="ticker">🏃 ข้อความวิ่ง</option>
+                  <option value="banner">📌 แบนเนอร์ (อยู่นิ่ง)</option>
+                </select>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-xs text-slate-300 block">ความเร็ว
+                  <select id="annSpeed" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-sm text-white" onchange="annPreview()">
+                    <option value="slow">ช้า</option><option value="normal" selected>ปกติ</option><option value="fast">เร็ว</option>
+                  </select>
+                </label>
+                <label class="text-xs text-slate-300 block">แสดงนาน
+                  <select id="annMinutes" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-sm text-white">
+                    <option value="15">15 นาที</option><option value="30">30 นาที</option><option value="60" selected>1 ชั่วโมง</option><option value="180">3 ชั่วโมง</option><option value="720">12 ชั่วโมง</option><option value="1440">1 วัน</option><option value="4320">3 วัน</option><option value="0">จนกว่าจะกดหยุด</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs text-slate-300">สี</div>
+            <div id="annThemes" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-xs text-slate-300">ตัวอย่าง</div>
+            <div id="annPrev" class="rounded-xl overflow-hidden"></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="annSend()" class="px-5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-extrabold cursor-pointer">📢 ส่งประกาศ</button>
+            <button type="button" onclick="annClear()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-bold cursor-pointer">⏹ หยุดประกาศ</button>
+          </div>
+        </div>
+
+        <div class="card p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white">📝 รายการข้อความสำเร็จรูป</h3>
+            <div class="flex gap-2">
+              <button type="button" onclick="annPresetAdd()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold cursor-pointer">＋ เพิ่ม</button>
+              <button type="button" onclick="annPresetReset()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer">↺ ค่าเริ่มต้น</button>
+              <button type="button" onclick="annPresetSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึกรายการ</button>
+            </div>
+          </div>
+          <div id="annPresetEdit" class="space-y-1.5"></div>
+        </div>
+
+        <div class="card p-5 sm:p-6 space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">📣 เจ้าของห้องเรียกคนเข้าห้อง</h3>
+            <p class="text-xs text-slate-400 mt-1">เจ้าของห้องที่ตั้งห้องเป็น "ทุกคนเห็น" ส่งข้อความสั้น ๆ (ใส่อิโมจิได้ คำหยาบส่งไม่ได้) ให้วิ่งบนทุกเครื่อง แตะแล้วเข้าห้องได้เลย · ข้อความหายเองเมื่อหมดเวลาหรือห้องปิด</p>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" id="shOn"> เปิดให้เจ้าของห้องเรียกคนได้</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="text-xs text-slate-300 block">เรียกได้ทุก (นาที)<input id="shGap" type="number" min="5" max="1440" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-sm text-white"></label>
+            <label class="text-xs text-slate-300 block">แสดงนาน (นาที)<input id="shMin" type="number" min="2" max="60" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-sm text-white"></label>
+            <label class="text-xs text-slate-300 block">ห้องเลเวลขั้นต่ำ<input id="shLevel" type="number" min="1" max="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-sm text-white"></label>
+            <label class="text-xs text-slate-300 block">ขึ้นพร้อมกันสูงสุด<input id="shMax" type="number" min="1" max="5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-sm text-white"></label>
+          </div>
+          <button type="button" onclick="annShoutSave()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">💾 บันทึกการตั้งค่า</button>
+          <div class="text-xs font-bold text-slate-300 pt-2">ข้อความล่าสุดจากเจ้าของห้อง</div>
+          <div id="shList" class="space-y-1.5"></div>
+        </div>
+      </section>
+
       <!-- TAB: Promo image maker (drawn in the browser, nothing uploaded) -->
       <!-- Phone features: who uses song requests by QR and the phone remote, and on which app -->
       <section id="panel-phonefeat" class="admin-panel hidden space-y-4">
@@ -2231,6 +2323,7 @@
         if (target === 'downloads') loadBuildQuota(false);
         if (target === 'party') loadParty();
         if (target === 'listen') lhLoad();
+        if (target === 'announce') annLoad();
         if (target === 'promo') { fbLoad(); fqLoad(); fbSub(); }
         if (target === 'playlists') loadAdminPlaylists();
         if (target === 'phonefeat') loadPhoneFeat();
@@ -3049,6 +3142,141 @@
         fbLoad();
       } catch (e) { showToast('โพสต์ไม่ได้: ' + e.message, true); }
     }
+
+    // ---- Admin announcements + room owners' shouts (worker KV site:announce, D1 party_shouts) ----
+    const ANN_EMOJI = ['🎤','🎶','🎉','🥳','💕','💖','✨','🔥','😆','😂','🥰','🌙','⭐','🍻','🎸','🪘','🙏','👋','🫶','🌸','📢','🆕','🛠️','🎁','🏆','❤️'];
+    const ANN_THEMES = { pink: ['#ec4899','#f43f5e','#fff'], gold: ['#fcd34d','#fb923c','#0f172a'], sky: ['#0ea5e9','#6366f1','#fff'], mint: ['#6ee7b7','#22d3ee','#0f172a'], grape: ['#8b5cf6','#d946ef','#fff'], fire: ['#f97316','#e11d48','#fff'] };
+    const ANN_THEME_TH = { pink: 'ชมพู', gold: 'ทอง', sky: 'ฟ้า', mint: 'มิ้นท์', grape: 'ม่วง', fire: 'ไฟ' };
+    let annData = { cur: null, presets: [], shout: null, shouts: [] };
+    let annTheme = 'pink';
+    let annPresets = [];
+    const annEsc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    async function annApi(body) {
+      const res = await adminFetch(`${ADMIN_API}/api/admin/announce`, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+      const d = await res.json().catch(() => ({}));
+      if (!d.ok) throw new Error(d.error || ('HTTP ' + res.status));
+      return d;
+    }
+    function annFill(t) {
+      const room = document.getElementById('annRoom').value.trim().toUpperCase();
+      document.getElementById('annText').value = room ? t.replace(/#ROOM\b/g, '#' + room) : t;
+      annPreview();
+    }
+    function annWords(text, dark) {
+      return annEsc(text).replace(/#([\p{L}\p{M}\p{N}_]+)/gu, (m, w) => `<b style="text-decoration:underline;color:${dark ? '#312e81' : '#fef08a'}">#${w}</b>`);
+    }
+    function annPreview() {
+      const ta = document.getElementById('annText');
+      document.getElementById('annCount').textContent = ta.value.length;
+      const room = document.getElementById('annRoom').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      let text = ta.value.trim() || 'พิมพ์ข้อความหรือเลือกข้อความด้านบน';
+      text = room ? text.replace(/#ROOM\b/gi, '#' + room) : text.replace(/\s*#ROOM\b/gi, '');
+      const [a, b, fg] = ANN_THEMES[annTheme];
+      const dark = fg !== '#fff';
+      const banner = document.getElementById('annStyle').value === 'banner';
+      const chip = room && !new RegExp('#' + room + '(?![A-Z0-9])', 'i').test(text) ? `<span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:${dark ? '#0f172a' : '#fff'};color:${dark ? '#fff' : '#a21caf'};font-size:11px">🚪 เข้าห้อง ${room}</span>` : '';
+      const dur = { slow: 16, normal: 11, fast: 7 }[document.getElementById('annSpeed').value] || 11;
+      document.getElementById('annPrev').innerHTML = banner
+        ? `<div style="background:linear-gradient(90deg,${a},${b});color:${fg};padding:8px 12px;font-weight:700;font-size:13px">📢 ${annWords(text, dark)}${chip}</div>`
+        : `<div style="background:linear-gradient(90deg,${a},${b});color:${fg};height:32px;overflow:hidden;position:relative;font-weight:700;font-size:13px"><div style="position:absolute;white-space:nowrap;top:7px;animation:annPrevRun ${dur}s linear infinite"><span style="background:rgba(0,0,0,.2);padding:0 6px;border-radius:4px;font-size:10px;margin-right:6px">📢 ประกาศ</span>${annWords(text, dark)}${chip}</div></div><style>@keyframes annPrevRun{from{left:100%}to{left:-120%}}</style>`;
+    }
+    function annRenderPresets() {
+      document.getElementById('annPresetPick').innerHTML = annPresets.length
+        ? annPresets.map((t, i) => `<button type="button" onclick="annFill(annPresets[${i}])" class="text-left px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-fuchsia-500 text-sm text-slate-100 cursor-pointer">• ${annEsc(t)}</button>`).join('')
+        : '<div class="text-xs text-slate-500">ยังไม่มีข้อความสำเร็จรูป</div>';
+      document.getElementById('annPresetEdit').innerHTML = annPresets.map((t, i) => `<div class="flex items-center gap-1.5">
+          <input value="${annEsc(t)}" maxlength="240" oninput="annPresets[${i}]=this.value" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-white">
+          <button type="button" title="ขึ้น" onclick="annPresetMove(${i},-1)" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-200 cursor-pointer">↑</button>
+          <button type="button" title="ลบ" onclick="annPresetDel(${i})" class="w-8 h-8 rounded-lg bg-rose-900/60 text-rose-200 cursor-pointer">✕</button>
+        </div>`).join('');
+    }
+    function annPresetAdd() { annPresets.push(''); annRenderPresets(); }
+    function annPresetDel(i) { annPresets.splice(i, 1); annRenderPresets(); }
+    function annPresetMove(i, d) { const j = i + d; if (j < 0 || j >= annPresets.length) return; [annPresets[i], annPresets[j]] = [annPresets[j], annPresets[i]]; annRenderPresets(); }
+    async function annPresetSave() {
+      try { const d = await annApi({ action: 'presets', presets: annPresets.filter((t) => t.trim()) }); annPresets = d.presets; annRenderPresets(); showToast('บันทึกรายการข้อความแล้ว ✅'); }
+      catch (e) { showToast('บันทึกไม่ได้: ' + e.message, true); }
+    }
+    async function annPresetReset() {
+      if (!confirm('กลับไปใช้ข้อความสำเร็จรูปชุดเริ่มต้น?')) return;
+      try { const d = await annApi({ action: 'resetPresets' }); annPresets = d.presets; annRenderPresets(); showToast('ใช้ชุดเริ่มต้นแล้ว'); }
+      catch (e) { showToast('ทำไม่ได้: ' + e.message, true); }
+    }
+    function annRenderNow() {
+      const c = annData.cur;
+      document.getElementById('annNow').innerHTML = c
+        ? `<div class="p-3 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/40 text-slate-100"><div class="font-bold text-fuchsia-300">🟢 กำลังประกาศ (${c.style === 'banner' ? 'แบนเนอร์' : 'ข้อความวิ่ง'}${c.room ? ' · ห้อง ' + annEsc(c.room) : ''})</div><div class="mt-1 text-sm">${annEsc(c.text)}</div><div class="mt-1 text-slate-400">ส่งเมื่อ ${new Date(c.at).toLocaleString('th-TH')} · ${c.until ? 'ถึง ' + new Date(c.until).toLocaleString('th-TH') : 'จนกว่าจะกดหยุด'}</div></div>`
+        : '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800">⚫ ตอนนี้ไม่มีประกาศ</div>';
+    }
+    function annRenderShout() {
+      const s = annData.shout || {};
+      document.getElementById('shOn').checked = s.on !== false;
+      document.getElementById('shGap').value = s.gapMin || 30;
+      document.getElementById('shMin').value = s.minutes || 10;
+      document.getElementById('shLevel').value = s.minLevel || 1;
+      document.getElementById('shMax').value = s.max || 3;
+      const now = Date.now();
+      const list = annData.shouts || [];
+      document.getElementById('shList').innerHTML = list.length
+        ? list.map((x) => `<div class="flex items-center gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+            <div class="flex-1 min-w-0"><div class="text-white font-bold">${x.until > now ? '🟢' : '⚫'} ${annEsc(x.name || '-')} · ${annEsc(x.room || '')} <span class="text-slate-400">(${annEsc(x.code)})</span></div>
+            <div class="text-slate-200">${annEsc(x.text)}</div><div class="text-slate-500">${new Date(x.at).toLocaleString('th-TH')}</div></div>
+            ${x.until > now ? `<button type="button" onclick="annShoutDel(${x.id})" class="px-2.5 py-1 rounded-lg bg-rose-700 text-white font-bold cursor-pointer">หยุด</button>` : ''}
+          </div>`).join('')
+        : '<div class="text-xs text-slate-500">ยังไม่มี</div>';
+    }
+    async function annLoad() {
+      try {
+        annData = await annApi();
+        annPresets = annData.presets.slice();
+        annRenderNow(); annRenderPresets(); annRenderShout(); annPreview();
+      } catch (e) { document.getElementById('annNow').textContent = 'โหลดไม่ได้: ' + e.message; }
+      // live public rooms as quick picks
+      try {
+        const g = await (await adminFetch(`${ADMIN_API}/api/admin/party?who=1`)).json();
+        document.getElementById('annRooms').innerHTML = (g.rooms || []).slice(0, 12).map((r) => `<button type="button" onclick="document.getElementById('annRoom').value='${annEsc(r.code)}';annPreview()" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 cursor-pointer">🎉 ${annEsc(r.name || r.code)} (${annEsc(r.code)})</button>`).join('');
+      } catch {}
+    }
+    async function annSend() {
+      const room = document.getElementById('annRoom').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      let text = document.getElementById('annText').value.trim();
+      if (!text) { showToast('พิมพ์ข้อความก่อน', true); return; }
+      text = room ? text.replace(/#ROOM\b/gi, '#' + room) : text.replace(/\s*#ROOM\b/gi, '');
+      if (!confirm('ส่งประกาศนี้ขึ้นทุกเครื่อง?\n\n' + text)) return;
+      try {
+        const d = await annApi({ action: 'send', minutes: Number(document.getElementById('annMinutes').value), announce: { text, room, style: document.getElementById('annStyle').value, theme: annTheme, speed: document.getElementById('annSpeed').value } });
+        annData.cur = d.cur; annRenderNow();
+        showToast('ส่งประกาศแล้ว ✅ ขึ้นบนทุกเครื่องภายใน 1-2 นาที');
+      } catch (e) { showToast('ส่งไม่ได้: ' + e.message, true); }
+    }
+    async function annClear() {
+      if (!annData.cur) { showToast('ตอนนี้ไม่มีประกาศ'); return; }
+      if (!confirm('หยุดประกาศตอนนี้?')) return;
+      try { const d = await annApi({ action: 'clear' }); annData.cur = d.cur; annRenderNow(); showToast('หยุดประกาศแล้ว (หายจากทุกเครื่องภายใน 1-2 นาที)'); }
+      catch (e) { showToast('ทำไม่ได้: ' + e.message, true); }
+    }
+    async function annShoutSave() {
+      try {
+        const d = await annApi({ action: 'shoutCfg', shout: { on: document.getElementById('shOn').checked, gapMin: Number(document.getElementById('shGap').value), minutes: Number(document.getElementById('shMin').value), minLevel: Number(document.getElementById('shLevel').value), max: Number(document.getElementById('shMax').value) } });
+        annData.shout = d.shout; annRenderShout();
+        showToast(d.shout.on ? 'เปิดให้เจ้าของห้องเรียกคนแล้ว ✅' : 'ปิดการเรียกคนเข้าห้องแล้ว');
+      } catch (e) { showToast('บันทึกไม่ได้: ' + e.message, true); }
+    }
+    async function annShoutDel(id) {
+      if (!confirm('หยุดข้อความนี้?')) return;
+      try { const d = await annApi({ action: 'delShout', id }); annData.shouts = d.shouts; annRenderShout(); showToast('หยุดแล้ว'); }
+      catch (e) { showToast('ทำไม่ได้: ' + e.message, true); }
+    }
+    (function annInit() {
+      const em = document.getElementById('annEmoji');
+      if (em) em.innerHTML = ANN_EMOJI.map((e) => `<button type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-base cursor-pointer" onclick="const t=document.getElementById('annText');t.value=(t.value+'${e}').slice(0,240);annPreview()">${e}</button>`).join('');
+      const th = document.getElementById('annThemes');
+      if (th) {
+        const draw = () => { th.innerHTML = Object.entries(ANN_THEMES).map(([k, [a, b, fg]]) => `<button type="button" onclick="annTheme='${k}';annDrawThemes();annPreview()" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${annTheme === k ? 'ring-2 ring-white' : ''}" style="background:linear-gradient(90deg,${a},${b});color:${fg}">${ANN_THEME_TH[k]}</button>`).join(''); };
+        window.annDrawThemes = draw;
+        draw();
+      }
+    })();
 
     // ---- Public listening halls (worker KV listen:config) ----
     const LH_THEMES = [['concert','คอนเสิร์ต'],['acoustic','อะคูสติก'],['neon','นีออน'],['disco','ดิสโก้'],['vip','VIP'],['pool','ริมสระ'],['sakura','ซากุระ'],['sky','ท้องฟ้า'],['beach','ชายหาด'],['aurora','ออโรรา']];
