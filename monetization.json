@@ -428,6 +428,35 @@
     "allowDismissToday": true,
     "items": [
       {
+        "id": "camp_1212",
+        "enabled": true,
+        "badge": "🔥 ดีล 12.12 ลดแรงส่งท้ายปี",
+        "title": "ดีล 12.12 ชุดคาราโอเกะ & มิกเซอร์ลดพิเศษสูงสุด 50%!",
+        "message": "ช้อปไมค์ไร้สาย ลำโพงปาร์ตี้ และซาวด์การ์ดแท้ผ่านร้านแนะนำ Shopee ราคาพิเศษสุดเฉพาะช่วง 12.12 พร้อมโค้ดส่งฟรี! แวะช้อปวันนี้ช่วยสนับสนุนทีมพัฒนาให้ทำแอปฟรีดีๆ ต่อไปด้วยน้า 🎤✨",
+        "imageUrl": "https://karaoke.melodae.com/campaigns/promo-1212.jpg",
+        "ctaLabel": "🛒 ช้อปดีล 12.12 Shopee ↗",
+        "ctaUrl": "https://collshp.com/tanongdiyshop?view=storefront",
+        "ctaAction": "url",
+        "ctaHall": "",
+        "secondaryHall": "",
+        "secondaryLabel": "☕ เลี้ยงกาแฟผู้พัฒนา",
+        "secondaryAction": "coffee",
+        "secondaryUrl": "",
+        "badgeEn": "",
+        "titleEn": "",
+        "messageEn": "",
+        "ctaLabelEn": "",
+        "secondaryLabelEn": "",
+        "startAt": "2026-12-11T17:00:00.000Z",
+        "endAt": "2027-01-05T16:59:00.000Z",
+        "targets": {
+          "web": true,
+          "windows": true,
+          "macos": true,
+          "android": true
+        }
+      },
+      {
         "id": "camp_party",
         "enabled": true,
         "badge": "🎉 ใหม่! ห้องปาร์ตี้ร้องเพลงสด",
@@ -451,35 +480,6 @@
         "endAt": "",
         "targets": {
           "web": false,
-          "windows": true,
-          "macos": true,
-          "android": true
-        }
-      },
-      {
-        "id": "camp_1212",
-        "enabled": false,
-        "badge": "🔥 ดีล 12.12 ลดแรงส่งท้ายปี",
-        "title": "ดีล 12.12 ชุดคาราโอเกะ & มิกเซอร์ลดพิเศษสูงสุด 50%!",
-        "message": "ช้อปไมค์ไร้สาย ลำโพงปาร์ตี้ และซาวด์การ์ดแท้ผ่านร้านแนะนำ Shopee ราคาพิเศษสุดเฉพาะช่วง 12.12 พร้อมโค้ดส่งฟรี! แวะช้อปวันนี้ช่วยสนับสนุนทีมพัฒนาให้ทำแอปฟรีดีๆ ต่อไปด้วยน้า 🎤✨",
-        "imageUrl": "https://karaoke.melodae.com/campaigns/promo-1212.jpg",
-        "ctaLabel": "🛒 ช้อปดีล 12.12 Shopee ↗",
-        "ctaUrl": "https://collshp.com/tanongdiyshop?view=storefront",
-        "ctaAction": "url",
-        "ctaHall": "",
-        "secondaryHall": "",
-        "secondaryLabel": "☕ เลี้ยงกาแฟผู้พัฒนา",
-        "secondaryAction": "coffee",
-        "secondaryUrl": "",
-        "badgeEn": "",
-        "titleEn": "",
-        "messageEn": "",
-        "ctaLabelEn": "",
-        "secondaryLabelEn": "",
-        "startAt": "2026-12-11T17:00:00.000Z",
-        "endAt": "2027-01-02T16:59:00.000Z",
-        "targets": {
-          "web": true,
           "windows": true,
           "macos": true,
           "android": true
